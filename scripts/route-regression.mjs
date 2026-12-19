@@ -17,9 +17,10 @@ fragmentIds.forEach(id => sectionIds.add(id));
 /* Views injected at runtime by interactive-plus.js (calculators, taSearch)
    have no static <section>; treat their view.id assignments as sections so
    they stay covered by this regression check. */
-const interactivePath = path.join(root, "assets/js/interactive-plus.js");
 const dynamicViewIds = [];
-if (fs.existsSync(interactivePath)) {
+for (const rel of ["assets/js/interactive-plus.js", "assets/js/game-plus.js"]) {
+  const interactivePath = path.join(root, rel);
+  if (!fs.existsSync(interactivePath)) continue;
   const source = fs.readFileSync(interactivePath, "utf8");
   for (const match of source.matchAll(/view\.id = "([A-Za-z][A-Za-z0-9_-]*)"/g)) {
     dynamicViewIds.push(match[1]);

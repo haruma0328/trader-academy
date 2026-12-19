@@ -146,8 +146,17 @@
     if (t.warningsIgnored) discipline -= Math.min(8, t.warningsIgnored * 3);
     var invalidation = (t.stopPct > 0 ? 12 : 0) +
       (/(割ったら|割れたら|上回ったら|下回ったら|超えたら|抜けたら|撤退|反証|崩れたら)/.test(t.reason || "") ? 8 : 0);
+    var rationale = rationaleScore(t.reason);
+    if (t.context) {
+      var counterTrend = (t.side === "long" && t.context.trendPct < -5) ||
+        (t.side === "short" && t.context.trendPct > 5);
+      if (counterTrend && !/(逆張り|反発|底|天井|反転)/.test(t.reason || "")) rationale -= 5;
+      var chasing = (t.side === "long" && t.context.lastMovePct > 4) ||
+        (t.side === "short" && t.context.lastMovePct < -4);
+      if (chasing) rationale -= 3;
+    }
     return {
-      rationale: rationaleScore(t.reason),
+      rationale: clamp(rationale, 0, 20),
       invalidation: clamp(invalidation, 0, 20),
       riskDesign: clamp(riskDesign, 0, 20),
       sizing: clamp(sizing, 0, 20),
@@ -390,7 +399,435 @@
     yen: yen, signedYen: signedYen, esc: esc
   };
 
-  function init() { injectProfile(); }
+  /* ---------- stage 2: daily judgement, share card, rank & badges ---------- */
+  function todayKey(offset) {
+    var d = new Date();
+    d.setDate(d.getDate() + (offset || 0));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
+  function hashSeed(text) {
+    var h = 2166136261;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function dailyBars(dateKey) {
+    var s = hashSeed("trader-academy-daily-" + dateKey) || 1;
+    function rnd() { s = (Math.imul(s, 1103515245) + 12345) % 2147483648; return s / 2147483648; }
+    var regimes = [
+      { drift: 0.004, vol: 0.011, label: "上昇基調" },
+      { drift: -0.003, vol: 0.012, label: "下落基調" },
+      { drift: 0.0004, vol: 0.008, label: "レンジ" },
+      { drift: 0.001, vol: 0.017, label: "値動き大きめ" }
+    ];
+    var regime = regimes[Math.floor(rnd() * regimes.length)];
+    var bars = [], price = 1000;
+    for (var i = 0; i < 36; i++) {
+      var shock = (i === 27 && rnd() < 0.45) ? (rnd() - 0.5) * 0.07 : 0;
+      var change = regime.drift + (rnd() - 0.5) * 2 * regime.vol + shock;
+      var open = price * (1 + (i === 27 ? shock * 0.4 : 0));
+      var close = Math.max(100, open * (1 + change));
+      bars.push({
+        o: Math.round(open), c: Math.round(close),
+        h: Math.round(Math.max(open, close) * (1 + rnd() * regime.vol * 0.7)),
+        l: Math.round(Math.min(open, close) * (1 - rnd() * regime.vol * 0.7)),
+        v: Math.round(40 + rnd() * 60 + Math.abs(change) * 900)
+      });
+      price = close;
+    }
+    return { bars: bars, visible: 24, regime: regime.label };
+  }
+  function dailyEntry(dateKey) {
+    return load().entries.find(function (e) {
+      return e.kind === "daily" && e.challengeId === dateKey;
+    }) || null;
+  }
+  function dailyStreak() {
+    var s = load();
+    var dates = {};
+    s.entries.filter(function (e) { return e.kind === "daily"; })
+      .forEach(function (e) { dates[e.challengeId] = true; });
+    var offset = dates[todayKey(0)] ? 0 : -1;
+    var streak = 0;
+    while (dates[todayKey(offset - streak)]) streak++;
+    return streak;
+  }
+  function drawDailyChart(revealed) {
+    var svg = document.getElementById("taDailyChart");
+    if (!svg) return;
+    var data = dailyBars(todayKey(0));
+    var bars = revealed ? data.bars : data.bars.slice(0, data.visible);
+    var W = 760, H = 300, L = 48, R = 16, T = 14, B = 26;
+    var vals = [];
+    bars.forEach(function (b) { vals.push(b.h, b.l); });
+    var mn = Math.min.apply(null, vals) * 0.99, mx = Math.max.apply(null, vals) * 1.01;
+    var y = function (v) { return T + (mx - v) / (mx - mn) * (H - T - B); };
+    var step = (W - L - R) / 36;
+    var out = "";
+    for (var g = 0; g < 5; g++) {
+      var yy = T + g * (H - T - B) / 4;
+      out += '<line x1="' + L + '" y1="' + yy + '" x2="' + (W - R) + '" y2="' + yy +
+        '" stroke="#E7D8C3"/><text x="4" y="' + (yy + 4) + '" fill="#4E6076" font-size="10">' +
+        Math.round(mx - (mx - mn) * g / 4) + "</text>";
+    }
+    bars.forEach(function (b, i) {
+      var x = L + step * (i + 0.5);
+      var up = b.c >= b.o, col = up ? "#17A589" : "#E05B4B";
+      var top = Math.min(y(b.o), y(b.c));
+      var h = Math.max(2, Math.abs(y(b.o) - y(b.c)));
+      var opacity = revealed && i >= data.visible ? 1 : (revealed ? 0.45 : 1);
+      out += '<g opacity="' + opacity + '"><line x1="' + x + '" y1="' + y(b.h) + '" x2="' + x +
+        '" y2="' + y(b.l) + '" stroke="' + col + '" stroke-width="1.6"/><rect x="' + (x - step * 0.32) +
+        '" y="' + top + '" width="' + (step * 0.64) + '" height="' + h + '" fill="' + col + '" rx="1"/></g>';
+    });
+    if (revealed) {
+      var bx = L + step * data.visible;
+      out += '<line x1="' + bx + '" y1="' + T + '" x2="' + bx + '" y2="' + (H - B) +
+        '" stroke="#1E2A3A" stroke-dasharray="6 5"/><text x="' + (bx + 6) + '" y="' + (T + 14) +
+        '" font-size="11" font-weight="bold" fill="#1E2A3A">ここから先が結果</text>';
+    }
+    svg.innerHTML = out;
+  }
+  function simulateDaily(direction, stopPct, rr) {
+    var data = dailyBars(todayKey(0));
+    var entry = data.bars[data.visible - 1].c;
+    if (direction === "skip") {
+      var ctxBars = data.bars.slice(data.visible - 10, data.visible);
+      return {
+        entry: entry, exit: entry, r: 0, exitType: "skip",
+        trendPct: (entry / ctxBars[0].c - 1) * 100,
+        lastMovePct: (entry / data.bars[data.visible - 2].c - 1) * 100,
+        volumeRatio: null
+      };
+    }
+    var sign = direction === "long" ? 1 : -1;
+    var stop = entry * (1 - sign * stopPct / 100);
+    var tp = entry * (1 + sign * stopPct * rr / 100);
+    var exit = data.bars[data.bars.length - 1].c, exitType = "final";
+    for (var i = data.visible; i < data.bars.length; i++) {
+      var b = data.bars[i];
+      if (direction === "long") {
+        if (b.o <= stop) { exit = b.o; exitType = "gap-stop"; break; }
+        if (b.l <= stop) { exit = stop; exitType = "stop"; break; }
+        if (b.o >= tp) { exit = b.o; exitType = "gap-tp"; break; }
+        if (b.h >= tp) { exit = tp; exitType = "tp"; break; }
+      } else {
+        if (b.o >= stop) { exit = b.o; exitType = "gap-stop"; break; }
+        if (b.h >= stop) { exit = stop; exitType = "stop"; break; }
+        if (b.o <= tp) { exit = b.o; exitType = "gap-tp"; break; }
+        if (b.l <= tp) { exit = tp; exitType = "tp"; break; }
+      }
+    }
+    var r = sign * (exit - entry) / (entry * stopPct / 100);
+    var ctxBars = data.bars.slice(data.visible - 10, data.visible);
+    return {
+      entry: entry, exit: Math.round(exit), r: clamp(r, -1.5, 3), exitType: exitType,
+      trendPct: (entry / ctxBars[0].c - 1) * 100,
+      lastMovePct: (entry / data.bars[data.visible - 2].c - 1) * 100
+    };
+  }
+  function shareText(entry) {
+    var s = load();
+    var meta = entry.meta || {};
+    return "TRADER ACADEMY 今日のチャート判断（" + entry.challengeId + "）\n" +
+      "判断スコア " + (entry.score == null ? "—" : entry.score + "点") +
+      "／" + (meta.quadrant || "") + "\n" +
+      "連続参加 " + dailyStreak() + "日・学習用仮想資金 " + yen(s.balance) +
+      "（元金100万円、換金不可）\n" +
+      "損益より、根拠・反証条件・リスク設計を振り返る練習です。 #TRADERACADEMY";
+  }
+  function downloadShareCard(entry) {
+    var s = load(), meta = entry.meta || {};
+    var canvas = document.createElement("canvas");
+    canvas.width = 1200; canvas.height = 630;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#FFF6E9"; ctx.fillRect(0, 0, 1200, 630);
+    ctx.strokeStyle = "#1E2A3A"; ctx.lineWidth = 10;
+    ctx.strokeRect(24, 24, 1152, 582);
+    ctx.fillStyle = "#FF6B4A"; ctx.fillRect(24, 24, 1152, 92);
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "900 44px sans-serif";
+    ctx.fillText("TRADER ACADEMY", 56, 84);
+    ctx.fillStyle = "#1E2A3A"; ctx.font = "900 58px sans-serif";
+    ctx.fillText("今日のチャート判断", 56, 205);
+    ctx.font = "700 34px sans-serif"; ctx.fillStyle = "#3D4C61";
+    ctx.fillText(entry.challengeId + "　連続参加 " + dailyStreak() + "日", 56, 262);
+    ctx.fillStyle = "#1E2A3A"; ctx.font = "900 96px sans-serif";
+    ctx.fillText("判断 " + (entry.score == null ? "—" : entry.score) + "点", 56, 390);
+    ctx.font = "900 42px sans-serif"; ctx.fillStyle = "#C7431F";
+    ctx.fillText(meta.quadrant || "", 56, 460);
+    ctx.font = "700 34px sans-serif"; ctx.fillStyle = "#1E2A3A";
+    ctx.fillText("学習用仮想資金 " + yen(s.balance) + "（元金100万円・換金不可）", 56, 532);
+    ctx.font = "600 27px sans-serif"; ctx.fillStyle = "#3D4C61";
+    ctx.fillText("損益より、根拠・反証条件・リスク設計を振り返る練習です。", 56, 578);
+    function finish() {
+      canvas.toBlob(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "trader-academy-daily-" + entry.challengeId + ".png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }, "image/png");
+    }
+    if (window.taMascotSvg) {
+      var svgText = window.taMascotSvg[(entry.score || 0) >= 65 ? "yousen" : "inen"]();
+      var img = new Image();
+      img.onload = function () { ctx.drawImage(img, 940, 170, 190, 261); finish(); };
+      img.onerror = finish;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+    } else finish();
+  }
+  function renderDailyResult(entry) {
+    var host = document.getElementById("taDailyResult");
+    if (!host || !entry) return;
+    var meta = entry.meta || {};
+    var review = meta.review || null;
+    host.innerHTML =
+      '<div class="ta-game-review"><b>今日の結果は記録済みです</b>（公式反映は1日1回だけ。再訪しても二重計上されません）<br>' +
+      '判断：' + esc(meta.directionLabel || "") + '　結果：' + signedYen(entry.delta) +
+      '（固定リスク＝公式資金の1% × ' + (meta.r == null ? "—" : Number(meta.r).toFixed(2) + "R") + '）<br>' +
+      '現在の公式資金：<b>' + yen(load().balance) + '</b>　連続参加：' + dailyStreak() + '日' +
+      (review ? reviewHtml(review, {}) : "") +
+      '<div class="ta-game-actions">' +
+      '<button type="button" id="taDailyShareImg">結果カード画像をダウンロード</button>' +
+      '<button type="button" class="secondary" id="taDailyShareText">共有テキストをコピー</button>' +
+      '<button type="button" class="secondary" data-game-view="account">プロフィールを見る</button>' +
+      '</div><p class="small muted" id="taDailyShareMsg" aria-live="polite"></p></div>';
+    host.querySelectorAll("[data-game-mascot]").forEach(function (el) {
+      if (window.taMascotSvg) el.innerHTML = window.taMascotSvg[el.dataset.gameMascot]();
+    });
+    document.getElementById("taDailyShareImg").addEventListener("click", function () {
+      downloadShareCard(entry);
+    });
+    document.getElementById("taDailyShareText").addEventListener("click", function () {
+      var text = shareText(entry);
+      var msg = document.getElementById("taDailyShareMsg");
+      function done() { msg.textContent = "共有テキストをコピーしました。外部への自動送信はしていません。"; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else fallback();
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch (e) { msg.textContent = text; }
+        ta.remove();
+      }
+    });
+  }
+  function renderDaily() {
+    var entry = dailyEntry(todayKey(0));
+    drawDailyChart(!!entry);
+    var form = document.getElementById("taDailyForm");
+    if (form) form.hidden = !!entry;
+    var status = document.getElementById("taDailyStatus");
+    if (status) {
+      status.innerHTML = entry
+        ? "今日の判断は完了しています。結果と振り返りを確認しましょう。"
+        : "日付シードで全員同じ架空チャートです。最初の24本を見て判断し、結果の12本は回答後に開示します。" +
+          "公式損益は公式資金の1%を1Rとする固定リスクで換算するため、一発逆転の無謀な賭けにはなりません。";
+    }
+    if (entry) renderDailyResult(entry);
+  }
+  function injectDaily() {
+    if (document.getElementById("daily")) return;
+    var main = document.querySelector("main") || document.body;
+    var view = document.createElement("section");
+    view.id = "daily";
+    view.className = "view hidden";
+    view.innerHTML =
+      '<div class="card ta-daily-card">' +
+      '<div class="eyebrow">DAILY CHART JUDGEMENT</div>' +
+      '<h2>今日のチャート判断</h2>' +
+      '<p class="muted" id="taDailyStatus" aria-live="polite"></p>' +
+      '<svg id="taDailyChart" viewBox="0 0 760 300" role="img" aria-label="今日の架空ローソク足チャート" style="width:100%;height:auto"></svg>' +
+      '<form id="taDailyForm">' +
+      '<fieldset class="ta-daily-fieldset"><legend><b>判断</b></legend>' +
+      '<label><input type="radio" name="taDailyDirection" value="long"> 買う</label>' +
+      '<label><input type="radio" name="taDailyDirection" value="short"> 空売り</label>' +
+      '<label><input type="radio" name="taDailyDirection" value="skip" checked> 見送る</label></fieldset>' +
+      '<label class="ta-daily-label" for="taDailyReason"><b>根拠</b></label>' +
+      '<input id="taDailyReason" maxlength="180" placeholder="例：押し目で安値切り上げ、出来高も増加">' +
+      '<label class="ta-daily-label" for="taDailyInvalidation"><b>反証条件</b></label>' +
+      '<input id="taDailyInvalidation" maxlength="180" placeholder="例：直近安値を割ったら見立てを捨てる">' +
+      '<div class="two">' +
+      '<div><label for="taDailyStop"><b>損切り幅</b></label><select id="taDailyStop">' +
+      '<option value="2">2%</option><option value="3" selected>3%</option><option value="5">5%</option></select></div>' +
+      '<div><label for="taDailyRr"><b>利確目標（RR比）</b></label><select id="taDailyRr">' +
+      '<option value="1.5">1.5R</option><option value="2" selected>2R</option><option value="3">3R</option></select></div>' +
+      '</div>' +
+      '<p class="small muted">公式リスクは常に公式資金の1%固定です。損切り幅を広げても、失う金額は増えず建玉が小さくなる設計です。</p>' +
+      '<button type="submit">判断を確定して結果を見る</button>' +
+      '<p class="small ta-csv-error" id="taDailyError" aria-live="polite"></p>' +
+      '</form><div id="taDailyResult"></div></div>';
+    main.appendChild(view);
+    document.getElementById("taDailyForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var dateKey = todayKey(0);
+      if (dailyEntry(dateKey)) { renderDaily(); return; }
+      var direction = (view.querySelector('input[name="taDailyDirection"]:checked') || {}).value || "skip";
+      var reason = document.getElementById("taDailyReason").value.trim();
+      var invalidation = document.getElementById("taDailyInvalidation").value.trim();
+      var error = document.getElementById("taDailyError");
+      if (direction !== "skip" && (!reason || !invalidation)) {
+        error.textContent = "取引する場合は、根拠と反証条件をどちらも書いてから確定しましょう。";
+        return;
+      }
+      error.textContent = "";
+      var stopPct = Number(document.getElementById("taDailyStop").value);
+      var rr = Number(document.getElementById("taDailyRr").value);
+      var sim = simulateDaily(direction, stopPct, rr);
+      var before = load().balance;
+      var delta = direction === "skip" ? 0 : Math.round(before * 0.01 * sim.r);
+      var fullReason = reason + (invalidation ? "／反証：" + invalidation : "");
+      var review = direction === "skip"
+        ? scoreReplay({ trades: [], skips: [{
+            reason: fullReason, trendPct: sim.trendPct,
+            lastMovePct: sim.lastMovePct, volumeRatio: sim.volumeRatio
+          }], realized: 0 })
+        : scoreReplay({ trades: [{
+            reason: fullReason, stopPct: stopPct, tpPct: stopPct * rr,
+            riskPct: 1, positionPct: 100 / stopPct, side: direction,
+            context: { trendPct: sim.trendPct, lastMovePct: sim.lastMovePct },
+            exitType: sim.exitType, holdingBars: 6, warningsIgnored: 0
+          }], skips: [], realized: delta });
+      var labels = { long: "買う", short: "空売り", skip: "見送る" };
+      var result = recordOfficial({
+        kind: "daily", challengeId: dateKey,
+        label: "デイリー判断 " + dateKey,
+        delta: delta, score: review.score,
+        meta: {
+          direction: direction, directionLabel: labels[direction],
+          r: Math.round(sim.r * 100) / 100, entry: sim.entry, exit: sim.exit,
+          exitType: sim.exitType, quadrant: review.quadrant, review: review
+        }
+      });
+      renderDaily();
+      renderHomeGame();
+      return result;
+    });
+    renderDaily();
+  }
+
+  function rankInfo() {
+    var s = load();
+    var lessons = 0, studyDays = 0;
+    try { lessons = (JSON.parse(localStorage.getItem("ta_v14_done") || "[]") || []).length; } catch (e) {}
+    try {
+      var days = JSON.parse(localStorage.getItem("ta_v21_study_days") || "[]");
+      studyDays = Array.isArray(days) ? days.length : Object.keys(days || {}).length;
+    } catch (e) {}
+    var points = (s.xp || 0) + lessons * 2 + studyDays * 3;
+    var ranks = [
+      [0, "見習いトレーダー"], [60, "チャート読み"], [140, "リスク管理士"],
+      [260, "判断の達人"], [420, "TRADER ACADEMY卒業生"]
+    ];
+    var current = ranks[0], next = null;
+    ranks.forEach(function (r, i) {
+      if (points >= r[0]) { current = r; next = ranks[i + 1] || null; }
+    });
+    return { points: points, rank: current[1], next: next, lessons: lessons, studyDays: studyDays };
+  }
+  function badgeList() {
+    var s = load(), rank = rankInfo();
+    var official = s.entries.length;
+    var bestScore = s.entries.reduce(function (a, e) { return Math.max(a, e.score || 0); }, 0);
+    var goodSkip = s.entries.some(function (e) {
+      return e.kind === "daily" && e.meta && e.meta.direction === "skip" && (e.score || 0) >= 70;
+    }) || s.reviews.some(function (r) { return (r.score || 0) >= 75; });
+    var defs = [
+      ["first-official", "公式挑戦デビュー", "公式挑戦を1回完了", official >= 1],
+      ["official-3", "判断の継続者", "公式挑戦を3回完了", official >= 3],
+      ["score-80", "冷静な判断", "判断スコア80点以上", bestScore >= 80],
+      ["good-skip", "見送り上手", "条件を見極めて見送る／高スコアで振り返る", goodSkip],
+      ["daily-3", "デイリー3日連続", "今日のチャート判断に3日連続参加", dailyStreak() >= 3],
+      ["daily-7", "デイリー7日連続", "今日のチャート判断に7日連続参加", dailyStreak() >= 7],
+      ["study-7", "学習習慣", "累計学習7日", rank.studyDays >= 7],
+      ["lesson-10", "基礎固め", "レッスン10本完了", rank.lessons >= 10],
+      ["lesson-41", "全レッスン完走", "41レッスン完了", rank.lessons >= 41]
+    ];
+    var changed = false;
+    defs.forEach(function (d) {
+      if (d[3] && !s.badges[d[0]]) { s.badges[d[0]] = new Date().toISOString(); changed = true; }
+    });
+    if (changed) save(s);
+    return defs.map(function (d) {
+      return { id: d[0], name: d[1], desc: d[2], unlocked: !!s.badges[d[0]] || d[3] };
+    });
+  }
+  function renderRank() {
+    var host = document.getElementById("taGameRank");
+    if (!host) return;
+    var rank = rankInfo(), badges = badgeList();
+    host.innerHTML =
+      '<div class="ta-game-rank"><div><span class="small muted">判断力ランク</span>' +
+      '<div class="ta-game-rank-name">' + esc(rank.rank) + '</div>' +
+      '<span class="small muted">' + rank.points + 'pt' +
+      (rank.next ? "／次のランク「" + esc(rank.next[1]) + "」まであと" + (rank.next[0] - rank.points) + "pt" : "／最高ランク") +
+      '。利益額ではなく、判断スコア・レッスン・学習継続で上がります。</span></div>' +
+      '<span class="ta-game-mascot" data-game-mascot="yousen"></span></div>' +
+      '<h4>プロセスバッジ</h4><div class="ta-game-badges">' +
+      badges.map(function (b) {
+        return '<div class="ta-game-badge' + (b.unlocked ? " unlocked" : "") + '">' +
+          '<b>' + (b.unlocked ? "★ " : "☆ ") + esc(b.name) + '</b>' +
+          '<span>' + esc(b.desc) + '</span></div>';
+      }).join("") + '</div>';
+    host.querySelectorAll("[data-game-mascot]").forEach(function (el) {
+      if (window.taMascotSvg) el.innerHTML = window.taMascotSvg[el.dataset.gameMascot]();
+    });
+  }
+  function renderHome() {
+    var menu = document.querySelector(".ta-today-menu");
+    if (!menu) return;
+    var host = document.getElementById("taHomeGame");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "taHomeGame";
+      host.className = "ta-home-game";
+      var links = menu.querySelector(".ta-today-links");
+      if (links) menu.insertBefore(host, links);
+      else menu.appendChild(host);
+    }
+    var s = load(), rank = rankInfo(), done = !!dailyEntry(todayKey(0));
+    host.innerHTML =
+      '<div class="ta-home-game-main"><span class="ta-game-mascot" data-game-mascot="yousen"></span>' +
+      '<div><b>今日のチャート判断</b><span>' + (done
+        ? "今日は完了済み。連続参加" + dailyStreak() + "日、結果を振り返ろう。"
+        : "全員同じ架空チャートで、買う／空売り／見送るを判断。公式反映は1日1回だけ。") +
+      '</span></div></div>' +
+      '<div class="ta-home-game-stats"><span>仮想資金 <b>' + yen(s.balance) + '</b></span>' +
+      '<span>ランク <b>' + esc(rank.rank) + '</b></span></div>' +
+      '<div class="ta-game-actions">' +
+      '<button type="button" id="taHomeDailyBtn">' + (done ? "今日の結果を見る" : "今日の判断に挑戦 →") + '</button>' +
+      '<button type="button" class="secondary" data-game-view="account">プロフィール資金</button>' +
+      '</div>';
+    host.querySelectorAll("[data-game-mascot]").forEach(function (el) {
+      if (window.taMascotSvg) el.innerHTML = window.taMascotSvg[el.dataset.gameMascot]();
+    });
+    document.getElementById("taHomeDailyBtn").addEventListener("click", function () {
+      window.TAGameDaily.open();
+    });
+  }
+  window.TAGameDaily = {
+    open: function () {
+      injectDaily();
+      if (typeof window.switchView === "function") window.switchView("daily");
+      renderDaily();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    todayKey: todayKey, bars: dailyBars, simulate: simulateDaily, streak: dailyStreak
+  };
+  window.TAGameRank = { render: renderRank, info: rankInfo, badges: badgeList };
+  window.TAGameHome = { render: renderHome };
+
+  function init() {
+    injectProfile();
+    injectDaily();
+    setTimeout(function () { renderHome(); renderRank(); }, 80);
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
