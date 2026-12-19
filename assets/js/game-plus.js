@@ -9,6 +9,14 @@
   var MAX_SEASON = 99;
   var KNOWN_REPLAY_IDS = { trend: 1, range: 1, crash: 1 };
   var REPLAY_BAR_COUNT = 48;
+  /* Official capital / daily judgement launched on 2026-12-19 (Asia/Tokyo).
+     Records dated before the feature existed can never be genuine, however
+     internally consistent a restored backup looks. */
+  var FEATURE_START = "2026-12-19";
+  var FEATURE_START_MS = Date.UTC(2026, 11, 18, 15, 0, 0); /* 12-19 00:00 JST */
+  var DAY_MS = 86400000;
+  var MAX_BALANCE = 100000000;
+  var MAX_XP = 20000;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -41,6 +49,24 @@
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
     return d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2];
   }
+  function dateKeyMs(v) {
+    var p = String(v).split("-").map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]);
+  }
+  function elapsedFeatureDays() {
+    var days = Math.floor((dateKeyMs(todayKey(0)) - dateKeyMs(FEATURE_START)) / DAY_MS) + 1;
+    return Math.max(1, days);
+  }
+  /* Upper bound for the current season balance: at most +3.1% per daily
+     judgement since launch, and at most a doubling from each of the three
+     official replays. Anything above this cannot have happened. */
+  function maxPlausibleBalance() {
+    var bound = INITIAL * Math.pow(1.031, elapsedFeatureDays()) * 8;
+    return Math.min(MAX_BALANCE, Math.ceil(bound));
+  }
+  function maxPlausibleEntries(seasonCount) {
+    return elapsedFeatureDays() + 3 * Math.max(1, seasonCount || 1);
+  }
   function isPlainObject(v) {
     return !!v && typeof v === "object" && !Array.isArray(v);
   }
@@ -53,8 +79,9 @@
     if (!isInt(season) || season < 1 || season > MAX_SEASON) return null;
     if (typeof challengeId !== "string") return null;
     if (kind === "daily") {
-      /* A daily record cannot be dated in the future (Asia/Tokyo). */
-      if (!validDateKey(challengeId) || challengeId < "2020-01-01" ||
+      /* A daily record cannot predate the feature launch or be dated in
+         the future (Asia/Tokyo). */
+      if (!validDateKey(challengeId) || challengeId < FEATURE_START ||
           challengeId > todayKey(0)) return null;
     } else if (kind === "replay") {
       /* Only the three built-in fictional scenarios can move official
@@ -68,8 +95,19 @@
     if (!isInt(delta) || Math.abs(delta) > 100000000) return null;
     var score = e.score == null ? null : e.score;
     if (score != null && (!isInt(score) || score < 0 || score > 100)) return null;
-    var at = typeof e.at === "string" && e.at.length <= 40 && !isNaN(Date.parse(e.at))
-      ? e.at : new Date(0).toISOString();
+    /* The recording timestamp must be consistent with the challenge: a
+       daily judgement is recorded on (or very near) its challenge day, and
+       nothing official can be recorded before launch or in the future.
+       A few days of slack absorbs timezone/clock differences on migration. */
+    var atMs = typeof e.at === "string" && e.at.length <= 40 ? Date.parse(e.at) : NaN;
+    var nowMs = Date.now();
+    if (isNaN(atMs) || atMs < FEATURE_START_MS - 2 * DAY_MS ||
+        atMs > nowMs + 2 * DAY_MS) return null;
+    if (kind === "daily") {
+      var dayMs = dateKeyMs(challengeId);
+      if (atMs < dayMs - 3 * DAY_MS || atMs > dayMs + 4 * DAY_MS) return null;
+    }
+    var at = e.at;
     var meta = isPlainObject(e.meta) ? e.meta : {};
     /* Keep only bounded, plain meta values so a restored backup cannot smuggle
        oversized or executable-looking payloads into the ledger. */
@@ -84,6 +122,7 @@
     ["trades", "skips"].forEach(function (k) {
       if (isInt(meta[k]) && meta[k] >= 0 && meta[k] <= 200) cleanMeta[k] = meta[k];
     });
+    var hasValidReview = false;
     if (isPlainObject(meta.review) && isInt(meta.review.score) &&
         meta.review.score >= 0 && meta.review.score <= 100 &&
         isPlainObject(meta.review.categories)) {
@@ -99,6 +138,7 @@
       if (categoriesOk && categorySum - meta.review.score <= 40) {
         var reviewScore = Math.min(meta.review.score, categorySum);
         if (score != null) score = Math.min(score, reviewScore);
+        hasValidReview = true;
         cleanMeta.review = {
           score: reviewScore,
           categories: categories,
@@ -112,6 +152,9 @@
         };
       }
     }
+    /* Without a review whose categories support it, a stored score is
+       capped below badge level everywhere (XP, averages, badges). */
+    if (!hasValidReview && score != null) score = Math.min(score, 49);
     return {
       id: expectedId, kind: kind, challengeId: challengeId,
       label: typeof e.label === "string" ? e.label.slice(0, 100) : challengeId,
@@ -125,7 +168,8 @@
     if (!entry || entry.score == null) return null;
     var score = entry.score;
     var review = entry.meta && entry.meta.review;
-    var rationale = review && review.categories ? review.categories.rationale : null;
+    if (!review || !review.categories) return Math.min(score, 49);
+    var rationale = review.categories.rationale;
     if (isInt(rationale)) {
       if (rationale < 6) score = Math.min(score, 49);
       else if (rationale < 10) score = Math.min(score, 64);
@@ -147,20 +191,26 @@
       if (!isInt(x.finalBalance) || x.finalBalance < 0 ||
           x.finalBalance > INITIAL * 0.5) return;
       if (!isInt(x.entries) || x.entries < 0 || x.entries > 10000) return;
+      /* A restart requires a written reflection of 20+ characters and a
+         plausible end timestamp; both are part of the genuine record. */
+      if (typeof x.reflection !== "string" || x.reflection.trim().length < 20) return;
+      var endedMs = typeof x.endedAt === "string" ? Date.parse(x.endedAt) : NaN;
+      if (isNaN(endedMs) || endedMs < FEATURE_START_MS - 2 * DAY_MS ||
+          endedMs > Date.now() + 2 * DAY_MS) return;
       seasonByNo[x.season] = {
         season: x.season,
         finalBalance: x.finalBalance,
         entries: x.entries,
-        reflection: typeof x.reflection === "string" ? x.reflection.slice(0, 400) : "",
-        endedAt: typeof x.endedAt === "string" && !isNaN(Date.parse(x.endedAt)) ? x.endedAt : ""
+        reflection: x.reflection.slice(0, 400),
+        endedAt: x.endedAt
       };
     });
-    for (var sn = 1; seasonByNo[sn]; sn++) out.seasons.push(seasonByNo[sn]);
-    out.season = Math.min(MAX_SEASON, out.seasons.length + 1);
+    var claimedSeasons = [];
+    for (var sn = 1; seasonByNo[sn]; sn++) claimedSeasons.push(seasonByNo[sn]);
     var seen = {}, candidates = [];
     (Array.isArray(s.entries) ? s.entries : []).forEach(function (e) {
       var clean = sanitizeEntry(e);
-      if (clean && clean.season <= out.season && !seen[clean.id]) {
+      if (clean && clean.season <= claimedSeasons.length + 1 && !seen[clean.id]) {
         seen[clean.id] = 1; candidates.push(clean);
       }
     });
@@ -168,22 +218,75 @@
       return String(a.at).localeCompare(String(b.at)) || a.id.localeCompare(b.id);
     });
     /* Validate each delta against the running balance of its season. A daily
-       judgement risks 1% of capital for at most 3R (about 3%); a replay
-       position is capped by the cash itself, so one entry can never move
-       more than the balance that existed before it. Abnormal entries such
-       as a single +100,000,000 yen record are dropped, not clamped into
-       the ledger. */
-    var seasonBalances = {};
-    candidates.forEach(function (e) {
-      if (seasonBalances[e.season] == null) seasonBalances[e.season] = INITIAL;
-      var before = seasonBalances[e.season];
-      var limit = e.kind === "daily" ? Math.ceil(before * 0.031) : before;
-      if (Math.abs(e.delta) > limit) return;
-      if (e.kind === "daily" && e.meta.direction === "skip" && e.delta !== 0) return;
-      seasonBalances[e.season] = Math.max(0, before + e.delta);
-      e.balanceAfter = Math.round(seasonBalances[e.season]);
-      out.entries.push(e);
-    });
+       judgement risks 1% of capital for at most 3R (about +3%) and at worst
+       about -1.5R; a replay position is capped by the cash itself, so one
+       entry can never move more than the balance that existed before it.
+       Abnormal entries such as a single +100,000,000 yen record are
+       dropped, not clamped into the ledger. Statistically impossible
+       daily winning streaks (15+ straight wins, or 8+ straight near-max
+       wins) keep their participation record but cannot move official
+       capital or earn badge-level score. */
+    function adoptEntries(list, seasonLimit) {
+      var balances = {}, adopted = [], counts = {};
+      var dailyWinStreak = 0, dailyMaxWinStreak = 0;
+      var entryCap = maxPlausibleEntries(seasonLimit);
+      list.forEach(function (e) {
+        if (e.season > seasonLimit || adopted.length >= entryCap) return;
+        if (balances[e.season] == null) balances[e.season] = INITIAL;
+        var before = balances[e.season];
+        if (e.kind === "daily") {
+          if (e.delta > Math.ceil(before * 0.031) ||
+              e.delta < -Math.ceil(before * 0.016)) return;
+          if (e.meta.direction === "skip" && e.delta !== 0) return;
+          if (isFiniteNumber(e.meta.r)) {
+            var expected = Math.round(before * 0.01 * e.meta.r);
+            if (Math.abs(expected - e.delta) > Math.max(2, before * 0.0005)) return;
+          }
+        } else if (Math.abs(e.delta) > before) return;
+        var entry = e;
+        if (e.kind === "daily") {
+          if (e.delta > 0) {
+            dailyWinStreak++;
+            dailyMaxWinStreak = e.delta >= before * 0.025
+              ? dailyMaxWinStreak + 1 : 0;
+          } else { dailyWinStreak = 0; dailyMaxWinStreak = 0; }
+          if (dailyWinStreak > 14 || dailyMaxWinStreak > 7) {
+            entry = Object.assign({}, e, {
+              delta: 0,
+              score: e.score == null ? null : Math.min(e.score, 49)
+            });
+          }
+        }
+        var after = Math.max(0, before + entry.delta);
+        if (after > maxPlausibleBalance()) return;
+        balances[e.season] = after;
+        entry.balanceAfter = Math.round(after);
+        counts[e.season] = (counts[e.season] || 0) + 1;
+        adopted.push(entry);
+      });
+      return { entries: adopted, balances: balances, counts: counts };
+    }
+    /* A claimed past season is only genuine if its final balance and entry
+       count match the adopted ledger for that season, and seasons end in
+       chronological order. Truncate at the first inconsistency and drop
+       every later-season entry with it. */
+    var adoptedAll = adoptEntries(candidates, claimedSeasons.length + 1);
+    var validSeasonCount = 0, lastEndedMs = 0;
+    for (var vi = 0; vi < claimedSeasons.length; vi++) {
+      var rec = claimedSeasons[vi];
+      var seasonBalance = adoptedAll.balances[rec.season];
+      var seasonCount = adoptedAll.counts[rec.season] || 0;
+      var endedMs2 = Date.parse(rec.endedAt);
+      if (seasonBalance == null || Math.round(seasonBalance) !== rec.finalBalance ||
+          seasonCount !== rec.entries || endedMs2 < lastEndedMs - 2 * DAY_MS) break;
+      lastEndedMs = endedMs2;
+      validSeasonCount++;
+    }
+    out.seasons = claimedSeasons.slice(0, validSeasonCount);
+    out.season = Math.min(MAX_SEASON, validSeasonCount + 1);
+    out.entries = validSeasonCount === claimedSeasons.length
+      ? adoptedAll.entries
+      : adoptEntries(candidates, out.season).entries;
     var reviewSeen = {};
     (Array.isArray(s.reviews) ? s.reviews : []).forEach(function (r) {
       if (!isPlainObject(r)) return;
@@ -195,20 +298,30 @@
       if (!isInt(r.realized) || Math.abs(r.realized) > 10000000) return;
       if (!isInt(r.trades) || r.trades < 0 || r.trades > 200) return;
       if (!isInt(r.skips) || r.skips < 0 || r.skips > 200) return;
-      var categories = null;
+      var reviewAtMs = typeof r.at === "string" ? Date.parse(r.at) : NaN;
+      if (isNaN(reviewAtMs) || reviewAtMs < FEATURE_START_MS - 2 * DAY_MS ||
+          reviewAtMs > Date.now() + 2 * DAY_MS) return;
+      var categories = null, categorySum = 0;
       if (isPlainObject(r.categories)) {
+        var catsOk = true;
         categories = {};
         ["rationale", "invalidation", "riskDesign", "sizing", "discipline"].forEach(function (k) {
-          categories[k] = isInt(r.categories[k]) ? clamp(r.categories[k], 0, 20) : 0;
+          if (!isInt(r.categories[k]) || r.categories[k] < 0 || r.categories[k] > 20) catsOk = false;
+          else { categories[k] = r.categories[k]; categorySum += r.categories[k]; }
         });
+        if (!catsOk) categories = null;
       }
+      /* A review score without supporting categories is capped below
+         badge level, exactly like a ledger entry. */
+      var reviewScore = r.score == null ? null
+        : categories ? Math.min(r.score, categorySum) : Math.min(r.score, 49);
       reviewSeen[runId] = 1;
       out.reviews.push({
         runId: runId,
-        at: typeof r.at === "string" && !isNaN(Date.parse(r.at)) ? r.at : "",
+        at: r.at,
         scenario: r.scenario.slice(0, 100),
         official: !!r.official,
-        score: r.score == null ? null : r.score,
+        score: reviewScore,
         categories: categories,
         realized: r.realized,
         trades: r.trades,
@@ -236,7 +349,8 @@
       var eff = effectiveScore(e);
       if (eff != null) out.xp += Math.round(eff / 5);
     });
-    out.balance = Math.round(bal);
+    out.xp = Math.min(out.xp, MAX_XP, 20 * maxPlausibleEntries(out.season));
+    out.balance = Math.min(Math.round(bal), maxPlausibleBalance());
     out.peak = Math.round(peak);
     return out;
   }
@@ -402,10 +516,17 @@
     }
     if (!validRunId(v.runId)) return stale();
     if (!isInt(v.index) || v.index < 9 || v.index >= REPLAY_BAR_COUNT) return stale();
-    if (!isInt(v.startCash) || v.startCash < 1 || v.startCash > 100000000) return stale();
+    /* Start cash is the profile balance at challenge start, so it must lie
+       inside the plausible balance range for the elapsed time since
+       launch. A self-consistent but gigantic start cash is still stale. */
+    if (!isInt(v.startCash) || v.startCash < 1 ||
+        v.startCash > maxPlausibleBalance()) return stale();
     if (v.ledgerBalanceAtStart !== v.startCash) return stale();
     if (!isInt(v.ledgerEntriesAtStart) || v.ledgerEntriesAtStart < 0 ||
-        v.ledgerEntriesAtStart > 10000) return stale();
+        v.ledgerEntriesAtStart > maxPlausibleEntries(season)) return stale();
+    var updatedMs = typeof v.updatedAt === "string" ? Date.parse(v.updatedAt) : NaN;
+    if (isNaN(updatedMs) || updatedMs < FEATURE_START_MS - 2 * DAY_MS ||
+        updatedMs > Date.now() + 2 * DAY_MS) return stale();
     if (!isFiniteNumber(v.cash) || v.cash < 0 || v.cash > v.startCash * 2) return stale();
     if (!isFiniteNumber(v.realized) || Math.abs(v.realized) > v.startCash) return stale();
     /* Cash only moves when a position closes, by exactly the realized P/L. */
@@ -518,7 +639,8 @@
       return { recorded: false, duplicate: false, stale: true, reason: reason, state: s };
     }
     if (opts.kind === "daily") {
-      if (!validDateKey(opts.challengeId) || opts.challengeId > todayKey(0)) {
+      if (!validDateKey(opts.challengeId) || opts.challengeId < FEATURE_START ||
+          opts.challengeId > todayKey(0)) {
         return stale("invalid-daily");
       }
     } else if (opts.kind === "replay") {
@@ -610,6 +732,11 @@
      context) to a relation or change ("切り上げている", "上回った",
      "増えている", "割ったら" ...). Noun lists, copied placeholders,
      repeated phrases and direction-contradicting claims are capped. */
+  /* Credit is given per *compatible claim*: a concept paired with a relation
+     that can actually apply to it ("安値を切り上げ", "出来高が増えている",
+     "移動平均を上回る"). Noun + generic-adjective lists ("トレンド強い"),
+     nonsensical pairings ("出来高が支持している"), negated claims,
+     repeated claims and unresolved two-sided lists are capped. */
   var CONCEPTS = [
     ["trend", /(トレンド|移動平均|上昇基調|下落基調|方向感)/],
     ["level", /(支持|抵抗|サポート|レジスタンス|直近安値|直近高値|安値|高値|価格帯|節目)/],
@@ -617,11 +744,27 @@
     ["pattern", /(押し目|戻り|レンジ|ブレイク|上抜け|下抜け|ギャップ|反発|反落|収束|放れ|切り上げ|切り下げ|下ヒゲ|上ヒゲ|包み足|はらみ)/],
     ["context", /(決算|イベント|指数|金利|為替|物価|過熱|乖離|値幅|ボラティリティ|需給|信用残|空売り比率)/]
   ];
-  var RELATION = /(切り上げ|切り下げ|上回|下回|割っ|割れ|超え|抜け|増え|減っ|増加|減少|強い|弱い|維持|反発|反落|止ま|推移|向か|向き|確認|定着|崩れ|戻し|伸び|縮小|拡大|伴っ|多い|少ない|不明瞭|はっきり|待つ|見送|避け|慎重|割高|割安|下限|上限|近づ|離れ|交差|ゴールデンクロス|デッドクロス)/;
-  var BULLISH = /(安値を?切り上げ|高値を?更新|上回|上昇|反発|下ヒゲ|上抜け|押し目|支持.{0,6}(止ま|反発|維持)|買い)/;
-  var BEARISH = /(高値を?切り下げ|安値を?更新|下回|下落|反落|上ヒゲ|下抜け|戻り売り|抵抗.{0,6}(止ま|反落|跳ね返)|売り)/;
-  var REVERSAL = /(逆張り|反転|底打ち|天井|下げ止ま|上げ止ま|反発の兆し|反落の兆し)/;
-  var UNCERTAINTY = /(不明瞭|方向感がな|レンジ|待つ|見送|条件が揃|材料がな|判断できな|過熱|急騰直後|急落直後|値幅が大き|リスクが高|決算前|イベント前)/;
+  /* [category, direction, pattern] — direction: bull / bear / neutral /
+     uncertain. Volume and event context are direction-neutral evidence. */
+  var CLAIMS = [
+    ["trend", "bull", /(上昇トレンド|上昇基調|トレンドが上向き|上向きのトレンド|移動平均(線)?(を|が).{0,8}(上回|上抜け|超え)|移動平均(線)?が(上向き|上昇)|ゴールデンクロス|高値と安値の切り上げ)/],
+    ["trend", "bear", /(下降トレンド|下落基調|トレンドが下向き|下向きのトレンド|移動平均(線)?(を|が).{0,8}(下回|下抜け|割り込)|移動平均(線)?が(下向き|下落)|デッドクロス|高値と安値の切り下げ)/],
+    ["trend", "uncertain", /(方向感が(な|乏し)|トレンドが(不明瞭|横ばい)|移動平均(線)?が横ばい|方向が定まら)/],
+    ["level", "bull", /(安値(を|が|の)?切り上げ|高値(を|が)?更新|支持(線|帯)?(で|から).{0,6}(止ま|反発|維持|跳ね返)|サポート(で|から).{0,6}(止ま|反発)|直近高値(を|が).{0,4}(超え|上抜け|更新)|抵抗(線|帯)?(を|が).{0,4}(上抜け|超え|突破))/],
+    ["level", "bear", /(高値(を|が|の)?切り下げ|安値(を|が)?更新|抵抗(線|帯)?(で|から).{0,6}(止ま|反落|跳ね返|抑え)|レジスタンス(で|から).{0,6}(止ま|反落)|直近安値(を|が).{0,4}(割|下抜け|更新)|支持(線|帯)?(を|が).{0,4}(下抜け|割|崩れ))/],
+    ["level", "uncertain", /(支持(線|帯)?(と|や)抵抗(線|帯)?の間|上限(に|へ)(近づ|接近)|下限(に|へ)(近づ|接近)|節目(に|へ)(近づ|接近)|価格帯の真ん中|中途半端な価格帯)/],
+    ["volume", "neutral", /(出来高|売買高)(が|も|は)?.{0,6}(増え|増加|膨ら|伴っ|急増)|流動性(が|は).{0,4}(高|十分)/],
+    ["volume", "uncertain", /(出来高|売買高)(が|も|は)?.{0,6}(減っ|減少|細っ|乏し|伴わな)|流動性(が|は).{0,4}(低|乏し)/],
+    ["pattern", "bull", /(押し目(から|で|を)?(反発|切り上げ|上昇|買)|下ヒゲ|上抜け(て|た|し|確認|定着)|ブレイク(アウト)?(し|して|した|確認)|包み足|ギャップアップ|収束(から|して)?(上|放れ)|価格が反発|株価が反発|底(を|が)?固め|下げ止ま(り|って|った))/],
+    ["pattern", "bear", /(戻り売り|戻り(から|で)(反落|切り下げ|下落)|上ヒゲ|下抜け(て|た|し|確認|定着)|ブレイクダウン|ギャップダウン|収束(から|して)?(下|放れ)|価格が反落|株価が反落|天井(を|が)?固め|上げ止ま(り|って|った))/],
+    ["pattern", "uncertain", /(レンジ(の|内|上限|下限|相場|で推移)|上限と下限の間|もみ合い|横ばい(で|に)?推移|はらみ足|方向感のない値動き)/],
+    ["context", "bull", /(指数|市場全体|セクター)(が|も|は)?.{0,6}(上昇|上向き|堅調)|需給(が|は).{0,6}(改善|締ま|良好)|空売り比率(が|は).{0,6}(低下|下が)|信用買い残(が|は).{0,6}(減っ|減少)|決算(が|は).{0,6}(好調|上振れ|増益)|上方修正|業績(が|は).{0,4}(好調|改善)/],
+    ["context", "bear", /(指数|市場全体|セクター)(が|も|は)?.{0,6}(下落|下向き|軟調)|需給(が|は).{0,6}(悪化|緩ん|重い)|空売り比率(が|は).{0,6}(上昇|上が)|信用買い残(が|は).{0,6}(増え|増加|積み上が)|決算(が|は).{0,6}(不調|下振れ|減益)|下方修正|業績(が|は).{0,4}(不調|悪化)/],
+    ["context", "uncertain", /(決算前|イベント前|発表前|過熱|急騰直後|急落直後|値幅が大き|ボラティリティ(が|は).{0,4}(高|大き)|材料がな|判断できな|条件が揃(うまで|わない|っていない)|リスクが高|乖離(が|は).{0,4}(大き|拡大))/]
+  ];
+  var GENERIC_ADJECTIVE = /(強い|弱い|不明瞭|近い|少ない|多い|大きい|小さい|微妙|普通|不明)/;
+  var NEGATION = /(ていない|てない|していない|してない|せず|しない|なかった|ていないし|ておらず|ていません)/;
+  var INTEGRATION = /(重く見|重視|優先|の方が(強い|重要|大きい|重い)|総合(すると|的に)|結論|時間軸|日足|週足|月足|上位足|下位足|短期では|中期では|長期では|条件を満た|上抜けたら|下抜けたら|割らなければ|超えれば|維持できれば|崩れなければ)/;
   var PLACEHOLDERS = [
     "押し目で安値切り上げ出来高も増加",
     "直近安値を割ったら見立てを捨てる",
@@ -651,41 +794,69 @@
     var t = stripInternalPrefix(reason);
     var clauses = splitClauses(t);
     var seenClause = {}, categories = {}, claimClauses = 0;
-    var bullish = 0, bearish = 0, numericRelation = false;
-    var enumeration = false, repeated = false;
+    var bullish = 0, bearish = 0, uncertain = 0;
+    var negatedBullish = 0, negatedBearish = 0;
+    var numericRelation = false, enumeration = false;
+    var genericClauses = 0, duplicateClauses = 0;
+    var claimEvents = 0, claimSignatures = {};
     clauses.forEach(function (clause) {
       var key = normalizeText(clause);
-      if (seenClause[key]) { repeated = true; return; }
+      if (seenClause[key]) { duplicateClauses++; return; }
       seenClause[key] = 1;
       var hits = conceptHits(clause);
-      if (hits.length >= 4) enumeration = true;
-      var hasRelation = RELATION.test(clause);
-      var negated = /(ていない|てない|せず|しない|なかった)/.test(clause);
-      if (!hits.length || !hasRelation || clause.length < 5) return;
-      /* One clause earns at most two concept categories, however many
-         nouns are stuffed into it. */
-      var credited = 0;
-      hits.forEach(function (h) {
-        if (credited < 2 && !categories[h]) { categories[h] = 1; credited++; }
+      var negated = NEGATION.test(clause);
+      var matched = [];
+      CLAIMS.forEach(function (claim, idx) {
+        if (claim[2].test(clause)) matched.push({ cat: claim[0], dir: claim[1], idx: idx });
       });
-      if (credited > 0) claimClauses++;
+      /* A clause stuffed with concept nouns but carrying at most one
+         compatible claim is an enumeration, not an argument. */
+      if (hits.length >= 4 && matched.length <= 1) enumeration = true;
+      if (hits.length && GENERIC_ADJECTIVE.test(clause) && !matched.length &&
+          clause.length <= 16) genericClauses++;
+      if (!matched.length || clause.length < 5) return;
+      var creditedHere = {};
+      matched.forEach(function (m) {
+        claimEvents++;
+        claimSignatures[m.idx] = (claimSignatures[m.idx] || 0) + 1;
+        if (negated) {
+          /* A negated claim earns no category credit. For a trade it is
+             evidence against the chosen direction; for a skip it can be
+             a legitimate "the setup is not there" reason. */
+          if (m.dir === "bull") negatedBullish++;
+          else if (m.dir === "bear") negatedBearish++;
+          else if (direction === "skip" && !creditedHere[m.cat]) {
+            categories[m.cat] = 1; creditedHere[m.cat] = 1;
+          }
+          return;
+        }
+        if (!creditedHere[m.cat]) { categories[m.cat] = 1; creditedHere[m.cat] = 1; }
+        if (m.dir === "bull") bullish++;
+        else if (m.dir === "bear") bearish++;
+        else if (m.dir === "uncertain") uncertain++;
+      });
+      if (Object.keys(creditedHere).length) claimClauses++;
       if (/[0-9０-９]/.test(clause) && /(円|%|％|倍|本|日|割|超え|上回|下回)/.test(clause)) {
         numericRelation = true;
       }
-      if (!negated) {
-        if (BULLISH.test(clause)) bullish++;
-        if (BEARISH.test(clause)) bearish++;
-      }
     });
-    /* A comma/space separated noun list with no predicates at all. */
-    var allHits = conceptHits(t).length;
-    if (allHits >= 3 && claimClauses === 0) enumeration = true;
+    /* A comma/space separated noun list with no claims at all. */
+    if (conceptHits(t).length >= 3 && claimClauses === 0) enumeration = true;
+    var uniqueClaims = Object.keys(claimSignatures).length;
+    var duplicateClaimRatio = claimEvents >= 4
+      ? 1 - uniqueClaims / claimEvents : 0;
+    var duplicateClauseRatio = clauses.length >= 3
+      ? duplicateClauses / clauses.length : 0;
     return {
       text: t, categories: Object.keys(categories).length,
       claimClauses: claimClauses, bullish: bullish, bearish: bearish,
+      uncertain: uncertain, negatedBullish: negatedBullish,
+      negatedBearish: negatedBearish,
       numericRelation: numericRelation, enumeration: enumeration,
-      repeated: repeated, placeholder: isPlaceholderCopy(t),
-      reversal: REVERSAL.test(t), uncertainty: UNCERTAINTY.test(t),
+      genericClauses: genericClauses,
+      duplicateRatio: Math.max(duplicateClaimRatio, duplicateClauseRatio),
+      placeholder: isPlaceholderCopy(t),
+      integration: INTEGRATION.test(t),
       direction: direction || null
     };
   }
@@ -694,7 +865,8 @@
     var t = a.text;
     if (t.length < 8) return 0;
     if (a.categories === 0) {
-      /* No claim at all: a keyword list or vague sentence stays low. */
+      /* No compatible claim at all: a keyword list, generic-adjective
+         list, nonsensical pairing or fully negated rationale stays low. */
       return clamp(2 + Math.floor(t.length / 16), 0, 5);
     }
     var score = 4 + a.categories * 4; /* 1 cat=8, 2=12, 3=16, 4+=20 */
@@ -704,20 +876,39 @@
       : direction === "short" ? a.bearish : 0;
     var opposed = direction === "long" ? a.bearish
       : direction === "short" ? a.bullish : 0;
+    var negatedAligned = direction === "long" ? a.negatedBullish
+      : direction === "short" ? a.negatedBearish : 0;
     if (direction === "long" || direction === "short") {
-      if (aligned > 0 && opposed === 0) score += 2;
-      /* Direction-contradicting rationale without a reversal thesis. */
-      if (opposed > aligned && !a.reversal) score = Math.min(score, 6);
-      else if (opposed > 0 && aligned === 0 && !a.reversal) score = Math.min(score, 8);
+      if (aligned > 0 && opposed === 0 && negatedAligned === 0) score += 2;
+      /* Direction-contradicting rationale. The word "反転" alone does not
+         lift the cap: a reversal thesis needs its own aligned claims and
+         an integration judgement (weighting, timeframe, condition). */
+      if (aligned === 0 && (opposed > 0 || negatedAligned > 0)) {
+        score = Math.min(score, 6);
+      } else if (opposed >= aligned && opposed > 0 && !a.integration) {
+        score = Math.min(score, 9);
+      } else if (opposed > 0 && !a.integration) {
+        score = Math.min(score, 11);
+      }
+      if (negatedAligned > aligned && aligned > 0) score = Math.min(score, 9);
     } else if (direction === "skip") {
-      /* Skipping needs uncertainty / waiting logic. A clear one-sided
-         setup described as-is does not justify the skip by itself. */
-      if (a.uncertainty) score += 2;
+      /* Skipping needs uncertainty / waiting logic, including negated
+         setup claims ("切り上げていない"). A clear one-sided setup
+         described as-is does not justify the skip by itself. */
+      if (a.uncertain > 0 || a.negatedBullish > 0 || a.negatedBearish > 0) score += 2;
       else if ((a.bullish > 0) !== (a.bearish > 0)) score = Math.min(score, 8);
+      if (a.categories > 0 && a.uncertain === 0 &&
+          (a.negatedBullish > 0 || a.negatedBearish > 0) &&
+          a.bullish === 0 && a.bearish === 0) {
+        score = Math.min(score, 12);
+      }
     }
     if (a.categories === 1) score = Math.min(score, 10);
     if (a.enumeration) score = Math.min(score, 8);
-    if (a.repeated && a.claimClauses <= 1) score = Math.min(score, 8);
+    if (a.genericClauses >= 2) score = Math.min(score, 8);
+    else if (a.genericClauses === 1) score = Math.min(score, 12);
+    if (a.duplicateRatio >= 0.5) score = Math.min(score, 8);
+    else if (a.duplicateRatio >= 0.34) score = Math.min(score, 11);
     if (a.placeholder) score = Math.min(score, 8);
     return clamp(score, 0, 20);
   }
@@ -1433,10 +1624,10 @@
   function rankInfo() {
     var s = load();
     var lessons = 0, studyDays = 0, quizPoints = 0, casePoints = 0;
-    try { lessons = (JSON.parse(localStorage.getItem("ta_v14_done") || "[]") || []).length; } catch (e) {}
+    try { lessons = Math.min(41, (JSON.parse(localStorage.getItem("ta_v14_done") || "[]") || []).length); } catch (e) {}
     try {
       var days = JSON.parse(localStorage.getItem("ta_v21_study_days") || "[]");
-      studyDays = Array.isArray(days) ? days.length : Object.keys(days || {}).length;
+      studyDays = Math.min(3650, Array.isArray(days) ? days.length : Object.keys(days || {}).length);
     } catch (e) {}
     try {
       var quizHist = JSON.parse(localStorage.getItem("ta_v18_quiz_history") || "[]");
@@ -1480,6 +1671,7 @@
         (effectiveScore(e) || 0) >= 70;
     }) || s.reviews.some(function (r) {
       var score = r.score || 0;
+      if (!r.categories) score = Math.min(score, 49);
       var rationale = r.categories ? r.categories.rationale : null;
       if (isInt(rationale)) {
         if (rationale < 6) score = Math.min(score, 49);
@@ -1507,12 +1699,11 @@
     });
     if (changed) save(s);
     return defs.map(function (d) {
-      /* Score-based badges are always derived from current evidence, so a
-         badge earned under an older, looser calibration does not persist. */
-      return {
-        id: d[0], name: d[1], desc: d[2],
-        unlocked: d[4] ? !!d[3] : (!!s.badges[d[0]] || d[3])
-      };
+      /* Every badge is derived from current evidence (ledger, streak,
+         lessons, study days), so a stored flag alone never displays a
+         badge, and one earned under an older, looser calibration does
+         not persist. The stored date is only a first-earned record. */
+      return { id: d[0], name: d[1], desc: d[2], unlocked: !!d[3] };
     });
   }
   function renderRank() {

@@ -302,4 +302,222 @@ check("string-typed progress fields become stale", () => {
   assert.equal(s.challenges["1:trend"].status, "stale");
 });
 
+
+/* --- targeted re-audit: rationale avoidance examples --- */
+const avoidanceCases = [
+  ["noun + generic adjective list (long)",
+    "トレンド強い、移動平均強い、出来高強い、支持強い、抵抗強い、レンジ不明瞭", "long"],
+  ["noun + generic adjective list with particles (long)",
+    "トレンドが強い、移動平均が強い、出来高が強い、支持が強い、抵抗が弱い、レンジが不明瞭", "long"],
+  ["negated bullish claims (long)",
+    "安値を切り上げていない、出来高も増えていない、移動平均を上回っていない、支持で止まっていない", "long"],
+  ["negated bearish claims (short)",
+    "高値を切り下げていない、出来高も増えていない、移動平均を下回っていない、抵抗で止まっていない", "short"],
+  ["nonsensical concept-relation pairings",
+    "トレンドが増えている、移動平均が反発している、出来高が支持している、抵抗が切り上げている", "long"],
+  ["nonsensical pairings variant",
+    "出来高が切り上げている、支持が増えている、レンジが反発している、移動平均が支持している", "long"],
+  ["contradiction plus the word reversal",
+    "下降トレンドで高値を切り下げ、抵抗線で反落して出来高も増えている。反転すると思う", "long"],
+  ["contradiction plus reversal variant",
+    "下落基調で安値を更新し支持を下抜けている。そろそろ反転しそう", "long"],
+  ["both directions without integration",
+    "安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している", "long"],
+  ["both directions listed separately",
+    "上昇トレンドで安値を切り上げている。下降トレンドで高値を切り下げている", "long"],
+  ["same two claims repeated",
+    "安値を切り上げている、出来高が増えている、安値を切り上げている、出来高が増えている、安値を切り上げている、出来高が増えている", "long"],
+  ["same two claims repeated with variants",
+    "安値を切り上げている、出来高が増えている、安値の切り上げが続いている、出来高の増加が続いている、安値を切り上げている、出来高が増えている", "long"],
+];
+for (const [name, reason, side] of avoidanceCases) {
+  check(`avoidance capped: ${name}`, () => {
+    const r = G.scoreReplay({
+      trades: [{ ...goodTrade, reason, side, exitType: "tp" }],
+      skips: [], realized: 20000,
+    });
+    assert.ok(r.categories.rationale <= 9, `rationale=${r.categories.rationale}`);
+    assert.ok(r.score < 65, `score=${r.score} must stay below good-judgement/badge level`);
+  });
+}
+for (const reason of [
+  "トレンド不明瞭、移動平均不明瞭、出来高少ない、支持弱い、抵抗強い、レンジ不明瞭",
+  "方向感が不明瞭、出来高が少ない、支持が弱い、抵抗が強い、レンジが不明瞭",
+]) {
+  check("avoidance capped: noun + generic adjective list (skip)", () => {
+    const r = G.scoreReplay({
+      trades: [],
+      skips: [{
+        reason, invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+        trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+      }],
+      realized: 0,
+    });
+    assert.ok(r.categories.rationale <= 8, `rationale=${r.categories.rationale}`);
+    assert.ok(r.score < 70, `score=${r.score} must not reach the good-skip badge`);
+  });
+}
+check("legitimate contrarian / weighted / negated-skip rationales are not capped low", () => {
+  assert.ok(G.rationaleScore(
+    "下降トレンドだが支持で反発し安値を切り上げた。日足の支持を重く見る", "long") >= 12);
+  assert.ok(G.rationaleScore(
+    "安値の切り上げと出来高の増加を重く見る。高値の切り下げは短期の戻り売りと判断する", "long") >= 12);
+  const skip = G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "安値を切り上げておらず、出来高も増えていないので条件が揃うまで待つ",
+      invalidation: "直近高値を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  });
+  assert.ok(skip.score >= 65, `negated-setup skip score=${skip.score}`);
+});
+
+/* --- targeted re-audit: impossible ledger history --- */
+check("review-less score-100 entries cannot earn score badges or full XP", () => {
+  store.clear();
+  const entries = [
+    { id: `daily:${today}`, kind: "daily", challengeId: today, season: 1,
+      at: new Date().toISOString(), delta: 0, score: 100, label: "daily",
+      meta: { direction: "long" } },
+    { id: "replay:trend:s1", kind: "replay", challengeId: "trend", season: 1,
+      at: new Date().toISOString(), delta: 0, score: 100, label: "replay",
+      meta: { trades: 1, skips: 0 } },
+  ];
+  const s = G.sanitizeState({ season: 1, entries, seasons: [], reviews: [], badges: {} });
+  assert.equal(s.entries.length, 2);
+  assert.ok(s.entries.every((e) => e.score <= 49), JSON.stringify(s.entries.map((e) => e.score)));
+  assert.ok(s.xp <= 20, `xp=${s.xp}`);
+  localStorage.setItem(G.KEY, JSON.stringify({ season: 1, entries, seasons: [], reviews: [], badges: {} }));
+  const badges = sandbox.TAGameRank.badges();
+  assert.equal(badges.find((b) => b.id === "score-80").unlocked, false);
+
+  const skipEntry = [{ ...entries[0], meta: { direction: "skip" } }];
+  localStorage.setItem(G.KEY, JSON.stringify({ season: 1, entries: skipEntry, seasons: [], reviews: [], badges: {} }));
+  assert.equal(sandbox.TAGameRank.badges().find((b) => b.id === "good-skip").unlocked, false);
+
+  const partial = [{ ...entries[0], meta: { direction: "skip",
+    review: { score: 100, categories: { rationale: 20 } } } }];
+  const sp = G.sanitizeState({ season: 1, entries: partial, seasons: [], reviews: [], badges: {} });
+  assert.ok(sp.entries[0].score <= 49, `partial-category score=${sp.entries[0].score}`);
+});
+
+check("pre-launch daily history (2020, +3% daily) is adopted as zero", () => {
+  const entries = [];
+  let bal = 1000000;
+  const start = Date.UTC(2020, 0, 1);
+  for (let i = 0; i < 2545; i++) {
+    const d = new Date(start + i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const delta = Math.round(bal * 0.03);
+    bal += delta;
+    entries.push({ id: `daily:${key}`, kind: "daily", challengeId: key, season: 1,
+      at: d.toISOString(), delta, score: 100, label: "daily", meta: { direction: "long" } });
+  }
+  const s = G.sanitizeState({ season: 1, entries, seasons: [], reviews: [], badges: {} });
+  assert.equal(s.entries.length, 0);
+  assert.equal(s.balance, 1000000);
+  assert.equal(s.xp, 0);
+});
+
+check("fabricated near-max daily win streak since launch cannot compound", () => {
+  const entries = [];
+  let bal = 1000000;
+  const startMs = Date.UTC(2026, 11, 19);
+  const todayMs = Date.parse(today + "T00:00:00Z");
+  for (let ms = startMs; ms <= todayMs; ms += 86400000) {
+    const key = new Date(ms).toISOString().slice(0, 10);
+    const delta = Math.round(bal * 0.03);
+    bal += delta;
+    entries.push({ id: `daily:${key}`, kind: "daily", challengeId: key, season: 1,
+      at: new Date(ms).toISOString(), delta, score: 100, label: "daily",
+      meta: { direction: "long", r: 3,
+        review: { score: 100, categories: { rationale: 20, invalidation: 20, riskDesign: 20, sizing: 20, discipline: 20 } } } });
+  }
+  const s = G.sanitizeState({ season: 1, entries, seasons: [], reviews: [], badges: {} });
+  assert.ok(s.balance < 1300000, `balance=${s.balance} after ${entries.length} fabricated max wins`);
+  assert.ok(s.xp <= 20 * entries.length, `xp=${s.xp}`);
+});
+
+check("daily entries with inconsistent recording timestamps are dropped", () => {
+  const base = { id: `daily:${today}`, kind: "daily", challengeId: today, season: 1,
+    delta: 0, score: 80, label: "daily", meta: { direction: "long" } };
+  for (const at of ["2020-01-01T00:00:00.000Z",
+                    new Date(Date.now() + 10 * 86400000).toISOString()]) {
+    const s = G.sanitizeState({ season: 1, entries: [{ ...base, at }], seasons: [], reviews: [], badges: {} });
+    assert.equal(s.entries.length, 0, `at=${at}`);
+  }
+});
+
+check("fabricated season restart history does not unlock later seasons", () => {
+  const s = G.sanitizeState({
+    season: 2,
+    entries: [{ id: "replay:trend:s2", kind: "replay", challengeId: "trend", season: 2,
+      at: new Date().toISOString(), delta: 500000, score: 100, label: "replay", meta: {} }],
+    seasons: [{ season: 1, finalBalance: 400000, entries: 1,
+      reflection: "損切りを遠ざけて損失を広げた。次はリスクを資金の1%以内にする",
+      endedAt: new Date().toISOString() }],
+    reviews: [], badges: {},
+  });
+  assert.equal(s.season, 1);
+  assert.equal(s.entries.length, 0);
+  assert.equal(s.balance, 1000000);
+});
+
+check("genuine season restart history is retained", () => {
+  const review = { score: 80, categories: { rationale: 16, invalidation: 16, riskDesign: 16, sizing: 16, discipline: 16 } };
+  const s = G.sanitizeState({
+    season: 2,
+    entries: [
+      { id: "replay:trend:s1", kind: "replay", challengeId: "trend", season: 1,
+        at: new Date().toISOString(), delta: -600000, score: 80, label: "replay",
+        meta: { review } },
+      { id: "replay:range:s2", kind: "replay", challengeId: "range", season: 2,
+        at: new Date().toISOString(), delta: 10000, score: 80, label: "replay",
+        meta: { review } },
+    ],
+    seasons: [{ season: 1, finalBalance: 400000, entries: 1,
+      reflection: "損切りを遠ざけて損失を広げた。次はリスクを資金の1%以内にする",
+      endedAt: new Date().toISOString() }],
+    reviews: [], badges: {},
+  });
+  assert.equal(s.season, 2);
+  assert.equal(s.entries.length, 2);
+  assert.equal(s.balance, 1010000);
+});
+
+check("stored badge flags alone never display badges", () => {
+  store.clear();
+  const badges = {};
+  for (const id of ["first-official", "official-3", "score-80", "good-skip",
+                    "daily-3", "daily-7", "study-7", "lesson-10", "lesson-41"]) {
+    badges[id] = new Date().toISOString();
+  }
+  localStorage.setItem(G.KEY, JSON.stringify(
+    { season: 1, entries: [], seasons: [], reviews: [], badges }));
+  assert.ok(sandbox.TAGameRank.badges().every((b) => !b.unlocked));
+});
+
+check("review without categories cannot earn the good-skip badge", () => {
+  store.clear();
+  localStorage.setItem(G.KEY, JSON.stringify({
+    season: 1, entries: [], seasons: [], badges: {},
+    reviews: [{ runId: "run-x", at: new Date().toISOString(), scenario: "trend",
+      official: false, score: 100, categories: null, realized: 0, trades: 0, skips: 3 }],
+  }));
+  assert.equal(sandbox.TAGameRank.badges().find((b) => b.id === "good-skip").unlocked, false);
+});
+
+check("gigantic consistent start cash and future updatedAt become stale", () => {
+  const big = activeProgress({ startCash: 90000000, ledgerBalanceAtStart: 90000000,
+    cash: 90000000, equity: [90000000] });
+  assert.equal(
+    G.sanitizeOfficialProgressStore(progressStore(big)).challenges["1:trend"].status, "stale");
+  const future = activeProgress({
+    updatedAt: new Date(Date.now() + 10 * 86400000).toISOString() });
+  assert.equal(
+    G.sanitizeOfficialProgressStore(progressStore(future)).challenges["1:trend"].status, "stale");
+});
+
 console.log(`\n${passed} game regression checks passed`);

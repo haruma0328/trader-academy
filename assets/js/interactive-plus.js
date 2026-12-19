@@ -1928,7 +1928,16 @@
     try { done = (JSON.parse(localStorage.getItem("ta_v14_done") || "[]") || []).length; } catch (e) {}
     var officialEl = $("taReplayOfficial");
     if (officialEl) {
-      officialEl.innerHTML = replay.official
+      officialEl.innerHTML = replay.finished && replay.officialStatus === "completed"
+        ? "<b>公式挑戦完了：</b>このシナリオの公式記録はプロフィールの台帳へ反映済みです。" +
+          "同じシナリオの再挑戦は練習モードになり、公式資金には二重計上されません。"
+        : replay.finished && replay.officialStatus === "no-decision"
+          ? "<b>公式挑戦終了（無判断完走）：</b>取引も明示的な見送りもなかったため、" +
+            "公式記録・XP・バッジの対象外です。今シーズンのこのシナリオは練習モードになります。"
+          : replay.finished && replay.officialStatus === "stale"
+            ? "<b>公式判定は無効：</b>挑戦中に公式資金・シーズンが変わったため、" +
+              "この結果は公式資金に反映されていません。再挑戦は練習モードです。"
+            : replay.official
         ? "<b>公式挑戦モード：</b>開始資金はプロフィール残高 " +
           Math.round(replay.startCash).toLocaleString("ja-JP") +
           "円（シーズン" + replay.season + "）です。このシナリオの初回完了だけ、損益が公式資金に反映されます。" +
