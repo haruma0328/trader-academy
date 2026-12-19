@@ -1,0 +1,35 @@
+{
+  "phase": "24-multifile-preview",
+  "launch_file": "index.html",
+  "mode": "multiple external files",
+  "counts": {
+    "styles": 68,
+    "scripts": 195,
+    "data": 2,
+    "fragments": 16
+  },
+  "external_js_files": 213,
+  "external_resource_refs": 281,
+  "missing_resource_refs": [],
+  "html_id_duplicates_in_template": {},
+  "static_view_sections_in_template": 271,
+  "data_view_refs_in_template": 286,
+  "unresolved_placeholders": 0,
+  "fetch_calls_in_original_js": 0,
+  "xhr_calls_in_original_js": 0,
+  "javascript_syntax_errors": 0,
+  "file_protocol_runtime_test": "not yet performed",
+  "notes": "Fragments are inserted synchronously by parser-blocking external classic scripts at their original placeholder positions.",
+  "http_resource_test": {
+    "requested": 281,
+    "success": 281,
+    "failed": 0,
+    "result": "all local CSS/JS/data/fragment resource URLs returned HTTP 200"
+  },
+  "browser_test": {
+    "file_protocol": "not completed",
+    "reason": "Chromium headless process did not finish in the execution environment; no claim of browser-level runtime validation"
+  },
+  "original_single_file_build_preserved": true,
+  "source_css_and_js_copied_without_modification": true
+}

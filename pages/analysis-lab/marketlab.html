@@ -1,0 +1,39 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>総合マーケット分析シミュレーション | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="marketlab" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">MARKET SITUATION ROOM</div>
+  <h2>総合マーケット分析シミュレーション</h2>
+  <p class="muted">市場全体・金利・為替・セクター・企業業績・チャートをまとめて読み、状況に応じた分析レポートを作成する総合演習です。</p>
+  <div class="callout"><b>学習用の架空シミュレーション：</b>以下の市場データ、企業、数値、チャートはすべて架空です。実際の市場予測や売買推奨ではありません。正解を当てることより、根拠・不確実性・反対材料・追加確認事項を整理することが目的です。</div>
+  <div class="lab-top"><label for="marketScenario"><b>市場シナリオ</b></label><select id="marketScenario" onchange="renderMarketLab()"><option value="0">ケース A｜金利上昇とリスク選好の後退</option><option value="1">ケース B｜景気回復期待と物色の広がり</option><option value="2">ケース C｜景気減速懸念とディフェンシブ優位</option></select><span class="pill">架空データ</span></div>
+  <div id="marketScenarioIntro" class="mini"></div>
+  <h3>① マクロ環境を読む</h3>
+  <div id="marketMacroGrid" class="grid"></div>
+  <h3>② セクターローテーションを読む</h3>
+  <div class="table-wrap" style="overflow-x:auto"><table class="data-table" style="width:100%;min-width:560px"><thead><tr><th>セクター</th><th>期間変化</th><th>相対強弱</th><th>読み取りのヒント</th></tr></thead><tbody id="marketSectorRows"></tbody></table></div>
+  <h3>③ 企業業績・バリュエーション</h3>
+  <div id="marketCompanyGrid" class="grid"></div>
+  <h3>④ 価格・出来高の状態</h3>
+  <div class="chart-wrap"><div class="chart-heading"><b id="marketChartTitle">市場指数の架空チャート</b><span class="pill">日次・模式図</span></div><svg id="marketChart" viewBox="0 0 760 245" role="img" aria-label="架空市場指数のローソク足チャート" style="width:100%;height:auto"></svg><p class="small muted" id="marketChartCaption"></p></div>
+  <h3>⑤ 分析の組み立て</h3>
+  <div id="marketEvidence" class="mini"></div>
+  <div class="mini">
+   <b>この局面で最も適切な分析姿勢は？</b>
+   <div id="marketChoices" class="choice-list" style="margin-top:10px"></div>
+   <div class="divider"></div>
+   <b>総合分析レポート</b>
+   <p class="small muted">次の項目を意識して、自分の言葉で整理してください。文章のキーワード確認は補助であり、内容の正しさを自動採点するものではありません。</p>
+   <textarea id="marketReport" rows="10" style="width:100%;margin-top:8px;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="【市場環境】金利・為替・市場全体の状態&#10;【セクター】相対的に強い／弱い分野と考えられる背景&#10;【企業】業績・財務・バリュエーションの確認点&#10;【チャート】価格・出来高から観察できる事実&#10;【仮説と反対材料】複数の説明と、仮説が崩れる条件&#10;【追加確認】次に調べるデータ・イベント"></textarea>
+   <div class="lab-top"><button onclick="submitMarketLab()">分析を振り返る・保存</button><button onclick="saveMarketReport()">レポートだけ保存</button><span id="marketStatus" class="small muted" aria-live="polite"></span></div>
+   <div id="marketFeedback"></div>
+  </div>
+  <h3>⑥ 総合分析チェックリスト</h3>
+  <div class="grid">
+   <div class="mini"><b>マクロ</b><p class="small muted">金利・インフレ・為替・景気指標の方向と発表時点を確認したか</p></div>
+   <div class="mini"><b>市場内部</b><p class="small muted">指数だけでなく値上がり銘柄数やセクター間の強弱を見たか</p></div>
+   <div class="mini"><b>企業</b><p class="small muted">成長率だけでなく利益率・キャッシュフロー・負債も見たか</p></div>
+   <div class="mini"><b>価格情報</b><p class="small muted">トレンド・節目・出来高を観察事実と解釈に分けたか</p></div>
+   <div class="mini"><b>リスク</b><p class="small muted">反対材料・イベントリスク・想定が崩れる条件を明記したか</p></div>
+   <div class="mini"><b>時間軸</b><p class="small muted">短期の価格変化と中長期の業績見通しを混同していないか</p></div>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

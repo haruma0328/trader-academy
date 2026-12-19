@@ -1,0 +1,103 @@
+{
+  "generatedAt": "2026-12-19T09:50:27.411Z",
+  "counts": {
+    "css": 19,
+    "js": 41,
+    "fragments": 11,
+    "data": 2,
+    "inlineHandlers": 7,
+    "inlineStyles": 2
+  },
+  "assets": {
+    "css": [
+      "assets/css/base.css",
+      "assets/css/capital192.css",
+      "assets/css/cashflow179.css",
+      "assets/css/contingent139.css",
+      "assets/css/course-choice.css",
+      "assets/css/dcf160.css",
+      "assets/css/equitycomp141.css",
+      "assets/css/forecast197.css",
+      "assets/css/fx142.css",
+      "assets/css/home-admin-links.css",
+      "assets/css/home-catalog.css",
+      "assets/css/home-categories.css",
+      "assets/css/home-dashboard.css",
+      "assets/css/impair143.css",
+      "assets/css/module-mode.css",
+      "assets/css/quality194.css",
+      "assets/css/route-mode.css",
+      "assets/css/trader-academy.bundle.css",
+      "assets/css/ui-refresh.css"
+    ],
+    "js": [
+      "assets/js/app-main.js",
+      "assets/js/core/actions.js",
+      "assets/js/core/navigation.js",
+      "assets/js/core/registry.js",
+      "assets/js/core/router.js",
+      "assets/js/core/storage.js",
+      "assets/js/core/ui-refresh.js",
+      "assets/js/core/views.js",
+      "assets/js/curriculum-navigation.js",
+      "assets/js/curriculum-v6.js",
+      "assets/js/feature-capital192.js",
+      "assets/js/feature-cashflow179.js",
+      "assets/js/feature-challenge229.js",
+      "assets/js/feature-contingent139.js",
+      "assets/js/feature-crisis189.js",
+      "assets/js/feature-dcf160.js",
+      "assets/js/feature-disclosure203.js",
+      "assets/js/feature-earnings212.js",
+      "assets/js/feature-equitycomp141.js",
+      "assets/js/feature-forecast197.js",
+      "assets/js/feature-fx142.js",
+      "assets/js/feature-governance102.js",
+      "assets/js/feature-hypothesis223.js",
+      "assets/js/feature-impair143.js",
+      "assets/js/feature-ma105.js",
+      "assets/js/feature-market215.js",
+      "assets/js/feature-market217.js",
+      "assets/js/feature-moat250.js",
+      "assets/js/feature-process-simulator.js",
+      "assets/js/feature-quality194.js",
+      "assets/js/feature-revenue135.js",
+      "assets/js/feature-statistics210.js",
+      "assets/js/feature-tax136.js",
+      "assets/js/feature-user-guide303.js",
+      "assets/js/home-continue.js",
+      "assets/js/home-hierarchical.js",
+      "assets/js/home-menu-builder.js",
+      "assets/js/interactive-plus.js",
+      "assets/js/mascots.js",
+      "assets/js/nav-lesson-footer.js",
+      "assets/js/nav-stage-landing.js"
+    ],
+    "fragments": [
+      "assets/fragments/capital192.js",
+      "assets/fragments/lesson-content.js",
+      "assets/fragments/moat250.js",
+      "assets/fragments/quality194.js",
+      "assets/fragments/views-advanced.js",
+      "assets/fragments/views-lab-core.js",
+      "assets/fragments/views-lab-early.js",
+      "assets/fragments/views-lab-extra.js",
+      "assets/fragments/views-lab-guide.js",
+      "assets/fragments/views-practice.js",
+      "assets/fragments/views-support.js"
+    ],
+    "data": [
+      "assets/data/lab-catalog.js",
+      "assets/data/lesson-catalog.js"
+    ]
+  },
+  "migration": {
+    "sharedCore": [
+      "assets/js/core/storage.js",
+      "assets/js/core/router.js",
+      "assets/js/core/actions.js"
+    ],
+    "preserveExistingKeys": true,
+    "inlineHandlerTarget": "段階的にdata-ta-actionまたはaddEventListenerへ移行"
+  }
+}

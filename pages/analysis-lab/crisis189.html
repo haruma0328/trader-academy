@@ -1,0 +1,124 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>金融危機・銀行破綻・金融規制・預金保護・システミックリスク分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="crisis189" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">FINANCIAL STABILITY LAB · CRISIS & REGULATION</div>
+  <h2>金融危機・銀行破綻・金融規制・預金保護・システミックリスク分析ラボ</h2>
+  <p class="muted">金融機関・預金者・企業・市場・当局の関係を、架空のケースで学びます。危機を予測したり、実在の金融機関を評価したりするための教材ではありません。</p>
+  <div class="notice"><b>教育目的・利用上の注意</b><p>本教材は金融安定の制度や考え方を学ぶためのものです。実際の金融機関の破綻可能性、預金保護の適用、補償額、投資・預金先の選択を判断するものではありません。制度は国・地域・商品・口座区分などで異なります。以下の事例・数値はすべて架空です。</p></div>
+ </div>
+
+ <div class="card">
+  <h3>1. 金融危機はどのように波及するか</h3>
+  <div class="flow-steps">
+   <div class="flow-step"><b>① 発端となるショック</b><span>信用損失、資金繰り悪化、市場価格の急変、業務障害など</span></div>
+   <div class="flow-arrow">↓</div>
+   <div class="flow-step"><b>② 金融機関への影響</b><span>収益・資本・流動性・信頼への圧力</span></div>
+   <div class="flow-arrow">↓</div>
+   <div class="flow-step"><b>③ 他の主体への波及</b><span>決済、融資、企業活動、家計、金融市場への影響</span></div>
+   <div class="flow-arrow">↓</div>
+   <div class="flow-step"><b>④ 対応と回復</b><span>監督・流動性支援・預金保護・破綻処理・事業継続</span></div>
+  </div>
+  <p>金融危機は一つの原因だけで説明できません。資産側の損失、負債側の資金流出、相互の取引関係、情報の不確実性などが重なり、影響が拡大することがあります。</p>
+ </div>
+
+ <div class="card">
+  <h3>2. 銀行の健全性を支える主な仕組み</h3>
+  <div class="grid-2">
+   <div class="mini-card"><b>自己資本・損失吸収力</b><p>想定外の損失を吸収するための基盤。リスク量との関係や資本の質も重要です。</p></div>
+   <div class="mini-card"><b>流動性管理</b><p>預金払戻しや決済など、必要な支払いに対応するための資金・資産管理です。</p></div>
+   <div class="mini-card"><b>信用リスク管理</b><p>借り手の返済能力や与信集中を把握し、損失の発生・集中を管理します。</p></div>
+   <div class="mini-card"><b>監督・検査・ガバナンス</b><p>法令遵守、内部統制、リスク管理体制などを通じて健全性を支えます。</p></div>
+   <div class="mini-card"><b>預金保護制度</b><p>制度で定められた範囲・条件に基づき、対象預金者を保護する仕組みです。</p></div>
+   <div class="mini-card"><b>破綻処理・事業継続</b><p>重要な金融機能を維持しつつ、損失負担や資産・負債の処理を行う枠組みです。</p></div>
+  </div>
+  <p class="small muted">制度の具体的な内容・適用条件は法域ごとに異なります。単一の国の制度を世界共通のルールとして扱わないことが重要です。</p>
+ </div>
+
+ <div class="card">
+  <h3>3. 架空ケース：金融機関に生じたストレスを整理する</h3>
+  <div class="input-grid">
+   <label>ケース
+    <select id="c189Case">
+     <option value="credit">融資先の業績悪化による信用損失</option>
+     <option value="liquidity">短期間に資金流出が集中</option>
+     <option value="market">保有資産の市場価格が大きく変動</option>
+     <option value="operation">重要な決済・業務システムの障害</option>
+    </select>
+   </label>
+  </div>
+  <div class="notice" id="c189CaseDetail" aria-live="polite">融資先の返済能力が低下すると、貸倒関連費用や資本への影響が生じる可能性があります。損失の程度は融資先の分散、担保、引当、景気などに左右されます。</div>
+  <div class="input-grid">
+   <label>最初に確認すべき観点
+    <select id="c189Lens">
+     <option value="capital">資本・損失吸収力</option>
+     <option value="liquidity">流動性・資金繰り</option>
+     <option value="continuity">決済・重要業務の継続</option>
+     <option value="confidence">情報開示・信頼・市場の反応</option>
+    </select>
+   </label>
+  </div>
+  <p id="c189LensDetail" class="small muted" aria-live="polite">損失が資本に与える影響、資本の質、リスク集中、損失吸収の仕組みを区別して考えます。</p>
+ </div>
+
+ <div class="card">
+  <h3>4. 預金保護制度を理解するためのチェックポイント</h3>
+  <p>預金保護の対象・上限・対象者・金融機関の範囲・支払方法などは制度ごとに異なります。以下は制度を調べる際の一般的な確認項目です。</p>
+  <ul>
+   <li>どの国・地域の制度が適用されるか</li>
+   <li>対象となる金融機関・預金商品・口座区分か</li>
+   <li>保護上限の単位や計算方法は何か</li>
+   <li>複数口座・共同名義・外貨預金などの扱いはどうなるか</li>
+   <li>保護の発動条件と手続きは何か</li>
+   <li>公式の預金保護機関・監督当局の最新資料で確認できるか</li>
+  </ul>
+  <div class="notice"><b>注意</b><p>この教材では、国別の保護上限や具体的な補償額を提示しません。実際の制度確認が必要な場合は、対象国・地域の公的な預金保護機関や監督当局の公式情報を参照してください。</p></div>
+ </div>
+
+ <div class="card">
+  <h3>5. システミックリスク：波及経路を考える</h3>
+  <div class="input-grid">
+   <label>架空のショック
+    <select id="c189Shock">
+     <option value="interbank">金融機関同士の取引先に信用不安が広がる</option>
+     <option value="funding">市場での資金調達が難しくなる</option>
+     <option value="payments">決済ネットワークに広域障害が起きる</option>
+     <option value="confidence">複数機関への信頼が同時に揺らぐ</option>
+    </select>
+   </label>
+  </div>
+  <div id="c189ShockMap" class="notice" aria-live="polite">取引先への信用不安 → 相手先の資金調達・決済への影響 → 他の取引先への波及。相互依存関係、代替可能性、集中度、監督・危機対応枠組みを確認します。</div>
+  <p class="small muted">システミックリスクとは、個別機関の問題が金融システム全体や実体経済に重大な影響を及ぼす可能性に関わる概念です。</p>
+ </div>
+
+ <div class="card">
+  <h3>6. 危機対応の役割分担</h3>
+  <div class="grid-2">
+   <div class="mini-card"><b>金融機関</b><p>リスク管理、早期把握、当局への報告、事業継続、顧客への正確な情報提供。</p></div>
+   <div class="mini-card"><b>監督当局</b><p>監督・検査、是正措置、金融システムの状況把握、関係機関との連携。</p></div>
+   <div class="mini-card"><b>中央銀行</b><p>法令・制度上の権限に基づく金融政策、決済インフラ、流動性供給の枠組みなど。</p></div>
+   <div class="mini-card"><b>預金保護・破綻処理機関</b><p>制度に従った預金者保護や金融機関の処理、重要機能の維持など。</p></div>
+  </div>
+  <p class="small muted">権限や役割分担は各国・地域の法制度によって異なり、必ずしも同じ機関がすべてを担うわけではありません。</p>
+ </div>
+
+ <div class="card">
+  <h3>7. 理解度チェック</h3>
+  <div id="c189Quiz"></div>
+  <button class="primary" id="c189CheckQuiz">回答を採点する</button>
+  <p id="c189QuizResult" aria-live="polite"></p>
+ </div>
+
+ <div class="card">
+  <h3>8. 学習メモ</h3>
+  <div class="input-grid">
+   <label>金融危機の波及経路について理解できたこと<textarea id="c189Memo1" rows="3" placeholder="発端・金融機関・市場・実体経済のつながり"></textarea></label>
+   <label>制度について追加で調べたいこと<textarea id="c189Memo2" rows="3" placeholder="国・地域の制度や公式情報で確認したい論点"></textarea></label>
+   <label>金融安定のために重要だと思った仕組み<textarea id="c189Memo3" rows="3" placeholder="資本、流動性、監督、預金保護、破綻処理など"></textarea></label>
+  </div>
+  <div class="button-row">
+   <button id="c189Save">このブラウザーに保存</button>
+   <button id="c189Load">保存内容を読み込む</button>
+   <button id="c189Export">学習メモをTXT出力</button>
+  </div>
+  <p id="c189Status" class="small muted" aria-live="polite"></p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

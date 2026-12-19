@@ -1,0 +1,89 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業価値評価・財務モデリング基礎ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="valuation58" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">FINANCIAL MODELING · BUSINESS VALUE FRAMEWORK</div>
+  <h2>企業価値評価・財務モデリング基礎ラボ</h2>
+  <p class="muted">財務三表のつながりからキャッシュフロー、DCFの考え方、企業価値と株主価値の違いまでを、架空企業のデータで学ぶ総合演習です。</p>
+  <div class="callout"><b>学習用シミュレーション：</b>このラボの企業・数値・シナリオはすべて架空です。計算方法と前提条件の関係を理解するための教材であり、実在企業の評価、株価予測、売買判断を示すものではありません。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">01 · THREE FINANCIAL STATEMENTS</div><h3>① 財務三表のつながりを理解する</h3>
+  <div class="v58-grid">
+   <div class="v58-panel"><b>損益計算書（PL）</b><p>一定期間の収益と費用を示す。売上高から売上原価・販管費などを差し引き、営業利益や純利益につながる。</p><span class="v58-formula">売上高 − 費用 = 利益</span></div>
+   <div class="v58-panel"><b>貸借対照表（BS）</b><p>ある時点の資産・負債・純資産を示す。現金、売掛金、棚卸資産、有利子負債などの残高を確認する。</p><span class="v58-formula">資産 = 負債 + 純資産</span></div>
+   <div class="v58-panel"><b>キャッシュフロー計算書（CF）</b><p>一定期間の現金の動きを営業・投資・財務に分ける。利益と現金の増減は一致するとは限らない。</p><span class="v58-formula">期首現金 + 現金増減 = 期末現金</span></div>
+  </div>
+  <div class="v58-note"><b>三表をつなぐ視点：</b>純利益はPLからBSの利益剰余金などに関係し、営業CFでは非現金費用や運転資本の変化を調整する。設備投資は投資CFと固定資産残高の両方に関係する。会計基準や個別事情によって表示・処理は異なる。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">02 · SYNTHETIC COMPANY</div><h3>② 架空企業「ノーススター機器」の財務データ</h3>
+  <p class="small muted">単位：架空の金額単位。以下は教材用の簡略化データで、実在企業の数値ではありません。</p>
+  <div class="table-wrap"><table class="v58-table"><thead><tr><th>項目</th><th>前期</th><th>当期</th><th>読み取りの観点</th></tr></thead><tbody>
+   <tr><td>売上高</td><td>1,000</td><td>1,100</td><td>売上規模の変化</td></tr><tr><td>営業利益</td><td>100</td><td>110</td><td>本業の利益額</td></tr><tr><td>純利益</td><td>62</td><td>68</td><td>税・金融損益などを含む最終利益</td></tr><tr><td>減価償却費</td><td>30</td><td>34</td><td>非現金費用の一例</td></tr><tr><td>運転資本増加</td><td>8</td><td>18</td><td>増加は簡略CF計算上の現金負担</td></tr><tr><td>設備投資</td><td>40</td><td>48</td><td>投資CFに関係</td></tr><tr><td>現金・現金同等物</td><td>150</td><td>162</td><td>BS上の残高例</td></tr><tr><td>有利子負債</td><td>220</td><td>210</td><td>負債の残高例</td></tr>
+  </tbody></table></div>
+  <p class="small muted">簡略化したFCFの例：営業利益×（1−仮定税率）＋減価償却費−設備投資−運転資本増加。実務では税金、リース、その他投資、資金調達、定義の違いなども確認します。</p>
+ </div>
+ <div class="card">
+  <div class="eyebrow">03 · MODEL BUILDER</div><h3>③ 前提条件を変えてFCFの仕組みを確認</h3>
+  <p class="muted">架空企業の当期営業利益110、減価償却費34、設備投資48、運転資本増加18を固定し、仮定税率だけを動かします。</p>
+  <div class="v58-controls">
+   <label>仮定税率 <strong id="v58TaxLabel">30%</strong><input id="v58Tax" type="range" min="0" max="50" step="1" value="30"></label>
+  </div>
+  <div class="v58-results" id="v58FcffResult" aria-live="polite"></div>
+  <div class="v58-note">この簡略計算はFCFの構成要素を学ぶためのものです。税率や将来キャッシュフローを実在企業に当てはめるための推奨値ではありません。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">04 · DCF CONCEPT</div><h3>④ DCF（割引キャッシュフロー法）の考え方</h3>
+  <p>DCFは、将来のキャッシュフローを時間価値とリスクを反映した割引率で現在価値に換算し、一定の前提のもとで合計する考え方です。</p>
+  <div class="v58-formula v58-large">企業価値の概念 ≈ 将来FCFの現在価値合計 + 継続価値の現在価値</div>
+  <div class="v58-grid">
+   <div class="v58-panel"><b>予測期間のFCF</b><p>売上、利益率、税、投資、運転資本などの仮定から期間ごとのキャッシュフローを組み立てる。</p></div>
+   <div class="v58-panel"><b>割引率</b><p>時間価値や事業リスクなどを反映する仮定。小さな変更でも計算結果に影響する。</p></div>
+   <div class="v58-panel"><b>継続価値</b><p>明示的な予測期間後の価値を簡略式で表すことがある。全体に占める比率が大きくなりやすく、慎重な検討が必要。</p></div>
+  </div>
+  <div class="v58-note"><b>重要な注意：</b>割引率や成長率を少し変えただけでも結果が変わるため、DCFの数値を唯一の正解とみなさない。前提の根拠、期間、通貨、名目・実質の整合性などを確認する。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">05 · SENSITIVITY PRACTICE</div><h3>⑤ 感応度分析：前提が変わると結果はどう変わる？</h3>
+  <p class="small muted">以下は計算の性質を確認するための架空モデルです。毎年のFCFを一定額とする単純化した永続モデルを使用し、継続価値の式を学びます。</p>
+  <div class="v58-controls">
+   <label>初年度FCF（架空単位） <strong id="v58FcfLabel">100</strong><input id="v58Fcf" type="range" min="50" max="150" step="5" value="100"></label>
+   <label>仮定成長率 <strong id="v58GrowthLabel">2.0%</strong><input id="v58Growth" type="range" min="0" max="4" step="0.5" value="2"></label>
+   <label>仮定割引率 <strong id="v58DiscountLabel">8.0%</strong><input id="v58Discount" type="range" min="5" max="12" step="0.5" value="8"></label>
+  </div>
+  <div id="v58Sensitivity" aria-live="polite"></div>
+  <p class="small muted">式の分母は割引率−成長率です。成長率が割引率以上になる設定は、この単純モデルの前提を満たさないため計算対象外です。表示値は教材上のモデル結果であり、企業の適正価値や将来の成果を示しません。</p>
+ </div>
+ <div class="card">
+  <div class="eyebrow">06 · EV AND EQUITY VALUE</div><h3>⑥ 企業価値（EV）と株主価値の違い</h3>
+  <div class="v58-grid">
+   <div class="v58-panel"><b>企業価値（EV）の概念</b><p>事業全体の価値を捉える考え方。一般的な簡略関係では株主価値に有利子負債などを加え、現金等を差し引いて考える。</p></div>
+   <div class="v58-panel"><b>株主価値（Equity Value）の概念</b><p>企業全体の価値から債権者などへの請求権を考慮した、株主に帰属する価値の考え方。</p></div>
+  </div>
+  <div class="v58-formula v58-large">簡略例：EV ≈ 株主価値 + 有利子負債 − 現金等</div>
+  <p class="small muted">実務上の定義は、非支配持分、優先株、リース負債、余剰現金などの扱いで異なる場合があります。</p>
+ </div>
+ <div class="card">
+  <div class="eyebrow">07 · ASSUMPTION CHALLENGE</div><h3>⑦ 前提条件と反証ポイントを点検</h3>
+  <div id="v58Assumptions" class="v58-grid"></div>
+  <div class="v58-note">モデルは現実そのものではなく、仮定を整理する道具です。数値が精密に見えても、入力前提が不確かなら結果にも大きな不確実性が残ります。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">08 · KNOWLEDGE CHECK</div><h3>⑧ 理解度チェック</h3>
+  <div id="v58Quiz"></div><div id="v58QuizFeedback" class="hidden" aria-live="polite"></div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">09 · ANALYSIS WORKSHEET</div><h3>⑨ 企業価値評価・財務モデリング分析メモ</h3>
+  <div class="v58-form">
+   <label>対象ケース・分析テーマ<input id="v58Topic" placeholder="例：架空企業ノーススター機器"></label>
+   <label>確認できた財務上の事実<textarea id="v58Facts" rows="3" placeholder="PL・BS・CFの数値や変化を記録"></textarea></label>
+   <label>FCFを左右する主な要因<textarea id="v58Drivers" rows="3" placeholder="利益率、税、設備投資、運転資本など"></textarea></label>
+   <label>DCFの主要前提とその根拠<textarea id="v58Dcf" rows="3" placeholder="予測期間、割引率、成長率など。根拠と不確実性も記録"></textarea></label>
+   <label>反対材料・モデルの限界<textarea id="v58Risks" rows="3" placeholder="景気、競争、会計上の要因、資金需要、前提の不整合など"></textarea></label>
+   <label>追加で確認したい情報<textarea id="v58Next" rows="3" placeholder="注記、運転資本内訳、設備投資計画、負債条件など"></textarea></label>
+  </div>
+  <div class="actions"><button class="primary" onclick="saveV58Report()">分析メモを保存</button><button onclick="saveV58Draft()">下書きを保存</button><button onclick="resetV58Draft()">入力欄をクリア</button></div>
+  <div id="v58Status" class="small muted" aria-live="polite"></div>
+  <h3>分析チェックリスト</h3><div id="v58Checklist" class="v58-grid"></div>
+  <h3>保存した分析履歴</h3><div id="v58History" class="muted">まだ保存された分析はありません。</div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

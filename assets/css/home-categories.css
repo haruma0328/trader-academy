@@ -1,0 +1,11 @@
+
+/* Keep the three learner-facing categories visible on the home page. */
+body:not(.ta-module-mode) #taLabGroups,
+body:not(.ta-module-mode) #taLearningLinks{display:block!important}
+body:not(.ta-module-mode) #taLabGroups .ta-link-group,
+body:not(.ta-module-mode) #taLearningLinks .ta-module-link{display:block!important}
+/* In detail mode hide only the home dashboard cards, not the selected route view. */
+body.ta-module-mode main.wrap>.grid>.card.span8,
+body.ta-module-mode main.wrap>.grid>.card.span4{display:none!important}
+body.ta-module-mode .view.hidden{display:none!important}
+body.ta-module-mode .view:not(.hidden){display:block!important}

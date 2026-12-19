@@ -1,0 +1,41 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マーケット環境分析・セクターローテーション実践編 | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="sectorlab" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">MACRO REGIME & SECTOR ROTATION</div>
+  <h2>マーケット環境分析・セクターローテーション実践編</h2>
+  <p class="muted">景気・物価・金利・信用環境の変化を整理し、セクター間の相対的な動きを読み解く演習です。景気局面とセクターの関係は一定ではなく、企業の収益構造・バリュエーション・政策・市場の織り込み度合いによって異なります。</p>
+  <div class="callout"><b>学習上の注意：</b>以下の数値・指数・企業例はすべて架空の教材データです。各局面のセクター傾向は一般化した説明用モデルであり、必ず同じ値動きになるわけではありません。特定の銘柄・業種の売買を勧めるものではありません。</div>
+  <div class="lab-top"><label for="sectorRegime"><b>分析する景気・市場局面</b></label><select id="sectorRegime" onchange="renderSectorLab()">
+   <option value="0">局面 A｜景気回復の初期・金融環境は緩和方向</option>
+   <option value="1">局面 B｜景気拡大・需要と設備投資が強い</option>
+   <option value="2">局面 C｜インフレ圧力・金利上昇が続く</option>
+   <option value="3">局面 D｜景気減速・需要の弱まりが目立つ</option>
+  </select><span class="pill">架空データ</span></div>
+  <div id="sectorRegimeIntro" class="mini"></div>
+  <h3>① マクロ指標を時系列で整理する</h3>
+  <p class="small muted">一つの数値だけで景気局面を決めず、方向・変化率・発表時点・市場予想との差を合わせて考えます。</p>
+  <div id="sectorMacroCards" class="grid"></div>
+  <h3>② セクター別の相対パフォーマンス</h3>
+  <p class="small muted">下記は同じ仮想期間における架空の変化率です。相対強弱は局面内の比較であり、将来の優劣を示すものではありません。</p>
+  <div id="sectorPerformance" class="grid"></div>
+  <div class="mini" style="margin-top:12px"><b>読み取りのポイント</b><div id="sectorInterpretation" class="small muted" style="margin-top:8px"></div></div>
+  <h3>③ ローテーション仮説を組み立てる</h3>
+  <div class="grid">
+   <div class="mini"><b>資金が向かう可能性を検討する領域</b><div id="sectorPotentialLeaders" class="small muted"></div></div>
+   <div class="mini"><b>相対的に慎重な確認が必要な領域</b><div id="sectorPotentialLaggards" class="small muted"></div></div>
+  </div>
+  <p class="small muted">※「向かう可能性」「慎重な確認」は教材データ上の仮説ラベルです。実際の資金流入を直接観測したものではありません。</p>
+  <h3>④ 理解確認</h3>
+  <div id="sectorQuiz" class="mini"></div>
+  <h3>⑤ 自分の分析レポート</h3>
+  <p class="small muted">事実、局面の解釈、セクター間の違い、別の説明、反証条件を分けて記述してください。</p>
+  <div class="grid">
+   <div class="mini"><label for="sectorFacts"><b>観察した事実</b></label><textarea id="sectorFacts" rows="4" placeholder="例：架空データでは長期金利が上昇し、景気先行指標は前月から低下している。"></textarea></div>
+   <div class="mini"><label for="sectorHypothesis"><b>局面・ローテーション仮説</b></label><textarea id="sectorHypothesis" rows="4" placeholder="どの局面と考えるか。セクターの相対差をどう説明できるか。"></textarea></div>
+   <div class="mini"><label for="sectorCounter"><b>別の説明・反対材料</b></label><textarea id="sectorCounter" rows="4" placeholder="政策変更、為替、商品価格、企業固有要因、先行した織り込みなど。"></textarea></div>
+   <div class="mini"><label for="sectorChecks"><b>次に確認する情報・見直し条件</b></label><textarea id="sectorChecks" rows="4" placeholder="次回の雇用・物価指標、中央銀行発言、決算、セクターの幅など。"></textarea></div>
+  </div>
+  <div class="lab-top"><button onclick="saveSectorLab()">分析メモを保存</button><button class="secondary" onclick="revealSectorChecklist()">分析チェックポイント</button><button class="secondary" onclick="resetSectorLab()">入力をクリア</button><span id="sectorStatus" class="small muted" aria-live="polite"></span></div>
+  <div id="sectorChecklist" class="mini hidden"></div>
+  <h3>保存した分析履歴</h3><div id="sectorHistory" class="mini small muted">まだ保存された分析はありません。</div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

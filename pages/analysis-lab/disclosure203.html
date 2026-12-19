@@ -1,0 +1,102 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業情報開示・IR資料読解・説明責任分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="disclosure203" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">CORPORATE DISCLOSURE &amp; IR ANALYSIS</div>
+  <h2>企業情報開示・IR資料読解・説明責任分析ラボ</h2>
+  <p class="muted">企業が公表する決算短信・有価証券報告書・統合報告書・決算説明資料・適時開示などを、目的に応じて読み分ける学習ラボです。数字だけでなく、説明の一貫性、前提、リスク、非財務情報、質問への回答姿勢を検討します。</p>
+  <div class="notice"><b>教育目的・利用上の注意</b><p>本ラボの企業名・文書例・数値はすべて架空です。実在企業の評価や将来予測ではなく、投資助言・売買推奨でもありません。公開情報の読み方を学ぶための教材であり、実際の資金を使った取引を促すものではありません。</p></div>
+ </div>
+ <div class="card">
+  <h3>1. 企業開示資料の役割を理解する</h3>
+  <div class="table-wrap"><table><thead><tr><th>資料</th><th>主な役割</th><th>読むときの視点</th></tr></thead><tbody>
+   <tr><td>決算短信</td><td>決算の主要数値・業績概要を速報的に伝える</td><td>実績、前年差、会社予想、注記、修正の有無</td></tr>
+   <tr><td>有価証券報告書</td><td>事業・財務・リスク・ガバナンス等を体系的に開示</td><td>事業等のリスク、MD&amp;A、会計方針、セグメント</td></tr>
+   <tr><td>決算説明資料</td><td>経営陣が業績や戦略を説明する</td><td>KPI定義、増減要因、グラフの軸、説明の継続性</td></tr>
+   <tr><td>適時開示</td><td>投資判断に重要な会社情報を適切なタイミングで公表</td><td>発生日、決定・発生の別、影響額、未確定事項</td></tr>
+   <tr><td>統合報告書・サステナビリティ情報</td><td>財務・非財務の価値創造や課題を説明</td><td>重要課題、目標、実績、算定範囲、検証状況</td></tr>
+  </tbody></table></div>
+  <p class="muted">資料の名称・法的な提出義務・公表時期は市場や制度によって異なります。実際に調べる際は、対象市場の公式制度・原本を確認します。</p>
+ </div>
+ <div class="card">
+  <h3>2. 架空企業の開示内容を読み比べる</h3>
+  <p>架空企業「青葉リンクス」の例です。決算説明資料では「継続的な成長」と説明されていますが、複数資料を照合すると確認すべき点が見えてきます。</p>
+  <div class="grid2">
+   <div class="notice"><b>決算短信の記載例</b><p>売上高は前年度比15%増加。営業利益は前年度比5%増加。営業CFは前年度を下回った。</p></div>
+   <div class="notice"><b>決算説明資料の記載例</b><p>新規顧客の獲得が進展。成長投資を継続し、サービス基盤を強化した。</p></div>
+   <div class="notice"><b>有価証券報告書の記載例</b><p>主要顧客への売上依存、委託先への依存、サービス停止リスクを重要なリスクとして記載。</p></div>
+   <div class="notice"><b>統合報告書の記載例</b><p>顧客満足度向上と人材育成を重要課題として掲げる。目標値の一部は今後整備予定。</p></div>
+  </div>
+  <p><b>読解のポイント：</b>各資料は目的が異なります。記載が違うように見えたら、対象期間・定義・集計範囲・更新時点をそろえ、矛盾と断定する前に理由を確認します。</p>
+ </div>
+ <div class="card">
+  <h3>3. 開示品質チェック</h3>
+  <p>以下の観点を使い、開示がどの程度検証可能で、比較可能かを確認します。</p>
+  <div class="checklist">
+   <label><input type="checkbox" id="v203-c1"> KPIの定義・算定式・対象範囲が明記されている</label>
+   <label><input type="checkbox" id="v203-c2"> 前年・予算・計画との比較条件がそろっている</label>
+   <label><input type="checkbox" id="v203-c3"> 増減の説明に具体的な要因や根拠がある</label>
+   <label><input type="checkbox" id="v203-c4"> リスク・不確実性・前提条件も説明されている</label>
+   <label><input type="checkbox" id="v203-c5"> 目標だけでなく実績・未達理由・対応が示されている</label>
+   <label><input type="checkbox" id="v203-c6"> 財務情報と非財務情報の対象範囲が明確である</label>
+   <label><input type="checkbox" id="v203-c7"> 過年度の説明や目標との継続性を確認できる</label>
+  </div>
+  <button class="primary" type="button" onclick="v203Checklist()">チェック状況を集計</button>
+  <p id="v203-check-result" class="result" aria-live="polite">確認済み：0 / 7 項目</p>
+  <p class="muted">チェック数は資料の優劣を自動判定するものではありません。情報が見つからない場合は「未確認」と記録し、開示が存在しないと断定しないようにします。</p>
+ </div>
+ <div class="card">
+  <h3>4. KPI・目標・実績の整合性を点検する</h3>
+  <p>架空のサステナビリティKPI例を使い、目標と実績の読み方を確認します。</p>
+  <div class="table-wrap"><table><thead><tr><th>指標</th><th>目標</th><th>実績</th><th>確認したいこと</th></tr></thead><tbody>
+   <tr><td>顧客問い合わせ初回応答時間</td><td>平均4時間以内</td><td>平均5.2時間</td><td>対象窓口・営業時間・中央値との違い</td></tr>
+   <tr><td>従業員研修受講率</td><td>95%</td><td>91%</td><td>対象人数・必須研修・受講完了の定義</td></tr>
+   <tr><td>サービス稼働率</td><td>99.9%</td><td>99.7%</td><td>計画停止・障害時間・測定期間の扱い</td></tr>
+   <tr><td>温室効果ガス排出量</td><td>基準年比5%削減</td><td>基準年比2%削減</td><td>算定範囲・排出係数・基準年の変更</td></tr>
+  </tbody></table></div>
+  <label>指標の定義・比較可能性に関するメモ<textarea id="v203-kpi" rows="4" placeholder="算定範囲、期間、対象母集団、測定方法、第三者保証の有無など"></textarea></label>
+ </div>
+ <div class="card">
+  <h3>5. 経営陣の説明と質疑応答を分析する</h3>
+  <p>架空の説明会で、次のような質問が出たとします。回答の具体性と検証可能性を評価してください。</p>
+  <div class="notice"><b>質問例</b><p>「顧客数が増加している一方で、解約率も上昇しています。顧客の定着に向けた取り組みと、改善状況を確認できる指標を説明してください。」</p></div>
+  <div class="notice"><b>回答例</b><p>「顧客体験の改善を最優先に取り組んでいます。今後もサービス品質を高めていきます。」</p></div>
+  <p>この回答だけでは、対象顧客・原因・施策・期限・KPI・実績が十分に分かりません。回答の印象だけで判断せず、次回開示で検証できる質問に具体化します。</p>
+  <label>追加で確認したい質問<textarea id="v203-questions" rows="4" placeholder="対象顧客、解約理由、改善施策、実施時期、測定指標、過去との比較など"></textarea></label>
+  <label>回答の検証可能性<textarea id="v203-verifiability" rows="3" placeholder="どの数値・資料・次回時点で確認できるか"></textarea></label>
+ </div>
+ <div class="card">
+  <h3>6. 開示分析メモを作成する</h3>
+  <div class="grid2">
+   <label>確認した資料・対象期間<textarea id="v203-docs" rows="3" placeholder="資料名、対象期間、公表日、対象範囲"></textarea></label>
+   <label>確認できた事実<textarea id="v203-facts" rows="3" placeholder="資料に明記された事実を要約"></textarea></label>
+   <label>説明上の論点・不明点<textarea id="v203-gaps" rows="3" placeholder="定義不足、期間差、説明の空白、追加確認事項"></textarea></label>
+   <label>仮説と反対の説明<textarea id="v203-hypotheses" rows="3" placeholder="仮説だけでなく別の可能性も記録"></textarea></label>
+  </div>
+  <label>次回開示で検証する項目<textarea id="v203-followup" rows="3" placeholder="継続的に追う指標、比較条件、確認時期"></textarea></label>
+ </div>
+ <div class="card">
+  <h3>7. 理解度クイズ</h3>
+  <fieldset><legend>Q1. 決算説明資料と有価証券報告書の数値に違いが見えたとき、まず行うことは？</legend>
+   <label><input type="radio" name="v203q1" value="a"> どちらかが誤りだと即断する</label>
+   <label><input type="radio" name="v203q1" value="b"> 期間・定義・集計範囲・更新時点を照合する</label>
+   <label><input type="radio" name="v203q1" value="c"> 都合のよい数値だけを使う</label>
+  </fieldset>
+  <fieldset><legend>Q2. 目標未達の開示を読む際に重要なのは？</legend>
+   <label><input type="radio" name="v203q2" value="a"> 目標値だけを確認する</label>
+   <label><input type="radio" name="v203q2" value="b"> 実績・定義・未達要因・対応策を確認する</label>
+   <label><input type="radio" name="v203q2" value="c"> 未達情報は分析対象から外す</label>
+  </fieldset>
+  <fieldset><legend>Q3. 経営陣の説明を検証可能にする質問は？</legend>
+   <label><input type="radio" name="v203q3" value="a"> 「今後も頑張りますか」</label>
+   <label><input type="radio" name="v203q3" value="b"> 「どの指標を、いつ、どの範囲で確認できますか」</label>
+   <label><input type="radio" name="v203q3" value="c"> 「成功は確実ですか」</label>
+  </fieldset>
+  <button class="primary" type="button" onclick="v203Grade()">採点する</button>
+  <p id="v203-quiz-result" class="result" aria-live="polite">回答後に採点できます。</p>
+ </div>
+ <div class="card">
+  <h3>8. 学習記録の保存・出力</h3>
+  <p>入力内容はこのブラウザー内に保存できます。個人情報・未公開情報・機密情報は入力しないでください。</p>
+  <div class="actions"><button type="button" onclick="v203Save()">このブラウザーに保存</button><button type="button" onclick="v203Load()">保存データを読み込む</button><button type="button" onclick="v203Export()">TXTで出力</button></div>
+  <p id="v203-status" class="muted" aria-live="polite">未保存</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

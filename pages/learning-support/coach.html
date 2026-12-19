@@ -1,0 +1,20 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>弱点克服トレーニング | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="coach" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">ADAPTIVE REVIEW · PERSONALIZED PRACTICE</div>
+  <h2>弱点克服トレーニング</h2>
+  <p class="muted">これまでの確認テストで間違えた用語をもとに、復習問題を自動で組み立てます。間違いが多いテーマを優先し、解説を読みながら理解を確認しましょう。</p>
+  <div class="callout"><b>学習のポイント：</b>これは保存された回答履歴に基づくルール型の学習サポートです。生成AIによる個別診断や投資判断ではありません。正解数だけでなく、理由を説明できるかを大切にしましょう。</div>
+  <div class="grid">
+   <div class="card span4"><div class="small muted">復習対象</div><div class="stat" id="coachWeakCount">0</div><div class="small muted">用語</div></div>
+   <div class="card span4"><div class="small muted">最優先テーマ</div><div class="stat" id="coachTopTerm" style="font-size:20px">—</div><div class="small muted">間違い回数が最多</div></div>
+   <div class="card span4"><div class="small muted">今回の出題数</div><div class="stat" id="coachQuestionCount">—</div><div class="small muted">最大10問</div></div>
+  </div>
+  <h3>復習テーマ一覧</h3><div id="coachTopics" class="muted">まだ復習データがありません。</div>
+  <div class="grid" style="margin-top:18px">
+   <div class="card span12"><div class="eyebrow">STAGE PERFORMANCE</div><h3>ステージ別の理解度</h3><p class="small muted">各ステージの直近テスト結果を表示します。未受験のステージは「未受験」と表示されます。</p><div id="coachStageInsights" class="muted">ステージ別の結果を読み込んでいます…</div></div>
+   <div class="card span12"><div class="eyebrow">RECOMMENDED NEXT STEP</div><h3>次に取り組むとよい学習</h3><div id="coachRecommendation" class="muted">学習データを確認しています…</div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"><button onclick="startAdaptive()">弱点に合わせてトレーニング開始</button><button type="button" data-ta-action="switch-view" data-ta-view="practice">総合理解度テストへ</button><button class="secondary" type="button" data-ta-action="switch-view" data-ta-view="dashboard">学習ダッシュボードへ</button></div>
+  <div id="adaptiveArea" class="mini hidden" aria-live="polite"></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

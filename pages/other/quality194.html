@@ -1,0 +1,90 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>利益の質・会計方針・アクルーアル分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="quality194" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">EARNINGS QUALITY LAB · ACCOUNTING POLICIES / ACCRUALS / CASH FLOW</div>
+  <h2>利益の質・会計方針・アクルーアル分析ラボ</h2>
+  <p class="muted">会計上の利益がどのような取引や見積もりから生まれているか、営業キャッシュフローとの関係や会計方針の違いを学びます。</p>
+  <div class="notice"><b>教育目的・利用上の注意</b><p>この教材は会計・財務分析の学習教材です。投資助言、証券の売買推奨、実在企業への不正・不適切会計の断定を行いません。企業・取引・数値はすべて架空の例示です。利益とキャッシュフローの差には、事業の成長・季節性・業種・会計基準など正当な理由がある場合があります。</p></div>
+ </div>
+ <div class="card">
+  <h3>1. 「利益の質」を考えるとは</h3>
+  <p>利益の質は、会計上の利益が継続的な事業活動や現金創出力とどの程度結びついているかを検討する視点です。利益の大きさだけでなく、その構成、発生要因、現金化の状況、見積もりへの依存度などを確認します。</p>
+  <div class="grid-2">
+   <div class="mini-card"><b>継続的な営業活動</b><p>通常の販売・サービス提供による収益や費用か、一時的な要因によるものかを区別します。</p></div>
+   <div class="mini-card"><b>現金とのつながり</b><p>利益と営業キャッシュフローの差を確認し、売掛金・棚卸資産・買掛金などの変化を調べます。</p></div>
+   <div class="mini-card"><b>会計上の見積もり</b><p>貸倒引当金、減損、耐用年数、返品見積もりなど、判断や仮定を含む項目を把握します。</p></div>
+   <div class="mini-card"><b>比較可能性</b><p>会計方針・事業構成・決算期・一時項目の違いを整理してから比較します。</p></div>
+  </div>
+  <div class="notice"><b>大切な考え方</b><p>利益と営業キャッシュフローが異なること自体は、不正や問題の証拠ではありません。なぜ差が生じたのかを、複数期間・注記・事業状況と合わせて確認します。</p></div>
+ </div>
+ <div class="card">
+  <h3>2. 利益と営業キャッシュフローの差を計算</h3>
+  <p>架空企業の当期純利益と営業キャッシュフローを入力し、差額と比率を確認します。これは調査の入口となる簡易指標であり、単独で会計の適切性を判定するものではありません。</p>
+  <div class="grid-2">
+   <label>当期純利益（百万円）<input id="v194-net-income" type="number" value="100" step="1"></label>
+   <label>営業キャッシュフロー（百万円）<input id="v194-cfo" type="number" value="85" step="1"></label>
+  </div>
+  <div class="actions"><button onclick="v194CalcCashQuality()">差額を計算</button></div>
+  <div id="v194-cash-quality-result" class="result-box" aria-live="polite">数値を入力して計算してください。</div>
+ </div>
+ <div class="card">
+  <h3>3. アクルーアル（発生主義による差額）の考え方</h3>
+  <p>会計利益には、現金の受け払いと認識時期が異なる収益・費用が含まれるため、純利益と営業キャッシュフローの間に差が生まれます。</p>
+  <div class="notice"><b>学習用の簡略式</b><p><code>総アクルーアル（簡易） = 純利益 − 営業キャッシュフロー</code></p><p><code>簡易アクルーアル比率 =（純利益 − 営業CF）÷ 平均総資産</code></p><p>専門的な推計モデルや監査手続の代わりにはなりません。</p></div>
+  <div class="grid-2">
+   <label>当期純利益（百万円）<input id="v194-accrual-ni" type="number" value="100" step="1"></label>
+   <label>営業キャッシュフロー（百万円）<input id="v194-accrual-cfo" type="number" value="85" step="1"></label>
+   <label>期首総資産（百万円）<input id="v194-assets-begin" type="number" value="900" min="0" step="1"></label>
+   <label>期末総資産（百万円）<input id="v194-assets-end" type="number" value="1100" min="0" step="1"></label>
+  </div>
+  <div class="actions"><button onclick="v194CalcAccrual()">アクルーアルを計算</button></div>
+  <div id="v194-accrual-result" class="result-box" aria-live="polite">数値を入力して計算してください。</div>
+ </div>
+ <div class="card">
+  <h3>4. 会計方針・見積もりを読む</h3>
+  <div class="table-wrap"><table><thead><tr><th>項目</th><th>確認する内容</th><th>分析上の視点</th></tr></thead><tbody>
+   <tr><td>収益認識</td><td>履行義務、売上計上時点、返品・値引き</td><td>売上の認識時期と契約条件が整合しているか</td></tr>
+   <tr><td>売掛金・貸倒引当金</td><td>回収条件、延滞状況、引当方針</td><td>売上計上後の回収状況や見積もりの変化</td></tr>
+   <tr><td>棚卸資産</td><td>評価方法、評価損、滞留在庫</td><td>需要・陳腐化・原価上昇などの影響</td></tr>
+   <tr><td>減価償却</td><td>耐用年数、残存価額、償却方法</td><td>設備の使用実態や同業他社との方針差</td></tr>
+   <tr><td>減損会計</td><td>兆候、将来見積もり、認識・測定</td><td>事業環境の変化や資産の収益性との整合性</td></tr>
+   <tr><td>引当金・偶発債務</td><td>対象範囲、発生可能性、金額の見積もり</td><td>注記の説明、過去実績、見積もり変更の理由</td></tr>
+  </tbody></table></div>
+  <p class="muted">会計方針の違いは、基準の選択や事業実態によって合理的に生じることがあります。違いを見つけたら、まず注記や説明を確認します。</p>
+ </div>
+ <div class="card">
+  <h3>5. 架空ケース：利益と現金の差を調べる</h3>
+  <p>架空企業「サンライズ機器社」は当期純利益が増加しました。一方、営業キャッシュフローは前年より小さくなっています。これだけで問題と決めつけず、原因を分解して確認します。</p>
+  <div class="grid-2">
+   <div class="mini-card"><b>売掛金</b><p>売上の伸びに対して売掛金が大きく増えていないか。回収条件や顧客構成の変化も確認します。</p></div>
+   <div class="mini-card"><b>棚卸資産</b><p>需要予測や生産計画により在庫が増えていないか。滞留・評価損の有無も確認します。</p></div>
+   <div class="mini-card"><b>買掛金</b><p>仕入債務の支払時期が変わっていないか。支払条件や仕入量の変化を確認します。</p></div>
+   <div class="mini-card"><b>一時要因</b><p>税金、賞与、事業再編など一時的な現金支出がないか確認します。</p></div>
+  </div>
+  <label>調査メモ<textarea id="v194-case-memo" rows="4" placeholder="考えられる原因、追加で読みたい注記、複数期間で確認したい項目など"></textarea></label>
+ </div>
+ <div class="card">
+  <h3>6. 利益の質を確認するチェックリスト</h3>
+  <div class="checklist">
+   <label><input type="checkbox" id="v194-check1"> 利益と営業キャッシュフローを複数期間で比較した</label>
+   <label><input type="checkbox" id="v194-check2"> 売掛金・棚卸資産・買掛金の変化を確認した</label>
+   <label><input type="checkbox" id="v194-check3"> 一時的な利益・費用を区別した</label>
+   <label><input type="checkbox" id="v194-check4"> 重要な会計方針と見積もりを確認した</label>
+   <label><input type="checkbox" id="v194-check5"> 注記や経営者の説明と数値の整合性を確認した</label>
+  </div>
+  <div id="v194-checklist-result" class="result-box" aria-live="polite">確認した項目にチェックを入れてください。</div>
+ </div>
+ <div class="card">
+  <h3>7. 理解度チェック</h3>
+  <div id="v194-quiz">
+   <div class="quiz-question"><b>Q1. 利益と営業キャッシュフローの差が生じる理由として適切なのは？</b><label><input type="radio" name="v194q1" value="a"> 発生主義と現金の受払時期が異なるため</label><label><input type="radio" name="v194q1" value="b"> 必ず不正があるため</label><label><input type="radio" name="v194q1" value="c"> 売上高が存在しないため</label></div>
+   <div class="quiz-question"><b>Q2. 簡易アクルーアルの計算として正しいのは？</b><label><input type="radio" name="v194q2" value="a"> 純利益 − 営業CF</label><label><input type="radio" name="v194q2" value="b"> 現金 − 売上高</label><label><input type="radio" name="v194q2" value="c"> 総資産 ÷ 従業員数</label></div>
+   <div class="quiz-question"><b>Q3. 会計方針の違いを見つけた場合、最初に行うことは？</b><label><input type="radio" name="v194q3" value="a"> 直ちに不正と断定する</label><label><input type="radio" name="v194q3" value="b"> 注記や事業実態、基準の違いを確認する</label><label><input type="radio" name="v194q3" value="c"> 情報をすべて無視する</label></div>
+   <div class="quiz-question"><b>Q4. 営業CFが純利益を下回った場合の分析として適切なのは？</b><label><input type="radio" name="v194q4" value="a"> それだけで問題と決めつける</label><label><input type="radio" name="v194q4" value="b"> 運転資本や一時要因、複数期間の動きを調べる</label><label><input type="radio" name="v194q4" value="c"> 売上だけを確認する</label></div>
+   <div class="quiz-question"><b>Q5. 利益の質を調べる目的として適切なのは？</b><label><input type="radio" name="v194q5" value="a"> 利益の構成・継続性・現金との関係を理解する</label><label><input type="radio" name="v194q5" value="b"> 将来の株価を確定させる</label><label><input type="radio" name="v194q5" value="c"> ひとつの比率で企業を断定評価する</label></div>
+   <div class="actions"><button onclick="v194GradeQuiz()">採点する</button><button class="secondary" onclick="v194Save()">学習データを保存</button><button class="secondary" onclick="v194Load()">保存データを読み込む</button><button class="secondary" onclick="v194Export()">TXTで出力</button></div>
+   <div id="v194-quiz-result" class="result-box" aria-live="polite">全5問。回答後に採点できます。</div>
+   <label>学習メモ<textarea id="v194-memo" rows="4" placeholder="利益の質・会計方針・アクルーアルについて学んだことを記録"></textarea></label>
+   <div id="v194-status" class="muted" aria-live="polite"></div>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

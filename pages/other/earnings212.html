@@ -1,0 +1,116 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>決算サプライズ・市場期待分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="earnings212" class="view hidden">
+ <div class="section-head">
+  <div class="eyebrow">TRADER ACADEMY</div>
+  <h1>決算サプライズ・市場期待分析ラボ</h1>
+  <p class="muted">企業の実績と事前の市場期待、会社予想、発表後の情報を分けて整理し、決算ニュースを過度に単純化せず読み解くための学習コンテンツです。</p>
+ </div>
+ <div class="card">
+  <h2>このラボで学ぶこと</h2>
+  <div class="grid-2">
+   <div><b>期待と実績の違い</b><p>業績が前年より伸びたかと、市場予想を上回ったかは別の問い。</p></div>
+   <div><b>会社予想・ガイダンス</b><p>過去の実績だけでなく、会社が示す今後の見通しや前提を確認する。</p></div>
+   <div><b>決算の質</b><p>売上・利益・キャッシュフロー・一時要因をあわせて読む。</p></div>
+   <div><b>市場反応の限界</b><p>発表後の価格変化だけから、理由や将来の方向性を断定しない。</p></div>
+  </div>
+  <p class="notice">企業名・数値・市場予想はすべて架空の教材データです。実在企業の決算評価、株価予測、売買判断を示すものではありません。</p>
+ </div>
+
+ <div class="card">
+  <h2>1. 決算を読むための基本用語</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>用語</th><th>意味</th><th>読み解くポイント</th></tr></thead>
+   <tbody>
+    <tr><td>市場予想・コンセンサス</td><td>複数の市場関係者などによる予想を集計した参考値</td><td>集計元・対象者・更新時点・予想人数を確認する</td></tr>
+    <tr><td>実績</td><td>決算期間に企業が実際に計上した業績</td><td>会計基準、対象期間、継続事業かどうかを確認する</td></tr>
+    <tr><td>サプライズ</td><td>実績と事前予想の差</td><td>予想値の質や比較可能性に左右される</td></tr>
+    <tr><td>会社予想・ガイダンス</td><td>企業が公表する今後の業績見通し</td><td>前提条件、変更理由、リスク要因を確認する</td></tr>
+    <tr><td>上方・下方修正</td><td>従来の会社予想を引き上げ・引き下げること</td><td>修正幅だけでなく、背景や対象期間を確認する</td></tr>
+    <tr><td>一時要因</td><td>継続性が限定的な収益・費用など</td><td>本業の傾向と一時的な影響を分けて考える</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+
+ <div class="card">
+  <h2>2. 架空決算データの比較シミュレーター</h2>
+  <p>架空企業「サンプル社」の四半期売上高と営業利益について、事前予想と実績を比較します。</p>
+  <div class="grid-2">
+   <div><label for="v212SalesExpected">売上高の事前予想（百万円）</label><input id="v212SalesExpected" type="number" value="1000" min="0" step="any"></div>
+   <div><label for="v212SalesActual">売上高の実績（百万円）</label><input id="v212SalesActual" type="number" value="1040" min="0" step="any"></div>
+   <div><label for="v212ProfitExpected">営業利益の事前予想（百万円）</label><input id="v212ProfitExpected" type="number" value="100" min="0" step="any"></div>
+   <div><label for="v212ProfitActual">営業利益の実績（百万円）</label><input id="v212ProfitActual" type="number" value="92" min="0" step="any"></div>
+  </div>
+  <button id="v212CalcSurprise">差額と乖離率を計算</button>
+  <div id="v212SurpriseOutput" class="result-panel" aria-live="polite">計算結果がここに表示されます。</div>
+  <p class="small muted">乖離率＝（実績－予想）÷予想。予想値が0の場合は率を計算できません。乖離率だけで業績の良し悪しを総合判断することはできません。</p>
+ </div>
+
+ <div class="card">
+  <h2>3. 前年比・予想比・会社予想を分けて読む</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>比較軸</th><th>答える問い</th><th>注意点</th></tr></thead>
+   <tbody>
+    <tr><td>前年同期比</td><td>前年の同じ期間と比べてどう変化したか</td><td>季節性、事業構成、買収・売却などの影響</td></tr>
+    <tr><td>前四半期比</td><td>直前の四半期からどう変化したか</td><td>季節性や一時的な偏りが大きくないか</td></tr>
+    <tr><td>市場予想比</td><td>事前に集計された予想と比べてどうか</td><td>予想の更新時点や集計範囲は適切か</td></tr>
+    <tr><td>会社予想比</td><td>企業自身が示していた計画と比べてどうか</td><td>予想の前提や修正履歴も確認する</td></tr>
+   </tbody>
+  </table></div>
+  <p class="notice">「前年より増益」と「市場予想を上回った」は同じ意味ではありません。比較対象を明示してから結論を述べましょう。</p>
+ </div>
+
+ <div class="card">
+  <h2>4. 決算の中身を多面的に点検する</h2>
+  <div class="grid-2">
+   <div><b>売上高</b><p>数量・価格・顧客数・地域・製品構成のどこが変化したか。</p></div>
+   <div><b>利益率</b><p>粗利益率・営業利益率の変化と、その要因は何か。</p></div>
+   <div><b>キャッシュフロー</b><p>会計上の利益と営業キャッシュフローの関係はどうか。</p></div>
+   <div><b>一時要因</b><p>資産売却、評価益、特別費用など継続性が異なる項目はあるか。</p></div>
+   <div><b>セグメント</b><p>事業別・地域別に成長と採算の差があるか。</p></div>
+   <div><b>見通し</b><p>会社予想の変更、前提条件、リスク開示に変化はあるか。</p></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>5. 発表後の市場反応をどう解釈するか</h2>
+  <p>決算後の価格変化は、決算数値だけでなく、事前期待、会社見通し、金利・為替・市場全体の動きなど複数の要因に左右されます。</p>
+  <div class="table-wrap"><table>
+   <thead><tr><th>観察された状況</th><th>考えられる論点</th><th>追加で確認する情報</th></tr></thead>
+   <tbody>
+    <tr><td>利益は予想超過、見通しは引下げ</td><td>過去実績と将来見通しの評価が異なる可能性</td><td>修正理由、需要動向、費用・採算の前提</td></tr>
+    <tr><td>売上は予想未達、利益率は改善</td><td>数量・価格・製品構成・コスト構造の変化</td><td>売上内訳、粗利益率、販管費、継続性</td></tr>
+    <tr><td>好決算でも市場反応は小さい</td><td>事前期待に織り込まれていた可能性など</td><td>事前の予想分布、発表前の情報、比較対象</td></tr>
+    <tr><td>決算後に市場全体も大きく変動</td><td>企業固有要因と市場要因が混在している可能性</td><td>同業・指数・金利・為替など同時期の動き</td></tr>
+   </tbody>
+  </table></div>
+  <p class="small muted">ここに示すのは検討すべき仮説の例です。市場反応の原因を一つに決めつけたり、将来の値動きを予測したりするものではありません。</p>
+ </div>
+
+ <div class="card">
+  <h2>6. ケーススタディ：見出しだけで判断しない</h2>
+  <p>架空のA社は営業利益が市場予想を上回りました。一方で、営業キャッシュフローは前年同期より減少し、会社は次期の売上見通しを引き下げました。</p>
+  <div class="quiz-question"><b>分析者として最初に行うべきことは？</b>
+   <label><input type="radio" name="v212case" value="a"> 利益が予想を上回ったので、決算全体を無条件に高評価する</label>
+   <label><input type="radio" name="v212case" value="b"> 利益の内訳、運転資本、キャッシュフロー、見通しの修正理由を確認する</label>
+   <label><input type="radio" name="v212case" value="c"> 発表後の価格変化だけで業績の質を決める</label>
+  </div>
+  <button id="v212CaseGrade">ケースを採点</button>
+  <div id="v212CaseOutput" class="result-panel" aria-live="polite">回答後に解説を表示します。</div>
+ </div>
+
+ <div class="card">
+  <h2>7. 決算分析チェックリスト</h2>
+  <div id="v212Checklist" class="check-grid">
+   <label><input type="checkbox" value="市場予想の出典・集計時点を確認した"> 市場予想の出典・集計時点を確認した</label>
+   <label><input type="checkbox" value="前年同期比・前四半期比・予想比を区別した"> 前年同期比・前四半期比・予想比を区別した</label>
+   <label><input type="checkbox" value="売上高と利益率の両方を確認した"> 売上高と利益率の両方を確認した</label>
+   <label><input type="checkbox" value="営業キャッシュフローと利益の関係を確認した"> 営業キャッシュフローと利益の関係を確認した</label>
+   <label><input type="checkbox" value="一時要因と継続的な要因を分けた"> 一時要因と継続的な要因を分けた</label>
+   <label><input type="checkbox" value="事業別・地域別の内訳を確認した"> 事業別・地域別の内訳を確認した</label>
+   <label><input type="checkbox" value="会社予想と修正理由を確認した"> 会社予想と修正理由を確認した</label>
+   <label><input type="checkbox" value="市場反応の原因を断定していない"> 市場反応の原因を断定していない</label>
+  </div>
+  <div class="lab-top"><button id="v212Save">この端末に保存</button><button id="v212Load" class="secondary">保存内容を読み込む</button><button id="v212Export" class="secondary">学習メモをTXT出力</button></div>
+  <p id="v212Status" class="small muted" aria-live="polite">チェック内容はこのブラウザ内に保存できます。</p>
+ </div>
+ <p class="notice">本ラボは決算情報の読み方を学ぶ教育用コンテンツです。実在企業の評価・予測、個別の投資判断、売買行動を促すものではありません。</p>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

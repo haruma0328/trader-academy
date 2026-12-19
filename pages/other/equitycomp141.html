@@ -1,0 +1,116 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>株式報酬・ストックオプション・希薄化分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="equitycomp141" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">EQUITY COMPENSATION · SHARE-BASED PAYMENT · DILUTION</div>
+  <h2>株式報酬・ストックオプション・希薄化分析ラボ</h2>
+  <p class="muted">企業が従業員や役員に株式・株式連動の報酬を付与する仕組みを学び、費用認識、権利確定、株式数の変化、1株当たり利益への影響を分けて読み解くための学習コンテンツです。</p>
+  <div class="e141-note"><b>学習上の注意：</b>架空データを用いた会計・企業分析の教材です。実在企業の報酬制度や証券の評価、売買を推奨するものではありません。会計処理や希薄化の計算は適用基準・契約条件によって異なります。</div>
+ </div>
+
+ <div class="card">
+  <h3>1. 株式報酬の基本構造</h3>
+  <div class="e141-grid">
+   <div class="e141-panel"><b>譲渡制限付株式・RSU等</b><p>一定期間の勤務や業績条件などを満たした場合に株式を受け取る仕組み。付与時点・権利確定条件・株式交付時期を区別して確認します。</p></div>
+   <div class="e141-panel"><b>ストックオプション</b><p>あらかじめ定められた条件で株式を取得できる権利。付与、権利確定、行使可能期間、失効などの段階を整理します。</p></div>
+   <div class="e141-panel"><b>株式連動型・現金決済型</b><p>株価等に連動した報酬でも、株式で決済するか現金で決済するかによって、会計上の扱いや将来の株式数への影響が異なります。</p></div>
+  </div>
+  <p class="e141-small">制度名が同じでも、契約条項・決済方法・勤務条件・業績条件などで実態は異なります。名称だけで分類しないことが重要です。</p>
+ </div>
+
+ <div class="card">
+  <h3>2. 付与から権利確定まで</h3>
+  <div class="e141-flow">
+   <div><b>付与</b><span>制度・数量・条件を決定</span></div>
+   <div class="e141-arrow">↓</div>
+   <div><b>権利確定期間</b><span>勤務条件・業績条件等を満たす期間</span></div>
+   <div class="e141-arrow">↓</div>
+   <div><b>権利確定</b><span>受給・行使などの条件が成立</span></div>
+   <div class="e141-arrow">↓</div>
+   <div><b>決済・株式交付等</b><span>契約に応じて株式または現金で決済</span></div>
+  </div>
+  <div class="e141-note">会計上の費用認識時期と、実際に株式が交付されたり権利が行使されたりする時期は、必ずしも一致しません。</div>
+ </div>
+
+ <div class="card">
+  <h3>3. 企業分析で見るべき4つの視点</h3>
+  <div class="e141-grid">
+   <div class="e141-panel"><b>報酬費用</b><p>株式報酬費用の計上額、対象期間、費用の表示区分、見積り変更や条件変更の説明を確認します。</p></div>
+   <div class="e141-panel"><b>株式数・希薄化</b><p>発行済株式数、潜在株式、権利確定・行使・失効などの変化を確認します。潜在株式がすべて同時に株式化するとは限りません。</p></div>
+   <div class="e141-panel"><b>1株当たり利益</b><p>基本的EPSと希薄化後EPSの違い、分子・分母の前提、潜在株式の扱いを注記と合わせて確認します。</p></div>
+   <div class="e141-panel"><b>人材・インセンティブ</b><p>報酬制度の目的、対象者、勤務・業績条件、定着や長期的な目標との関係を確認します。制度の存在だけで効果を断定しません。</p></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h3>4. 架空企業ケース：報酬費用と株式数を分ける</h3>
+  <p>架空企業「青葉テクノロジー」は、従業員向けに株式報酬制度を導入しています。開示資料には、当期の株式報酬費用、権利確定済みの株式数、未確定の報酬、潜在株式に関する情報が記載されているとします。</p>
+  <div class="e141-case">
+   <p><b>観察A：</b>当期の株式報酬費用が前年より増加した。</p>
+   <p><b>観察B：</b>一部の報酬が権利確定し、株式交付の対象となった。</p>
+   <p><b>観察C：</b>新たな報酬付与により、将来の潜在株式に関する開示数量が増えた。</p>
+  </div>
+  <p>この3つは同じ指標ではありません。費用の増加は損益計算書上の論点、権利確定・交付は制度の進行状況、潜在株式は将来の株式数や希薄化後EPSを考える論点です。それぞれの対象期間と定義をそろえて確認します。</p>
+ </div>
+
+ <div class="card">
+  <h3>5. 希薄化の概念シミュレーター</h3>
+  <p>架空の数値を使い、株式数が増えた場合の1株当たり指標の変化を単純化して確認します。</p>
+  <div class="e141-inputs">
+   <label>当期利益（百万円）<input id="e141Profit" type="number" value="900" min="0" step="1"></label>
+   <label>基本株式数（百万株）<input id="e141BaseShares" type="number" value="300" min="0.01" step="1"></label>
+   <label>仮定上の追加株式数（百万株）<input id="e141ExtraShares" type="number" value="15" min="0" step="1"></label>
+  </div>
+  <div class="e141-actions"><button type="button" id="e141Calc">計算する</button><button type="button" class="e141-secondary" id="e141Reset">初期値</button></div>
+  <div id="e141CalcResult" class="e141-result" aria-live="polite">数値を入力して計算してください。</div>
+  <p class="e141-small">これは追加株式数を単純に加算する概念例です。正式な希薄化後EPSの計算では、潜在株式の種類、行使条件、平均市場価格、反希薄化の扱い、分子の調整など、適用基準に応じた検討が必要です。この結果を実在企業のEPSとして利用しないでください。</p>
+ </div>
+
+ <div class="card">
+  <h3>6. 開示チェックリスト</h3>
+  <div id="e141Checklist" class="e141-checks">
+   <label><input type="checkbox"> 報酬制度の種類と決済方法を確認した</label>
+   <label><input type="checkbox"> 対象者・付与数量・主な条件を確認した</label>
+   <label><input type="checkbox"> 権利確定期間と失効条件を確認した</label>
+   <label><input type="checkbox"> 株式報酬費用と対象期間を確認した</label>
+   <label><input type="checkbox"> 未確定分・権利確定分・交付済みを区別した</label>
+   <label><input type="checkbox"> 潜在株式と発行済株式数を区別した</label>
+   <label><input type="checkbox"> 基本的EPSと希薄化後EPSの注記を確認した</label>
+   <label><input type="checkbox"> 制度の目的と実際の成果を混同せず整理した</label>
+  </div>
+  <div id="e141CheckCount" class="e141-result" aria-live="polite">確認済み：0 / 8</div>
+ </div>
+
+ <div class="card">
+  <h3>7. 分析ワークシート</h3>
+  <p>入力内容はこのブラウザ内に保存できます。実在企業の非公開情報や個人情報は入力しないでください。</p>
+  <div class="e141-fields">
+   <label>① 対象資料・期間<textarea id="e141f1" placeholder="資料名、対象年度、会計基準など"></textarea></label>
+   <label>② 報酬制度の種類・決済方法<textarea id="e141f2" placeholder="株式決済・現金決済、制度の種類など"></textarea></label>
+   <label>③ 付与・権利確定・失効の状況<textarea id="e141f3" placeholder="数量、期間、主な条件など"></textarea></label>
+   <label>④ 費用認識と損益への影響<textarea id="e141f4" placeholder="費用額、対象期間、表示区分など"></textarea></label>
+   <label>⑤ 株式数・潜在株式への影響<textarea id="e141f5" placeholder="発行済株式数、潜在株式、交付・行使など"></textarea></label>
+   <label>⑥ EPS・希薄化に関する確認<textarea id="e141f6" placeholder="基本的EPS、希薄化後EPS、計算前提など"></textarea></label>
+   <label>⑦ 不明点・反対材料<textarea id="e141f7" placeholder="不足資料、定義の違い、確認したい点"></textarea></label>
+   <label>⑧ 暫定まとめ<textarea id="e141f8" placeholder="確認できた事実・解釈・不明点を分ける"></textarea></label>
+  </div>
+  <div class="e141-actions">
+   <button type="button" id="e141Save">このブラウザに保存</button>
+   <button type="button" class="e141-secondary" id="e141Load">保存内容を読み込む</button>
+   <button type="button" class="e141-secondary" id="e141Export">TXTで書き出す</button>
+   <button type="button" class="e141-secondary" id="e141Clear">入力を消去</button>
+  </div>
+  <div id="e141Status" class="e141-result" aria-live="polite"></div>
+ </div>
+
+ <div class="card">
+  <h3>8. 理解度チェック（全5問）</h3>
+  <div id="e141Quiz">
+   <div class="e141-question"><b>Q1. 株式報酬費用と株式交付の関係として適切なのは？</b><label><input type="radio" name="e141q1" value="0"> A. 必ず同じ時点で発生する</label><label><input type="radio" name="e141q1" value="1"> B. 会計上の費用認識と株式交付の時期は一致しない場合がある</label><label><input type="radio" name="e141q1" value="2"> C. 株式報酬は費用にならない</label><p id="e141e1" class="e141-small"></p></div>
+   <div class="e141-question"><b>Q2. 潜在株式を分析するときに確認したいことは？</b><label><input type="radio" name="e141q2" value="0"> A. 種類・条件・対象期間・希薄化への影響</label><label><input type="radio" name="e141q2" value="1"> B. 会社名の文字数</label><label><input type="radio" name="e141q2" value="2"> C. 当期売上高だけ</label><p id="e141e2" class="e141-small"></p></div>
+   <div class="e141-question"><b>Q3. 希薄化後EPSについて正しい説明は？</b><label><input type="radio" name="e141q3" value="0"> A. 基本的EPSと常に同じ</label><label><input type="radio" name="e141q3" value="1"> B. すべての潜在株式を無条件に加算する</label><label><input type="radio" name="e141q3" value="2"> C. 基準に従い潜在株式等の影響を考慮して計算する</label><p id="e141e3" class="e141-small"></p></div>
+   <div class="e141-question"><b>Q4. 株式報酬制度の効果を評価する際に適切なのは？</b><label><input type="radio" name="e141q4" value="0"> A. 制度があるだけで人材定着効果が証明される</label><label><input type="radio" name="e141q4" value="1"> B. 制度の目的・条件・実際の成果を分けて確認する</label><label><input type="radio" name="e141q4" value="2"> C. 費用の開示は確認しない</label><p id="e141e4" class="e141-small"></p></div>
+   <div class="e141-question"><b>Q5. 株式報酬を分析する姿勢として適切なのは？</b><label><input type="radio" name="e141q5" value="0"> A. 費用・株式数・EPS・制度目的を分けて確認する</label><label><input type="radio" name="e141q5" value="1"> B. 株式報酬費用だけで制度全体を判断する</label><label><input type="radio" name="e141q5" value="2"> C. 潜在株式は常に無視する</label><p id="e141e5" class="e141-small"></p></div>
+  </div>
+  <div class="e141-actions"><button type="button" id="e141Grade">採点する</button><button type="button" class="e141-secondary" id="e141QuizReset">解答をリセット</button></div>
+  <div id="e141QuizResult" class="e141-result" aria-live="polite"></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

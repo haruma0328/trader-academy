@@ -1,0 +1,108 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>投資分析の統計・確率・データリテラシーラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="statistics210" class="view hidden">
+ <div class="section-head">
+  <div class="eyebrow">TRADER ACADEMY</div>
+  <h1>投資分析の統計・確率・データリテラシーラボ</h1>
+  <p class="muted">数字を計算するだけでなく、「その数字から何が言えて、何が言えないか」を見極めるための学習コンテンツです。</p>
+ </div>
+ <div class="card">
+  <h2>このラボで身につけること</h2>
+  <div class="grid-2">
+   <div><b>記述統計</b><p>平均・中央値・範囲・標準偏差を使い、データの中心と散らばりを整理する。</p></div>
+   <div><b>確率と不確実性</b><p>確率や期待値を「仮定に基づくモデル」として読み、結果を保証するものと混同しない。</p></div>
+   <div><b>相関と因果</b><p>同時に動くことと、一方が他方を引き起こすことを区別する。</p></div>
+   <div><b>データ品質</b><p>期間・定義・欠損・外れ値・偏り・更新履歴を点検する。</p></div>
+  </div>
+  <p class="notice">教材内の数値・企業・ケースはすべて架空の例です。実在銘柄の予測や売買判断には使用できません。</p>
+ </div>
+
+ <div class="card">
+  <h2>1. 記述統計ミニ計算機</h2>
+  <p>数値をカンマ区切りで入力してください。例：8, 10, 12, 14, 16</p>
+  <label for="v210Data">架空データ</label>
+  <textarea id="v210Data" rows="3">8, 10, 12, 14, 16</textarea>
+  <div class="lab-top"><button id="v210CalcStats">統計量を計算</button><button id="v210UseExample" class="secondary">別の例を入力</button></div>
+  <div id="v210StatsOutput" class="result-panel" aria-live="polite">計算結果がここに表示されます。</div>
+  <p class="small muted">標準偏差は入力したデータ全体を対象とする母標準偏差（分母 n）で計算します。サンプル標準偏差とは定義が異なります。</p>
+ </div>
+
+ <div class="card">
+  <h2>2. 変化率と年率換算の考え方</h2>
+  <div class="grid-2">
+   <div><label for="v210Start">開始時点の値（架空）</label><input id="v210Start" type="number" value="100" step="any"></div>
+   <div><label for="v210End">終了時点の値（架空）</label><input id="v210End" type="number" value="110" step="any"></div>
+   <div><label for="v210Months">経過月数</label><input id="v210Months" type="number" value="6" min="1" step="1"></div>
+  </div>
+  <button id="v210CalcChange">変化率を計算</button>
+  <div id="v210ChangeOutput" class="result-panel" aria-live="polite">計算結果がここに表示されます。</div>
+  <p class="small muted">年率換算は、一定の複利成長を仮定した数学的な換算値です。将来の結果や再現性を示すものではありません。</p>
+ </div>
+
+ <div class="card">
+  <h2>3. 相関と因果を見分ける</h2>
+  <p>次の架空データは、2つの変数が一緒に動く様子を示すだけです。相関が見つかっても、因果関係が証明されたとは限りません。</p>
+  <div class="grid-2">
+   <div><label for="v210X">変数X（カンマ区切り）</label><textarea id="v210X" rows="2">2, 4, 6, 8, 10</textarea></div>
+   <div><label for="v210Y">変数Y（カンマ区切り）</label><textarea id="v210Y" rows="2">3, 5, 4, 9, 8</textarea></div>
+  </div>
+  <button id="v210Corr">相関係数を確認</button>
+  <div id="v210CorrOutput" class="result-panel" aria-live="polite">計算結果がここに表示されます。</div>
+  <ul>
+   <li>第三の要因がXとYの両方に影響している可能性</li>
+   <li>逆方向の因果関係や、偶然の同時変動の可能性</li>
+   <li>観測期間・サンプル数・データの選び方による見え方の違い</li>
+  </ul>
+ </div>
+
+ <div class="card">
+  <h2>4. データを読むときの落とし穴</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>論点</th><th>意味</th><th>確認する問い</th></tr></thead>
+   <tbody>
+    <tr><td>外れ値</td><td>他の値から大きく離れた観測値</td><td>入力ミスか、特殊要因か、重要な事象か？</td></tr>
+    <tr><td>歪んだ分布</td><td>値が左右対称ではない分布</td><td>平均だけで代表させてよいか？</td></tr>
+    <tr><td>サンプル偏り</td><td>集めたデータが対象全体を代表しない状態</td><td>含まれなかった対象は何か？</td></tr>
+    <tr><td>生存者バイアス</td><td>残った対象だけを見て全体を判断する偏り</td><td>途中で消えた対象も含めているか？</td></tr>
+    <tr><td>定義の不一致</td><td>集計基準や期間が異なる状態</td><td>同じ定義・通貨・期間で比較しているか？</td></tr>
+    <tr><td>相関と因果の混同</td><td>関連性を原因・結果と誤認すること</td><td>別の説明や反証可能性を検討したか？</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+
+ <div class="card">
+  <h2>5. 分析前のデータ品質チェック</h2>
+  <div id="v210Checklist" class="check-grid">
+   <label><input type="checkbox" value="出典と取得日を記録した"> 出典と取得日を記録した</label>
+   <label><input type="checkbox" value="対象期間と頻度をそろえた"> 対象期間と頻度をそろえた</label>
+   <label><input type="checkbox" value="指標の定義と単位を確認した"> 指標の定義と単位を確認した</label>
+   <label><input type="checkbox" value="欠損値・異常値を点検した"> 欠損値・異常値を点検した</label>
+   <label><input type="checkbox" value="母集団とサンプルの範囲を確認した"> 母集団とサンプルの範囲を確認した</label>
+   <label><input type="checkbox" value="比較条件・通貨・会計基準をそろえた"> 比較条件・通貨・会計基準をそろえた</label>
+   <label><input type="checkbox" value="相関を因果と断定していない"> 相関を因果と断定していない</label>
+   <label><input type="checkbox" value="不確実性と分析の限界を明記した"> 不確実性と分析の限界を明記した</label>
+  </div>
+  <div class="lab-top"><button id="v210Save">この端末に保存</button><button id="v210Load" class="secondary">保存内容を読み込む</button><button id="v210Export" class="secondary">学習メモをTXT出力</button></div>
+  <p id="v210Status" class="small muted" aria-live="polite">チェック内容はこのブラウザ内に保存できます。</p>
+ </div>
+
+ <div class="card">
+  <h2>6. 理解度チェック</h2>
+  <div class="quiz-question"><b>Q1. 2つの変数に強い相関が見つかった。最も適切な説明は？</b>
+   <label><input type="radio" name="v210q1" value="a"> 一方が他方の原因であると証明された</label>
+   <label><input type="radio" name="v210q1" value="b"> 関連性が観察されたが、因果関係は別途検証が必要</label>
+   <label><input type="radio" name="v210q1" value="c"> 将来も同じ関係が続くと保証された</label>
+  </div>
+  <div class="quiz-question"><b>Q2. 一部の成功企業だけを集めて成功要因を調べた場合、特に注意すべき偏りは？</b>
+   <label><input type="radio" name="v210q2" value="a"> 生存者バイアス</label>
+   <label><input type="radio" name="v210q2" value="b"> 単位の換算</label>
+   <label><input type="radio" name="v210q2" value="c"> 中央値の定義</label>
+  </div>
+  <div class="quiz-question"><b>Q3. 標準偏差が大きいデータについて言えることは？</b>
+   <label><input type="radio" name="v210q3" value="a"> 平均値が必ず大きい</label>
+   <label><input type="radio" name="v210q3" value="b"> 観測値の散らばりが大きい</label>
+   <label><input type="radio" name="v210q3" value="c"> 将来の値が正確に予測できる</label>
+  </div>
+  <button id="v210Grade">回答を採点</button>
+  <div id="v210QuizOutput" class="result-panel" aria-live="polite">全3問に回答して採点してください。</div>
+ </div>
+ <p class="notice">本ラボは統計・データ読解の教育用コンテンツです。実在企業の評価、個別の投資判断、将来の成果を示すものではありません。実際の投資行動を促すものでもありません。</p>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

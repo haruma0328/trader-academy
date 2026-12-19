@@ -1,0 +1,73 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業分析・会計品質・財務リスク検証ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="audit59" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">ACCOUNTING QUALITY · FINANCIAL RISK REVIEW</div>
+  <h2>企業分析・会計品質・財務リスク検証ラボ</h2>
+  <p class="muted">利益の質、営業キャッシュフローとの関係、売掛金・棚卸資産の変化、会計上の見積もり、財務上の注意シグナルを、架空企業のケースで多角的に読み解きます。</p>
+  <div class="callout"><b>学習上の注意：</b>以下の企業・数値・事例はすべて架空です。注意シグナルは追加確認のきっかけであり、不正の証明や実在企業への評価ではありません。単一の指標だけで断定せず、注記・業界特性・会計基準・複数期間の情報を合わせて考えます。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">01 · CASE SELECTOR</div><h3>① 架空企業ケースを選ぶ</h3>
+  <label class="field-label" for="a59Case">分析ケース</label>
+  <select id="a59Case" class="case-select" onchange="a59LoadCase()">
+   <option value="0">ケースA：売上成長と売掛金の乖離</option>
+   <option value="1">ケースB：棚卸資産の積み上がり</option>
+   <option value="2">ケースC：利益と営業CFの継続的な差</option>
+   <option value="3">ケースD：一時的利益と会計見積もり</option>
+  </select>
+  <div id="a59CaseIntro" class="v59-panel" style="margin-top:12px"></div>
+  <div id="a59Metrics" class="v59-grid"></div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">02 · QUALITY OF EARNINGS</div><h3>② 利益の質とキャッシュフローを確認する</h3>
+  <p class="small muted">単位：架空の通貨単位。各ケースの数値は教材用に簡略化しています。比率は自動計算の参考値で、会計上の定義や比較可能性は企業ごとに異なります。</p>
+  <div class="v59-grid">
+   <div class="v59-panel"><b>利益と現金の違い</b><p>会計利益は発生主義で認識され、営業CFは実際の現金収支を反映します。両者の差には売掛金、棚卸資産、買掛金、非現金費用などが関係します。</p></div>
+   <div class="v59-panel"><b>売掛金・契約資産</b><p>売上計上と回収のタイミングを確認します。売上より速い増加が続く場合は、回収条件・顧客構成・契約条件などを追加確認します。</p></div>
+   <div class="v59-panel"><b>棚卸資産</b><p>需要見通し、生産計画、在庫回転、評価方法、滞留・陳腐化リスクを確認します。増加だけで問題とは判断できません。</p></div>
+   <div class="v59-panel"><b>一時的要因</b><p>資産売却益、補助金、訴訟関連項目、減損、引当金など、継続的な事業収益と区別して検討します。</p></div>
+  </div>
+  <div class="v59-note" id="a59Interpretation" aria-live="polite">ケースを選択すると、確認すべき論点が表示されます。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">03 · ACCOUNTING ESTIMATES & DISCLOSURES</div><h3>③ 会計方針・見積もり・注記の読み方</h3>
+  <div class="v59-grid">
+   <div class="v59-panel"><b>収益認識</b><p>履行義務、支配移転の時点、返品・値引き・変動対価、本人／代理人の判断を確認します。</p></div>
+   <div class="v59-panel"><b>貸倒引当金</b><p>売掛金の年齢構成、過去の回収実績、顧客信用、将来見通しと見積もりの変化を確認します。</p></div>
+   <div class="v59-panel"><b>棚卸資産評価</b><p>取得原価と正味実現可能価額、評価損、滞留在庫、評価方法の継続性を確認します。</p></div>
+   <div class="v59-panel"><b>減価償却・減損</b><p>耐用年数、残存価額、償却方法、減損の兆候と主要な仮定を確認します。</p></div>
+   <div class="v59-panel"><b>引当金・偶発債務</b><p>認識条件、金額の見積もり、訴訟・保証・契約上の義務などの注記を確認します。</p></div>
+   <div class="v59-panel"><b>関連当事者・監査</b><p>取引条件、相手先との関係、監査意見、強調事項、内部統制上の開示を慎重に読みます。</p></div>
+  </div>
+  <div class="v59-note">会計方針の変更や見積もりの変更には、正当な事業上・会計上の理由がある場合もあります。変更理由、影響額、比較情報、注記の説明を確認し、直ちに不正と結びつけないことが重要です。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">04 · RED-FLAG REVIEW</div><h3>④ 財務リスクの注意シグナルを点検する</h3>
+  <p class="small muted">チェックは「確認したい論点」の記録です。チェック数から不正確率や企業評価を算出するものではありません。</p>
+  <div id="a59RedFlags" class="v59-grid"></div>
+  <div id="a59FlagSummary" class="v59-note" aria-live="polite">確認項目を選ぶと、追加調査の観点を整理できます。</div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">05 · KNOWLEDGE CHECK</div><h3>⑤ 理解度クイズ</h3>
+  <div id="a59Quiz"></div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">06 · ANALYSIS MEMO</div><h3>⑥ 財務リスク分析レポート</h3>
+  <p class="small muted">結論を急がず、事実・解釈・追加確認事項を分けて記録しましょう。入力内容はこのブラウザ内に保存されます。</p>
+  <div class="v59-form">
+   <label>対象ケース・テーマ<input id="a59Topic" maxlength="100" placeholder="例：ケースAの売掛金と売上成長"></label>
+   <label>観察した事実<textarea id="a59Facts" rows="3" placeholder="数値・期間・開示上の事実を記載"></textarea></label>
+   <label>考えられる説明・仮説<textarea id="a59Hypotheses" rows="3" placeholder="複数の可能性を挙げ、断定を避ける"></textarea></label>
+   <label>追加で確認したい資料・注記<textarea id="a59Evidence" rows="3" placeholder="回収年齢表、在庫内訳、会計方針、監査関連情報など"></textarea></label>
+   <label>リスク・不確実性<textarea id="a59Risks" rows="3" placeholder="情報不足、業界特性、季節性、比較可能性など"></textarea></label>
+   <label>暫定まとめ<textarea id="a59Conclusion" rows="3" placeholder="現時点で言えること／言えないこと／見直し条件"></textarea></label>
+  </div>
+  <div class="actions" style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
+   <button class="primary" onclick="a59SaveReport()">分析レポートを保存</button>
+   <button onclick="a59SaveDraft()">下書きを保存</button>
+   <button onclick="a59ClearDraft()">入力をクリア</button>
+  </div>
+  <div id="a59Status" class="small muted" aria-live="polite"></div>
+  <h3>検証チェックリスト</h3><div id="a59Checklist" class="v59-grid"></div>
+  <h3>保存した分析履歴</h3><div id="a59History" class="muted">まだ保存された分析はありません。</div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

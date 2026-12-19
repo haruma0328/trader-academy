@@ -1,0 +1,88 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DCF前提検証・ターミナルバリュー分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="dcf160" class="view hidden">
+ <div class="section-head">
+  <div class="eyebrow">VALUATION · DCF ASSUMPTIONS</div>
+  <h1>DCF前提検証・ターミナルバリュー分析ラボ</h1>
+  <p class="muted">DCF法の明示的予測期間とターミナルバリューを分け、成長率・割引率・ネットデットなどの前提が計算結果に与える影響を学びます。</p>
+ </div>
+ <div class="notice"><strong>学習上の注意：</strong>本ラボは企業価値評価の理論を学ぶためのものです。すべて架空の数値を用いた簡便モデルであり、実在企業の価値・株価・将来成果を示すものではありません。実際の評価には事業計画、税務、資本構成、リスク、会計上の調整など多くの検討が必要です。計算結果を売買判断に使用しないでください。</div>
+ <div class="card">
+  <h2>1. DCFの全体像</h2>
+  <div class="d160-grid">
+   <div class="d160-card"><h3>明示的予測期間</h3><p>将来数年間のFCFFなどを年度ごとに予測し、WACC等で現在価値に割り引きます。</p></div>
+   <div class="d160-card"><h3>ターミナルバリュー</h3><p>明示的予測期間の後に続く価値を、定常成長モデルなどで簡便的に表します。</p></div>
+   <div class="d160-card"><h3>企業価値から株主価値へ</h3><p>FCFFベースの企業価値から、ネットデット等の調整項目を考慮して株主価値を整理します。</p></div>
+  </div>
+  <div class="d160-result"><strong>基本構造</strong><br>企業価値 ＝ 明示的予測期間FCFFの現在価値合計 ＋ ターミナルバリューの現在価値<br>株主価値の簡便ブリッジ ＝ 企業価値 − ネットデット等の調整項目</div>
+  <p class="d160-muted">FCFFは企業全体に帰属するフリーキャッシュフローを指す考え方です。FCFEを使う場合は株主資本コストで割り引くなど、キャッシュフローと割引率の対応が必要です。</p>
+ </div>
+ <div class="card">
+  <h2>2. 5年間の簡便DCFシミュレーター</h2>
+  <p class="d160-muted">初年度FCFFを起点に、一定成長率で5年間成長すると仮定します。単位はすべて同一の任意通貨単位です。</p>
+  <div class="d160-grid">
+   <label class="d160-field">初年度FCFF<input id="d160Fcf" type="number" value="100" step="any"></label>
+   <label class="d160-field">予測期間の年間成長率（％）<input id="d160Growth" type="number" value="4" step="any"></label>
+   <label class="d160-field">割引率・WACC（％）<input id="d160Wacc" type="number" value="9" min="0" step="any"></label>
+   <label class="d160-field">永続成長率（％）<input id="d160TerminalGrowth" type="number" value="2" step="any"></label>
+   <label class="d160-field">ネットデット等の控除額<input id="d160NetDebt" type="number" value="250" step="any"></label>
+  </div>
+  <button class="primary" id="d160Calc">DCFを計算</button>
+  <div class="d160-result" id="d160Output" aria-live="polite">入力後に計算できます。</div>
+  <p class="d160-muted">簡便式では、5年目FCFFの翌年度値を「5年目FCFF ×（1＋永続成長率）」としてターミナルバリューを計算します。永続成長率はWACCより低く設定する必要があります。</p>
+ </div>
+ <div class="card">
+  <h2>3. ターミナルバリューの比率を確認</h2>
+  <p class="d160-muted">DCFの結果がターミナルバリューに大きく依存している場合、遠い将来の仮定が全体に強く影響している可能性があります。</p>
+  <div class="d160-result" id="d160TvExplain">DCF計算後に、ターミナルバリューの現在価値が企業価値に占める割合を表示します。</div>
+  <p class="d160-muted">比率が高いことだけで評価の誤りを意味するわけではありません。事業の成熟度、予測期間、安定成長への移行条件、永続成長率などを追加で検討します。</p>
+ </div>
+ <div class="card">
+  <h2>4. WACC・永続成長率の感応度</h2>
+  <p class="d160-muted">現在の入力値を基準に、WACCと永続成長率を変えた場合の簡便企業価値を比較します。永続成長率がWACC以上になる組み合わせは計算対象外です。</p>
+  <div class="d160-grid">
+   <label class="d160-field">WACCの変化幅（ポイント）<input id="d160WaccStep" type="number" value="1" min="0.1" max="5" step="0.1"></label>
+   <label class="d160-field">永続成長率の変化幅（ポイント）<input id="d160GStep" type="number" value="0.5" min="0.1" max="5" step="0.1"></label>
+  </div>
+  <button id="d160Sensitivity">感応度表を作成</button>
+  <div class="d160-result" id="d160SensitivityOut" aria-live="polite">DCF計算後に作成できます。</div>
+ </div>
+ <div class="card">
+  <h2>5. 前提検証チェックリスト</h2>
+  <div class="d160-checks" id="d160Checks">
+   <label><input type="checkbox"> FCFFとWACCなど、キャッシュフローと割引率の対応を確認した</label>
+   <label><input type="checkbox"> 売上成長率・利益率・税率・設備投資・運転資本の整合性を確認した</label>
+   <label><input type="checkbox"> 明示的予測期間の長さと事業の成熟度を確認した</label>
+   <label><input type="checkbox"> 永続成長率が長期的な事業・経済前提と矛盾しないか確認した</label>
+   <label><input type="checkbox"> 永続成長率がWACCを下回ることを確認した</label>
+   <label><input type="checkbox"> ターミナルバリュー依存度と感応度を確認した</label>
+   <label><input type="checkbox"> ネットデット・リース・非事業用資産等の調整範囲を確認した</label>
+   <label><input type="checkbox"> 単一の計算結果で企業価値や投資判断を断定していない</label>
+  </div>
+  <p id="d160CheckCount" class="d160-muted">確認済み：0 / 8</p>
+ </div>
+ <div class="card">
+  <h2>6. 分析ワークシート</h2>
+  <p class="d160-muted">入力内容はこのブラウザー内に保存できます。個人情報や機密情報は入力しないでください。</p>
+  <div class="d160-grid">
+   <label class="d160-field">対象（架空企業・事業）<input id="d160Target" type="text" placeholder="例：青葉テクノロジー（架空）"></label>
+   <label class="d160-field">評価基準日・期間<input id="d160Period" type="text" placeholder="例：20XX年度末時点"></label>
+   <label class="d160-field">主要な前提<input id="d160Assumption" type="text" placeholder="例：WACC・永続成長率"></label>
+   <label class="d160-field">感応度・懸念点<input id="d160Risk" type="text" placeholder="例：ターミナルバリュー依存度"></label>
+  </div>
+  <label class="d160-field">考察・追加確認事項<textarea id="d160Notes" rows="4" placeholder="事実、仮定、解釈、未確認事項を分けて記録"></textarea></label>
+  <button id="d160Save">このブラウザーに保存</button>
+  <button id="d160Export">TXTで書き出す</button>
+  <span id="d160SaveStatus" class="d160-muted" aria-live="polite"></span>
+ </div>
+ <div class="card">
+  <h2>7. 理解度チェック</h2>
+  <div id="d160Quiz">
+   <div class="d160-q" data-answer="1"><strong>Q1. FCFFをWACCで割り引くDCFで求める中心的な価値は？</strong><label><input type="radio" name="d160q0" value="0"> 配当性向</label><label><input type="radio" name="d160q0" value="1"> 企業価値</label><label><input type="radio" name="d160q0" value="2"> 売上高成長率</label><p class="d160-muted" data-explain="FCFFは企業全体に帰属するキャッシュフローで、WACCで割り引くと企業価値を整理できます。"></p></div>
+   <div class="d160-q" data-answer="2"><strong>Q2. 永続成長モデルで通常必要となる条件は？</strong><label><input type="radio" name="d160q1" value="0"> 永続成長率がWACCを上回る</label><label><input type="radio" name="d160q1" value="1"> WACCを必ずゼロにする</label><label><input type="radio" name="d160q1" value="2"> 永続成長率がWACCを下回る</label><p class="d160-muted" data-explain="分母にWACC−永続成長率を使うため、永続成長率はWACC未満である必要があります。"></p></div>
+   <div class="d160-q" data-answer="0"><strong>Q3. ターミナルバリューの比率が高い場合の適切な対応は？</strong><label><input type="radio" name="d160q2" value="0"> 長期前提や感応度を丁寧に確認する</label><label><input type="radio" name="d160q2" value="1"> 企業価値が必ず高いと判断する</label><label><input type="radio" name="d160q2" value="2"> 予測期間を無条件にゼロにする</label><p class="d160-muted" data-explain="遠い将来の仮定への依存が強い可能性があるため、前提を検証します。"></p></div>
+   <div class="d160-q" data-answer="1"><strong>Q4. FCFFベースの企業価値から株主価値を考える際に確認するものは？</strong><label><input type="radio" name="d160q3" value="0"> 売上高だけ</label><label><input type="radio" name="d160q3" value="1"> ネットデット等の調整項目</label><label><input type="radio" name="d160q3" value="2"> 従業員数だけ</label><p class="d160-muted" data-explain="企業価値と株主価値は異なる概念で、ネットデットなどの調整を確認します。"></p></div>
+   <div class="d160-q" data-answer="2"><strong>Q5. DCFの結果を解釈する姿勢として適切なのは？</strong><label><input type="radio" name="d160q4" value="0"> 計算結果を確定的な価値とみなす</label><label><input type="radio" name="d160q4" value="1"> 入力前提を記録しなくてよい</label><label><input type="radio" name="d160q4" value="2"> 前提・定義・感応度・不確実性を合わせて確認する</label><p class="d160-muted" data-explain="DCFは前提に依存するモデルであり、単一の数値を確定的な答えとみなせません。"></p></div>
+  </div>
+  <button id="d160Grade">採点する</button>
+  <div id="d160QuizResult" class="d160-result" aria-live="polite">回答後に採点できます。</div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

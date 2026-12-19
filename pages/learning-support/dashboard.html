@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学習ダッシュボード | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="dashboard" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">LEARNING INSIGHTS · PERSONAL REVIEW</div>
+  <h2>学習ダッシュボード</h2>
+  <p class="muted">学習の進み具合、確認テストの履歴、復習が必要な用語をまとめて確認できます。表示内容はこのブラウザに保存された学習記録をもとにしています。</p>
+  <div class="grid">
+   <div class="card span4"><div class="small muted">レッスン完了</div><div class="stat" id="dashLessons">0 / 41</div><div class="progress"><i id="dashLessonBar"></i></div></div>
+   <div class="card span4"><div class="small muted">確認テスト最高得点</div><div class="stat" id="dashBest">—</div><div class="small muted">過去の最高記録</div></div>
+   <div class="card span4"><div class="small muted">復習対象の用語</div><div class="stat" id="dashMisses">0</div><div class="small muted">間違いが記録された用語数</div></div>
+   <div class="card span12" id="dashNextCard"><div class="eyebrow">YOUR NEXT STEP</div><h3>次に取り組むレッスン</h3><div id="dashNextLesson" class="muted">学習状況を確認しています…</div><button id="dashNextButton" onclick="openNextLesson()">このレッスンを開く →</button></div>
+   <div class="card span6"><h3>確認テスト履歴</h3><div id="dashHistory" class="muted">まだ受験履歴がありません。</div></div>
+   <div class="card span6"><h3>優先して復習したい用語</h3><div id="dashWeak" class="muted">間違えた問題が記録されると、ここに表示されます。</div></div>
+   <div class="card span12"><h3>次の学習アクション</h3><div id="dashPlan" class="muted"></div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button type="button" data-ta-action="switch-view" data-ta-view="review">復習リストへ</button><button type="button" data-ta-action="switch-view" data-ta-view="practice">確認テストに挑戦</button><button type="button" data-ta-action="switch-view" data-ta-view="course">講座に戻る</button></div>
+  <p class="small muted" style="margin-top:14px">※ 学習スコアは知識の定着を振り返る目安であり、投資判断の正確さや将来の成果を示すものではありません。</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

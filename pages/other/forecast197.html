@@ -1,0 +1,97 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>予測財務諸表・3表モデル構築ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="forecast197" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">FORECAST FINANCIAL MODEL LAB · INTEGRATED THREE STATEMENTS</div>
+  <h2>予測財務諸表・3表モデル構築ラボ</h2>
+  <p class="muted">売上高の前提から損益計算書・貸借対照表・キャッシュフロー計算書のつながりを、架空データで段階的に学びます。</p>
+  <div class="notice"><b>教育目的・利用上の注意</b><p>この教材は財務モデリングの基礎を学ぶ教材です。表示値はすべて架空の学習用数値であり、実在企業の予測や投資判断を示すものではありません。モデルの結果は入力前提に依存し、将来の業績を保証しません。</p></div>
+ </div>
+ <div class="card">
+  <h3>1. 予測財務モデルの全体像</h3>
+  <p>予測モデルでは、売上高を出発点に、売上原価・販管費・減価償却費・運転資本・設備投資・借入などを関連付けます。損益計算書の利益は、非現金費用や運転資本の増減を調整して営業キャッシュフローにつながります。設備投資や借入・返済はキャッシュフローと貸借対照表の残高に反映されます。</p>
+  <div class="grid-2">
+   <div class="mini-card"><b>損益計算書（PL）</b><p>一定期間の売上・費用・利益を表す。</p></div>
+   <div class="mini-card"><b>貸借対照表（BS）</b><p>ある時点の資産・負債・純資産の残高を表す。</p></div>
+   <div class="mini-card"><b>キャッシュフロー計算書（CF）</b><p>現金及び現金同等物の増減要因を表す。</p></div>
+   <div class="mini-card"><b>前提・ドライバー</b><p>売上成長率、利益率、回収・支払日数、投資額などを定義する。</p></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>2. 予測モデルの設計手順</h3>
+  <ol>
+   <li>基準年度の財務数値と会計方針、対象期間を確認する。</li>
+   <li>売上を数量・単価・顧客数・継続率など事業ドライバーに分解する。</li>
+   <li>売上原価率・販管費率・減価償却費などの費用前提を置く。</li>
+   <li>売掛金・棚卸資産・買掛金を売上や原価、回転日数と関連付ける。</li>
+   <li>設備投資・借入・返済・配当などの資金移動を反映する。</li>
+   <li>3表の整合性、資金不足、極端な前提、過去実績との乖離を確認する。</li>
+  </ol>
+  <div class="notice"><b>モデル設計の原則</b><p>入力前提・計算式・出力を分け、単位と期間を統一します。予測値を実績値のように扱わず、前提を変更した場合の影響を確認できる形にします。</p></div>
+ </div>
+ <div class="card">
+  <h3>3. 3表モデル簡易シミュレーター（架空データ）</h3>
+  <p>以下の前提を変更して、簡易的な予測PL・運転資本・営業CF・現金残高の変化を確認できます。金額単位は百万円です。</p>
+  <div class="grid-2">
+   <label>基準年度売上高<input id="v197-revenue" type="number" value="10000" step="any"></label>
+   <label>売上成長率（%）<input id="v197-growth" type="number" value="8" step="any"></label>
+   <label>売上原価率（%）<input id="v197-cogs" type="number" value="55" step="any"></label>
+   <label>販管費率（%）<input id="v197-sga" type="number" value="25" step="any"></label>
+   <label>減価償却費（百万円）<input id="v197-da" type="number" value="300" step="any"></label>
+   <label>税率（%）<input id="v197-tax" type="number" value="30" step="any"></label>
+   <label>売掛金回収日数（DSO）<input id="v197-dso" type="number" value="45" step="any"></label>
+   <label>棚卸資産日数（DIO）<input id="v197-dio" type="number" value="60" step="any"></label>
+   <label>買掛金支払日数（DPO）<input id="v197-dpo" type="number" value="40" step="any"></label>
+   <label>設備投資額（百万円）<input id="v197-capex" type="number" value="450" step="any"></label>
+   <label>基準年度の運転資本（百万円）<input id="v197-base-nwc" type="number" value="900" step="any"></label>
+   <label>期首現金（百万円）<input id="v197-cash" type="number" value="1200" step="any"></label>
+  </div>
+  <div class="actions"><button onclick="v197Calculate()">予測モデルを計算</button><button onclick="v197Reset()">初期値に戻す</button></div>
+  <div id="v197-result" class="result-box" aria-live="polite">前提を入力して計算してください。</div>
+  <p class="muted">簡易モデルです。利息、配当、借入・返済、固定資産売却、税金の支払時期、その他の流動資産・負債などは省略しています。営業CFは税引後営業利益＋減価償却費－運転資本増加額として概算します。</p>
+ </div>
+ <div class="card">
+  <h3>4. 3表のつながりを理解する</h3>
+  <div class="table-wrap"><table><thead><tr><th>変化</th><th>PLへの影響</th><th>BSへの影響</th><th>CFへの影響</th></tr></thead><tbody>
+   <tr><td>売上増加</td><td>売上・利益が増える可能性</td><td>売掛金等が増える場合</td><td>回収前は現金化が遅れる場合</td></tr>
+   <tr><td>減価償却</td><td>費用として利益を減らす</td><td>固定資産簿価を減らす</td><td>非現金費用として営業CFで加算調整</td></tr>
+   <tr><td>設備投資</td><td>取得時に全額費用とは限らない</td><td>固定資産が増える</td><td>投資CFの支出</td></tr>
+   <tr><td>売掛金増加</td><td>売上計上済みの場合、直ちに利益を変えない</td><td>流動資産が増える</td><td>営業CFを押し下げる方向</td></tr>
+   <tr><td>借入</td><td>借入元本は通常、収益ではない</td><td>負債と現金が増える</td><td>財務CFの収入</td></tr>
+  </tbody></table></div>
+ </div>
+ <div class="card">
+  <h3>5. モデルの品質チェック</h3>
+  <div class="grid-2">
+   <label><input type="checkbox" id="v197-check1"> 売上の前提を数量・単価等の事業要因と結び付けた</label>
+   <label><input type="checkbox" id="v197-check2"> PL・BS・CFの期間と単位を統一した</label>
+   <label><input type="checkbox" id="v197-check3"> 運転資本の増減を営業CFに反映した</label>
+   <label><input type="checkbox" id="v197-check4"> 設備投資と減価償却を区別した</label>
+   <label><input type="checkbox" id="v197-check5"> 前提変更による感応度と資金不足の可能性を確認した</label>
+   <label><input type="checkbox" id="v197-check6"> 予測と実績を区別し、出典・仮定を記録した</label>
+  </div>
+  <div class="actions"><button onclick="v197Checklist()">チェック状況を集計</button></div>
+  <div id="v197-check-result" class="result-box" aria-live="polite">確認項目にチェックを入れて集計してください。</div>
+ </div>
+ <div class="card">
+  <h3>6. 理解度チェック</h3>
+  <div class="v197-q"><b>Q1. 減価償却費の基本的な特徴は？</b><label><input type="radio" name="v197q1" value="a"> 費用計上されるが、当期の同額の現金支出とは限らない</label><label><input type="radio" name="v197q1" value="b"> 必ず投資CFの現金支出として計上する</label></div>
+  <div class="v197-q"><b>Q2. 売掛金が増加した場合、一般に営業CFには？</b><label><input type="radio" name="v197q2" value="a"> プラス方向に働く</label><label><input type="radio" name="v197q2" value="b"> マイナス方向に働く</label></div>
+  <div class="v197-q"><b>Q3. 設備投資と減価償却の関係で適切なのは？</b><label><input type="radio" name="v197q3" value="a"> 設備投資額と減価償却費は常に同額</label><label><input type="radio" name="v197q3" value="b"> 設備投資は資産取得、減価償却は取得原価の期間配分</label></div>
+  <div class="v197-q"><b>Q4. 予測モデルの品質を高める方法は？</b><label><input type="radio" name="v197q4" value="a"> 前提・単位・計算式を明示し、整合性を確認する</label><label><input type="radio" name="v197q4" value="b"> 結果が期待どおりになるまで前提を調整する</label></div>
+  <div class="v197-q"><b>Q5. 予測値の扱いとして適切なのは？</b><label><input type="radio" name="v197q5" value="a"> 予測値は確定した将来実績である</label><label><input type="radio" name="v197q5" value="b"> 仮定に依存する試算として実績と区別する</label></div>
+  <div class="actions"><button onclick="v197Grade()">採点する</button></div>
+  <div id="v197-quiz-result" class="result-box" aria-live="polite">5問に回答して採点してください。</div>
+ </div>
+ <div class="card">
+  <h3>7. 学習メモ・保存</h3>
+  <label>今回理解した3表のつながり<textarea id="v197-memo" rows="4" placeholder="例：売掛金の増加は利益と現金収支に異なるタイミングで影響する"></textarea></label>
+  <label>次に検証したい前提<textarea id="v197-next" rows="3" placeholder="例：売上成長率と設備投資額の関係"></textarea></label>
+  <div class="actions"><button onclick="v197Save()">学習データを保存</button><button onclick="v197Load()">保存データを読み込む</button><button onclick="v197Export()">TXTで出力</button></div>
+  <div id="v197-status" class="muted" aria-live="polite">保存データはこのブラウザー内に保存されます。</div>
+  <p class="muted">保存先は利用中のブラウザー内です。個人情報や機密情報は入力しないでください。</p>
+ </div>
+ <div class="card">
+  <h3>このモジュールのまとめ</h3>
+  <p>予測財務モデルは、売上・費用の見通しだけでなく、運転資本・設備投資・資金繰りを含めて3表を整合させる作業です。数式の正しさだけでなく、前提の根拠、単位、期間、実績との差異、複数シナリオでの検証が重要です。</p>
+  <div class="notice"><b>学習上の位置づけ</b><p>この教材の試算は理解を助ける簡易モデルであり、実務モデルの完全な代替ではありません。学習結果は投資能力や将来成果を示すものではありません。</p></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ケーススタディ分析テスト | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="casestudy" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">CASE STUDY · SYNTHETIC CHARTS</div>
+  <h2>ケーススタディ分析テスト</h2>
+  <p class="muted">架空データを使い、チャートの事実・複数シナリオ・不確実性を整理する演習です。正解当てより、根拠の質を重視します。実在銘柄の売買判断には使用しないでください。</p>
+  <div class="lab-top"><label for="caseSelect"><b>分析ケース</b></label><select id="caseSelect" onchange="renderCaseStudy()"><option value="0">ケース1：上昇後の高値圏</option><option value="1">ケース2：レンジ下限への接近</option><option value="2">ケース3：出来高を伴う上抜け</option><option value="3">ケース4：下落後の反発</option><option value="4">ケース5：出来高を伴わない上抜け</option><option value="5">ケース6：押し目か下落転換か</option><option value="6">ケース7：ギャップアップ後の値動き</option><option value="7">ケース8：決算後の急騰と織り込み</option><option value="8">ケース9：支持線割れのだまし</option><option value="9">ケース10：レンジ上限の攻防</option><option value="10">ケース11：移動平均線の収束と放れ</option><option value="11">ケース12：急騰後の出来高減少と高値圏</option><option value="12">ケース13：決算前の期待先行</option><option value="13">ケース14：指数下落時の相対強度</option><option value="14">ケース15：出来高急増を伴う下落</option><option value="15">ケース16：レンジ下限での反発確認</option></select></div>
+  <div class="chart-wrap"><div class="chart-heading"><b id="caseTitle">ケース1</b><span class="pill">架空データ</span></div><svg id="caseChart" viewBox="0 0 760 300" role="img" aria-label="架空のローソク足チャート" style="width:100%;height:auto"></svg></div>
+  <p id="caseContext" class="muted"></p><h3>Q1. チャートから直接確認できる事実は？</h3><div id="caseFacts" class="choice-list"></div>
+  <h3>Q2. 最も妥当な読み取り方は？</h3><div id="caseInterpretations" class="choice-list"></div>
+  <h3>Q3. 次に確認したい情報・仮説が崩れる条件</h3><textarea id="caseRationale" rows="4" placeholder="例：終値が節目の上に定着するか、出来高が平均と比べてどうか、週足の位置も確認したい…"></textarea>
+  <div class="lab-top"><button onclick="submitCaseStudy()">回答を採点・解説を見る</button><span id="caseStatus" class="muted small"></span></div><div id="caseFeedback"></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

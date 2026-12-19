@@ -1,0 +1,5 @@
+
+#forecast197 .v197-q{border-top:1px solid var(--line);padding:12px 0}
+#forecast197 .v197-q label{display:block;margin:8px 0;color:var(--text)}
+#forecast197 textarea{width:100%;box-sizing:border-box}
+@media(max-width:720px){#forecast197 .grid-2{grid-template-columns:1fr}}

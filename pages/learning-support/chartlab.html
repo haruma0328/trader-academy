@@ -1,0 +1,33 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>チャート分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="chartlab" class="view hidden">
+<div class="card">
+<div class="eyebrow">PRACTICE LAB · SYNTHETIC DATA</div>
+<h2>チャート分析ラボ</h2>
+<p class="muted">以下は学習用に作った架空データです。値動きの形を観察し、複数の解釈や不確実性を考える練習をします。実在銘柄の売買シグナルではありません。</p>
+<div class="lab-top">
+ <label for="labCase"><b>練習ケース</b></label>
+ <select id="labCase" onchange="renderChartLab()">
+  <option value="trend">ケースA：上昇後のもみ合い</option>
+  <option value="range">ケースB：一定範囲での推移</option>
+  <option value="breakout">ケースC：高値更新後の反落</option>
+ </select>
+</div>
+<div class="chart-wrap"><div class="chart-heading"><b id="chartTitle">ケースA：上昇後のもみ合い</b><span class="pill">架空データ</span></div>
+<div class="small muted" id="labContext">時間軸の見方：日足を想定した架空データ</div>
+<svg id="labChart" viewBox="0 0 760 310" role="img" aria-label="架空のローソク足チャート"></svg>
+<div class="chart-legend"><span><i class="up"></i>終値が始値以上</span><span><i class="down"></i>終値が始値未満</span><span>横軸：観測順　縦軸：価格の相対水準</span></div>
+<div class="chart-heading" style="margin-top:12px"><b>出来高（架空）</b><span class="small muted">価格との関係を観察</span></div>
+<svg id="labVolume" viewBox="0 0 760 150" role="img" aria-label="架空の出来高棒グラフ"></svg></div>
+<div class="lab-question">
+ <h3 id="labQuestion">このチャートから読み取れることとして、最も慎重な説明は？</h3>
+ <div id="labChoices" class="lab-choices"></div>
+ <div id="labFeedback" class="callout hidden" aria-live="polite"></div>
+ <div class="lab-actions"><button id="labNext" onclick="nextLabCase()" disabled>次のケースへ</button><span id="labScore" class="muted">回答済み 0 / 3</span></div>
+</div>
+<div class="mini"><h3>分析根拠トレーナー</h3><p>「観察した事実」「考えられる解釈」「不確実性・追加確認」の3つに分けて、自分の言葉で説明しましょう。</p>
+<textarea id="labRationale" rows="5" style="width:100%;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="【観察した事実】価格・ローソク足・出来高から確認できること…&#10;【考えられる解釈】複数の可能性…&#10;【不確実性・追加確認】上位時間軸や次の終値など…"></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button onclick="gradeLabRationale()">分析の構成をチェック</button><button onclick="saveLabNotes()">分析メモを保存</button></div>
+<div id="labRationaleFeedback" class="callout hidden" aria-live="polite"></div>
+<span id="labSaved" class="small muted" aria-live="polite"></span>
+<textarea id="labNotes" rows="3" style="width:100%;margin-top:12px;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="自由メモ・次に確認したいこと"></textarea></div>
+</div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

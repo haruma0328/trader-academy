@@ -1,0 +1,69 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>業界構造・競争優位性分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="competitive52" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">INDUSTRY STRUCTURE · COMPETITIVE ADVANTAGE</div>
+  <h2>業界構造・競争優位性分析ラボ</h2>
+  <p class="muted">企業単体の数字だけでなく、業界の力学・価値連鎖・顧客との関係・競争優位の持続性を整理する総合演習です。</p>
+  <div class="callout"><b>学習上の注意：</b>登場する企業・市場・数値・事例はすべて架空です。点数は分析の練習用であり、企業価値や将来の業績を予測・評価するものではありません。実際の投資判断や売買行動を推奨しません。</div>
+  <div class="lab-top">
+   <label for="comp52Case"><b>架空ケースを選択</b></label>
+   <select id="comp52Case" class="case-select" onchange="renderComp52Case()">
+    <option value="0">A｜星河センサー（産業用センサー）</option>
+    <option value="1">B｜雲海ワークス（業務ソフトウェア）</option>
+    <option value="2">C｜森丘リテール（生活用品小売）</option>
+   </select>
+   <span class="pill">3業種・架空ケース</span>
+  </div>
+  <div id="comp52Profile" class="mini"></div>
+
+  <h3>① 業界構造を読む</h3>
+  <p class="small muted">市場の成長率だけでなく、利益がどこに残りやすいか、誰が交渉力を持つかを考えます。</p>
+  <div id="comp52Industry" class="grid"></div>
+
+  <h3>② 5つの競争圧力を評価する</h3>
+  <p class="small muted">各項目を1〜5で仮評価します。1＝圧力が弱い、5＝圧力が強い。点数の合計だけで優劣を決めず、根拠と反対材料を記録してください。</p>
+  <div class="table-wrap" style="overflow-x:auto">
+   <table class="data-table" style="width:100%;min-width:680px">
+    <thead><tr><th>競争圧力</th><th>確認する問い</th><th>仮評価</th><th>ケースのヒント</th></tr></thead>
+    <tbody id="comp52Forces"></tbody>
+   </table>
+  </div>
+  <div class="mini" style="margin-top:12px">
+   <b>圧力スコアの見方</b>
+   <div id="comp52Score" class="small muted">各項目を選ぶと、評価の分布が表示されます。</div>
+  </div>
+
+  <h3>③ バリューチェーンと利益の所在</h3>
+  <div id="comp52ValueChain" class="grid"></div>
+  <h3>④ 競争優位の源泉と持続性</h3>
+  <div id="comp52Moat" class="grid"></div>
+  <h3>⑤ 反証・崩れる条件を考える</h3>
+  <div id="comp52Falsify" class="mini"></div>
+
+  <h3>⑥ 3社横断・業界比較</h3>
+  <div id="comp52Compare" class="mini"></div>
+  <h3>⑦ 理解度チェック</h3>
+  <div id="comp52Quiz" class="mini"></div>
+  <div id="comp52QuizFeedback" class="mini hidden" aria-live="polite" style="margin-top:10px"></div>
+
+  <h3>⑧ 競争優位性レポート</h3>
+  <p class="small muted">観察した事実と仮説を分け、競争優位が続く条件・崩れる条件を明示します。</p>
+  <div class="master50-report-grid">
+   <div><label class="field-label" for="comp52Facts">A. 確認できた事実・前提</label><textarea id="comp52Facts" placeholder="顧客層、価格、製品特性、販売経路、業界構造など"></textarea></div>
+   <div><label class="field-label" for="comp52Drivers">B. 利益を生む仕組みの仮説</label><textarea id="comp52Drivers" placeholder="どの工程・顧客価値・仕組みに利益が残ると考えるか"></textarea></div>
+   <div><label class="field-label" for="comp52MoatNote">C. 競争優位の根拠</label><textarea id="comp52MoatNote" placeholder="切替コスト、規模、ブランド、データ、技術、流通網など"></textarea></div>
+   <div><label class="field-label" for="comp52Counter">D. 反対材料・競争上の脅威</label><textarea id="comp52Counter" placeholder="代替品、新規参入、顧客集中、価格競争、技術変化など"></textarea></div>
+   <div><label class="field-label" for="comp52Durability">E. 優位性が続く条件・時間軸</label><textarea id="comp52Durability" placeholder="何が維持されれば優位性が続くか。確認すべき期間や指標は何か"></textarea></div>
+   <div><label class="field-label" for="comp52Review">F. 追加確認・見直し条件</label><textarea id="comp52Review" placeholder="追加で確認したい一次情報、反証条件、次回の確認事項"></textarea></div>
+  </div>
+  <div class="lab-top" style="margin-top:14px">
+   <button type="button" onclick="saveComp52Report()">レポートを保存</button>
+   <button type="button" class="secondary" onclick="resetComp52Draft()">入力欄をクリア</button>
+   <span id="comp52Status" class="small muted" aria-live="polite"></span>
+  </div>
+  <h3>⑨ 分析チェックリスト</h3>
+  <div id="comp52Checklist" class="grid"></div>
+  <h3>保存した分析履歴</h3>
+  <div id="comp52History" class="muted">まだ保存された分析はありません。</div>
+  <p class="small muted">本ラボは業界分析・企業研究の考え方を学ぶ教材です。架空データを使用し、投資判断や将来の収益を保証するものではありません。</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

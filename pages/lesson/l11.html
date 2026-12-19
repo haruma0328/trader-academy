@@ -1,0 +1,31 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>移動平均線で流れを整理する | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><article class="card lesson" id="l11"><div class="eyebrow">LESSON 15</div><h2>移動平均線で流れを整理する</h2>
+ <p><span class="term" title="一定期間の価格を平均し、線でつないだ指標">移動平均線</span>は、一定期間の価格を平均して、値動きの大まかな方向を見やすくする指標です。</p>
+ <div class="chartbox"><svg viewBox="0 0 520 190"><path d="M20 15 V160 H500" stroke="#D8C7AC" fill="none"/><path d="M25 130 L70 115 L115 122 L160 95 L205 103 L250 70 L295 82 L340 48 L385 62 L430 30 L485 38" fill="none" stroke="#2563A8" stroke-width="2.5"/><path d="M25 140 Q130 130 210 110 T485 55" fill="none" stroke="#96690F" stroke-width="3"/><text x="380" y="20" fill="#2563A8" font-size="12">価格のイメージ</text><text x="380" y="82" fill="#96690F" font-size="12">移動平均線</text></svg></div>
+ <h3>期間による違い</h3><div class="two"><div class="mini"><b>短期の平均線</b><p class="muted">直近の変化に反応しやすい一方、細かな上下にも影響されやすい。</p></div><div class="mini"><b>長期の平均線</b><p class="muted">大きな流れを見やすい一方、変化が反映されるまで時間がかかる。</p></div></div>
+ <p>移動平均線は過去の価格から計算されるため、将来を先回りして示すものではありません。価格との位置関係や傾き、他の情報と組み合わせて解釈します。</p>
+ 
+<h3>具体例：5日移動平均線を数字で追う</h3><p>架空銘柄の終値が5日間で「100円、102円、101円、103円、104円」だったとします（架空の数値です）。</p><p><b>計算：</b>5日移動平均は（100+102+101+103+104）÷5＝102円。翌日に終値が110円になると、最も古い100円が外れて（102+101+103+104+110）÷5＝104円になります。価格110円は平均104円より約5.8%上にあり、平均線自体も102円→104円と上向きです。</p><p><b>読み取り：</b>「価格が平均より上」「平均の傾きが上」の2つがそろうと、直近の買い手が平均的な保有者より高い価格でも買っている状態と読めます。逆に価格が平均を割り込み、傾きも下向きに変われば、勢いの鈍化を疑います。</p><div class="callout"><b>注意点：</b>移動平均線は過去の平均なので、急な値動きには遅れて反応します。横ばい相場では価格が平均線を何度もまたぎ、だましが増えます。傾きと価格との距離、出来高を合わせて確認しましょう。</div>
+<section class="lesson-workshop" aria-label="ミニ演習">
+ <div class="workshop-label">学んだことを使ってみよう</div>
+ <h3>理解を深めるミニ演習</h3>
+ <div class="workshop-case"><b>架空ケース</b><p>短期移動平均線は上向きですが、長期移動平均線は横ばいです。</p><p class="small muted">※学習用の架空例です。実在企業や売買の推奨を示すものではありません。</p></div>
+ <p class="workshop-question">問い：2つの線が異なる情報を示す理由と、移動平均線が遅行指標である意味を説明してください。</p>
+ <div class="workshop-steps">
+  <div class="workshop-step"><b>1. 事実</b>ケースに書かれている観察可能な情報を抜き出す。</div>
+  <div class="workshop-step"><b>2. 解釈</b>学んだ概念を使って、考えられる説明を複数挙げる。</div>
+  <div class="workshop-step"><b>3. 留保</b>断定できないこと、追加で確認したい情報を書く。</div>
+ </div>
+ <p class="small muted"><b>よくある落とし穴：</b>移動平均線は過去価格の平均</p>
+ <label class="field-label" for="lessonNote-l11">自分の言葉でまとめる</label>
+ <textarea id="lessonNote-l11" placeholder="事実・解釈・追加確認したいことを分けて書いてみましょう。"></textarea>
+ <div class="workshop-actions">
+  <select id="lessonConfidence-l11" aria-label="理解度">
+   <option value="review">もう一度復習したい</option>
+   <option value="understood">自分の言葉で説明できる</option>
+  </select>
+  <button type="button" onclick="saveLessonNote('l11')">学習メモを保存</button>
+  <span class="workshop-status" id="lessonNoteStatus-l11">このブラウザに保存できます。</span>
+ </div>
+</section>
+
+<button onclick="complete('l11',this)">このレッスンを完了</button></article><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

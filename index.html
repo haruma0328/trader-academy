@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="assets/js/core/storage.js?v=2"></script>
+<script src="assets/js/core/router.js?v=2"></script>
+<script src="assets/js/core/views.js?v=1"></script>
+<script src="assets/js/core/registry.js?v=1"></script>
+<script src="assets/js/core/ui-refresh.js?v=1"></script>
+<script src="assets/js/core/navigation.js?v=1"></script>
+<script src="assets/js/core/actions.js?v=2"></script>
+<title>TRADER ACADEMY</title>
+<link rel="stylesheet" href="assets/css/trader-academy.bundle.css">
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+<header>
+ <button type="button" id="taBrandHome" class="brand-button" aria-label="TRADER ACADEMY トップへ戻る"><span class="brand">TRADER <span>ACADEMY</span></span><span class="tag">LEARN · ANALYZE · PRACTICE</span></button>
+ <div class="ta-header-account">
+  <button type="button" id="taAccountButton" class="ta-account-button" aria-haspopup="menu" aria-expanded="false"><span class="ta-account-avatar" aria-hidden="true">学</span><span id="taAccountName" class="ta-account-name">アカウント</span><span aria-hidden="true">⌄</span></button>
+  <div id="taAccountMenu" class="ta-account-menu" role="menu" hidden>
+   <button type="button" role="menuitem" data-account-action="profile">プロフィール・学習記録</button>
+   <button type="button" role="menuitem" data-account-action="backup">バックアップ・復元</button>
+   <button type="button" role="menuitem" data-account-action="dashboard">学習ダッシュボード</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+<section class="hero ta-home-hero">
+ <div class="ta-home-hero-main">
+  <div class="ta-home-hero-copy">
+   <span class="ta-home-kicker">投資初心者のための、やさしい株式学習</span>
+   <h1>株って、<br><span class="ta-home-highlight">こわくない。<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 Q 40 2 80 8 T 160 8 T 240 8 T 298 6" fill="none" stroke="#FFD93D" stroke-width="6" stroke-linecap="round"/></svg></span><br>読み方がある。</h1>
+   <p class="ta-home-lead">チャートも決算も、最初は誰でも分からないもの。全41レッスン・10ステージと実践ケースで、「なんとなく」から「根拠を持って判断できる」へ、一歩ずつ進もう。</p>
+   <div class="ta-continue" id="taContinue">
+    <div class="ta-continue-info"><span class="ta-continue-label" id="taContinueLabel">学習を始める</span><span class="ta-continue-progress" id="taContinueProgress">進捗 0 / 41 レッスン</span><span class="ta-continue-bar" aria-hidden="true"><i id="taContinueBarFill"></i></span></div>
+    <button type="button" class="ta-continue-button" id="taContinueButton">レッスン01から始める →</button>
+    <button type="button" class="route-entry" data-ta-action="open-stage-01">レッスン一覧から学ぶ →</button>
+   </div>
+  </div>
+  <div class="ta-home-stage" aria-label="マスコットの陽線くん">
+   <div class="ta-home-bubble">今日も一歩ずついこう！</div>
+   <svg class="ta-home-mascot" viewBox="0 0 360 420" role="img" aria-label="ローソク足マスコットの陽線くん">
+    <path d="M10 360 L80 300 L130 330 L200 240 L260 270 L345 150" fill="none" stroke="#1E2A3A" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/>
+    <circle cx="345" cy="150" r="9" fill="#FFD93D" stroke="#1E2A3A" stroke-width="4"/>
+    <g stroke="#1E2A3A" stroke-width="4"><line x1="52" y1="250" x2="52" y2="340"/><rect x="34" y="275" width="36" height="46" rx="7" fill="#2EC4A6"/><line x1="300" y1="270" x2="300" y2="360"/><rect x="282" y="292" width="36" height="44" rx="7" fill="#FF8FA3"/></g>
+    <line x1="180" y1="58" x2="180" y2="392" stroke="#1E2A3A" stroke-width="7" stroke-linecap="round"/>
+    <rect x="112" y="108" width="136" height="238" rx="34" fill="#2EC4A6" stroke="#1E2A3A" stroke-width="6"/>
+    <rect x="112" y="108" width="136" height="52" rx="26" fill="#25A98C"/>
+    <circle cx="152" cy="212" r="10" fill="#1E2A3A"/><circle cx="208" cy="212" r="10" fill="#1E2A3A"/>
+    <circle cx="155" cy="208" r="3.5" fill="#fff"/><circle cx="211" cy="208" r="3.5" fill="#fff"/>
+    <path d="M158 248 Q180 268 204 248" fill="none" stroke="#1E2A3A" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="130" cy="242" r="12" fill="#FFB3A0" opacity=".85"/><circle cx="232" cy="242" r="12" fill="#FFB3A0" opacity=".85"/>
+    <path d="M112 262 Q70 240 58 198" fill="none" stroke="#1E2A3A" stroke-width="9" stroke-linecap="round"/>
+    <path d="M248 262 Q296 244 306 206" fill="none" stroke="#1E2A3A" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="56" cy="192" r="13" fill="#FFD93D" stroke="#1E2A3A" stroke-width="4"/>
+    <circle cx="308" cy="200" r="13" fill="#FFD93D" stroke="#1E2A3A" stroke-width="4"/>
+    <ellipse cx="148" cy="398" rx="26" ry="11" fill="#1E2A3A"/><ellipse cx="216" cy="398" rx="26" ry="11" fill="#1E2A3A"/>
+   </svg>
+   <div class="ta-home-sticker ta-home-sticker-name">陽線くん</div>
+   <div class="ta-home-sticker ta-home-sticker-lessons">全41レッスン・10ステージ</div>
+   <div class="ta-home-sticker ta-home-sticker-cases">ケーススタディ 16件</div>
+  </div>
+ </div>
+ <div class="ta-home-ticker" aria-hidden="true"><div>株式と会社　・　需給と出来高　・　板と歩み値　・　チャートパターン　・　決算の読み方　・　リスク管理　・　週次レビュー　・　株式と会社　・　需給と出来高　・　板と歩み値　・　チャートパターン　・　決算の読み方　・　リスク管理　・　週次レビュー　・　</div></div><div class="ta-char-intro" aria-label="マスコット紹介">
+ <div class="ta-char-card"><span data-ta-intro="yousen"></span><div><b>陽線くん</b><span>前向き担当。大事なポイントや「学んだことを使ってみよう」の演習で、指さして案内するよ。</span></div></div>
+ <div class="ta-char-card inen"><span data-ta-intro="inen"></span><div><b>陰線ちゃん</b><span>慎重担当。注意・リスク・反証条件の場面で登場。「何が起きたら見立てが崩れる？」を一緒に確認しよう。</span></div></div>
+</div>
+</section>
+<div class="grid">
+ <section class="card span8"><div class="eyebrow">START HERE</div><h2>学習を始める</h2><p class="muted">目的に合わせて「基礎レッスン」または「応用レッスン」を選んでください。各コースの中で、学ぶ順番と内容を確認できます。</p>
+<section id="taHomeCatalog" class="ta-home-catalog ta-home-dashboard">
+  <div class="ta-home-catalog-head">
+    <div><div class="eyebrow">TRADER ACADEMY · LEARNING HUB</div>
+      <h2>学習・分析のメインメニュー</h2>
+      <p class="muted">目的に合わせてエリアを選択してください。既存のレッスン・分析機能はそのまま利用できます。</p>
+    </div>
+  </div>
+  <div class="ta-area-grid">
+    <section class="ta-area-card ta-area-curriculum">
+      <div class="ta-area-kicker">01 · LEARNING CURRICULUM</div><h3>メインカリキュラム</h3>
+      <p>基礎から応用まで、全41レッスン・10ステージの学習コース。</p>
+      <div class="ta-course-choice-list">
+        <button type="button" class="ta-course-choice foundation" data-course-category="foundation"><span class="ta-course-choice-kicker">PART 1 · BEGINNER TO CORE</span><strong>基礎レッスン</strong><span class="ta-course-choice-count">STAGE 01–10 · 全41レッスン</span><small>株式市場の基本から総合分析まで。</small><span class="ta-course-choice-cta">基礎レッスン一覧を見る →</span></button>
+        <button type="button" class="ta-course-choice advanced" data-course-category="advanced"><span class="ta-course-choice-kicker">PART 2 · ADVANCED ANALYSIS</span><strong>応用レッスン</strong><span class="ta-course-choice-count">LESSON 11–15 · 全5テーマ</span><small>企業価値評価・資本効率・会計・競争優位性など。</small><span class="ta-course-choice-cta">応用レッスン一覧を見る →</span></button>
+      </div>
+    </section>
+    <section class="ta-area-card"><div class="ta-area-kicker">02 · PRACTICAL ANALYSIS</div><h3>実践分析ラボ</h3><p>既存の分析ツールをテーマ別に整理しています。</p><div id="taLabGroups" class="ta-link-groups"></div></section>
+    <section class="ta-area-card"><div class="ta-area-kicker">03 · LEARNING SUPPORT</div><h3>学習サポート</h3><p>進捗確認、理解度チェック、復習や学習計画。</p><div id="taLearningLinks" class="ta-link-list"></div></section>
+    <div id="taAdminLinks" hidden aria-hidden="true"></div>
+  </div>
+  <p class="small muted ta-home-footnote">学習・分析コンテンツを目的別に整理しています。各エリアからレッスンや分析ラボを選択できます。</p>
+</section>
+<div class="progress"><i id="progressBar"></i></div><div class="small muted" id="progressText">学習進捗 0 / 41 レッスン</div><nav id="lessonNav"><button class="active" data-target="l49">01 株式と会社</button><button data-target="l51">02 市場と注文</button><button data-target="l53">03 株価・時価総額・指数</button><button data-target="l54">04 配当・株主還元・分割</button><button data-target="l55">05 注文実務とコスト・税金</button><button data-target="l1">06 需給と出来高</button><button data-target="l3">07 流動性</button><button data-target="l56">08 板と歩み値の読み方</button><button data-target="l57">09 信用残と空売り</button><button data-target="l4">10 ギャップ</button><button data-target="l5">11 ローソク足と4本値</button><button data-target="l7">12 トレンドと時間軸</button><button data-target="l10">13 支持抵抗とトレンドライン</button><button data-target="l15">14 チャートパターン</button><button data-target="l11">15 移動平均線</button><button data-target="l12">16 補助指標の使い方</button><button data-target="l13">17 チャート実践</button><button data-target="l19">18 利益の見方</button><button data-target="l20">19 EPS・PER・PBR</button><button data-target="l21">20 ROE・ROA</button><button data-target="l22">21 財務三表と決算分析</button><button data-target="l24">22 指数と市場全体</button><button data-target="l25">23 金利・為替・物価</button><button data-target="l26">24 セクターと市場環境</button><button data-target="l58">25 先物・SQとイベントリスク</button><button data-target="l29">26 投資スタイル</button><button data-target="l30">27 エントリー・出口設計</button><button data-target="l32">28 ブレイクアウト</button><button data-target="l33">29 複数時間軸・検証</button><button data-target="l59">30 検証の作法</button><button data-target="l34">31 リスクリワード</button><button data-target="l35">32 ポジションサイズ</button><button data-target="l36">33 ドローダウンと資金管理</button><button data-target="l38">34 期待値とリスク管理</button><button data-target="l39">35 銘柄タイプとスタイル</button><button data-target="l41">36 日本株・米国株の比較</button><button data-target="l42">37 決算・比較と投資仮説</button><button data-target="l44">38 ファンダメンタルズ総合</button><button data-target="l45">39 総合分析</button><button data-target="l60">40 週次レビューと記録</button><button data-target="l47">41 シナリオ検証と卒業課題</button></nav></section>
+ <section class="card span4"><div class="eyebrow">YOUR LEARNING</div><div class="stat" id="completed">0 / 41</div><div class="muted">完了レッスン</div><div style="height:15px"></div><div class="stat" id="quizBest">—</div><div class="muted">確認テスト最高得点</div><div style="height:15px"></div><button type="button" data-ta-action="reset-progress">進捗をリセット</button></section>
+</div>
+<nav id="mainNav"><button data-view="dcf160">DCF前提検証・ターミナルバリュー分析</button><button data-view="impair143">減損会計・資産価値の回収可能性分析</button><button data-view="fx142">外貨建取引・為替換算・為替リスク分析</button><button data-view="equitycomp141">株式報酬・希薄化分析</button><button data-view="contingent139">偶発債務・引当金・簿外リスク分析</button><button data-view="tax136">税効果会計・税金分析</button><button data-view="revenue135">収益認識・契約会計</button><button class="active" data-view="course">講座</button><button data-view="dashboard">学習ダッシュボード</button><button data-view="coach">弱点克服トレーニング</button><button data-view="account">学習プロフィール</button><button data-view="mastery">習熟度マップ</button><button data-view="practice">理解度チェック</button><button data-view="glossary">用語ノート</button><button data-view="review">復習リスト</button><button data-view="capstone">卒業課題</button><button data-view="chartlab">チャート分析ラボ</button><button data-view="chartatlas">チャート大全</button><button data-view="casestudy">ケーススタディ分析テスト</button><button data-view="companylab">企業比較・バリュエーション分析</button><button data-view="integratedlab">統合分析ラボ</button><button data-view="marketlab">総合マーケット分析</button><button data-view="sectorlab">セクターローテーション実践</button><button data-view="macrolab">経済指標・金融政策ラボ</button><button data-view="participantlab">機関投資家・市場参加者ラボ</button><button data-view="portfoliolab">ポートフォリオ・分散分析ラボ</button><button data-view="riskpsychlab">リスク管理・投資心理ラボ</button><button data-view="mastercase50">総合実践・マーケット分析統合ラボ</button><button data-view="earningslab51">企業研究・決算読解マスターラボ</button><button data-view="competitive52">業界構造・競争優位性分析ラボ</button><button data-view="liquidity56">市場流動性・信用環境・金融システム分析ラボ</button><button data-view="valuation58">企業価値評価・財務モデリング基礎ラボ</button><button data-view="audit59">会計品質・財務リスク検証ラボ</button><button data-view="management61">経営戦略・資本配分・ガバナンス分析ラボ</button><button data-view="risk62">リスクマネジメント・事業継続性ラボ</button><button data-view="financial63">財務諸表・会計データ横断分析ラボ</button><button data-view="report69">企業分析・総合リサーチレポート作成システム</button><button data-view="aiadvisor">分析振り返りコーチ</button><button data-view="scenario42">実践シナリオ演習</button><button data-view="graduation">卒業ケース・総合理解度試験</button><button data-view="simulator">仮想運用シミュレーター</button><button data-view="governance102">企業統治・内部統制・情報開示</button><button data-view="ma105">M&A・事業提携・統合プロセス</button><button data-view="cashFlow179">キャッシュフロー・運転資本分析ラボ</button><button data-view="crisis189">金融危機・銀行破綻・金融規制・預金保護・システミックリスク分析ラボ</button><button data-view="forecast197">予測財務諸表・3表モデル構築ラボ</button><button data-view="disclosure203">企業情報開示・IR資料読解・説明責任分析ラボ</button><button data-view="statistics210">投資分析の統計・確率・データリテラシーラボ</button><button data-view="earnings212">決算サプライズ・市場期待分析ラボ</button><button data-view="market215">需給・流動性・市場構造ラボ</button><button data-view="market217">日本株・米国株の市場制度比較</button><button data-view="hypothesis223">仮説検証・反証・分析再現性ラボ</button>  <button data-view="challenge229">分析シミュレーション・反対意見検討ラボ</button><button data-view="dataQuality266">情報源信頼性・データ品質・比較可能性チェックラボ</button><button data-view="userGuide303">ユーザー操作ガイド・FAQ</button></nav>
+
+<script src="assets/fragments/views-lab-early.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/fragments/views-support.js"></script>
+
+
+
+
+
+
+
+
+
+<section id="course" class="view">
+ <div id="taRouteHeader" class="ta-route-header">
+  <div class="ta-route-crumb"><button type="button" onclick="taRouteGo('#home')">トップ</button><span>›</span><button type="button" onclick="taRouteGo('#stage/01')">STAGE 01</button><span id="taRouteCurrent">講座一覧</span></div>
+  <div class="ta-route-actions"><button type="button" onclick="taRouteGo('#stage/01')">STAGE一覧</button><button type="button" onclick="taRouteGo('#home')">トップへ戻る</button></div>
+ </div>
+ <div id="taStageLanding" class="card ta-stage-landing">
+  <div class="eyebrow">STAGE 01 · BEGINNER</div>
+  <h1>株式市場の基礎を学ぶ</h1>
+  <p class="muted">まずは株式の意味、企業の資金調達、証券取引所の役割から学びます。下のレッスンを選択してください。</p>
+  <div class="ta-stage-lessons">
+   <button type="button" onclick="taRouteGo('#lesson/01-01')"><b>01-01</b><span>株式とは何か？</span><small>会社の一部を持つということ</small></button>
+   <button type="button" onclick="taRouteGo('#lesson/01-02')"><b>01-02</b><span>企業が株式を発行する理由</span><small>資金調達と株主の関係</small></button>
+   <button type="button" onclick="taRouteGo('#lesson/01-03')"><b>01-03</b><span>証券取引所と市場のしくみ</span><small>市場・上場・証券会社の役割</small></button>
+  </div>
+  <p class="small muted">まずは最初の3レッスンから始めてみましょう。</p>
+ </div>
+ <script src="assets/fragments/lesson-content.js"></script>
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</section>
+<script src="assets/fragments/views-practice.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/fragments/views-lab-core.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<footer>TRADER ACADEMY · 本アプリは投資教育を目的としたもので、特定銘柄の推奨や投資助言ではありません。表示データは説明用の架空例です。投資判断は自己責任でお願いします。</footer>
+
+<script src="assets/fragments/views-lab-extra.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/fragments/moat250.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/fragments/views-lab-guide.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</main>
+
+
+
+
+
+
+
+<script src="assets/js/app-main.js?v=dashboard-fix-1"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-process-simulator.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/fragments/views-advanced.js"></script>
+
+
+
+<script src="assets/js/feature-governance102.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-ma105.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-revenue135.js"></script>
+
+
+
+
+
+<script src="assets/js/feature-tax136.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-contingent139.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-equitycomp141.js"></script>
+
+
+
+
+
+
+<script src="assets/js/feature-fx142.js"></script>
+
+
+
+
+
+
+<script src="assets/js/feature-impair143.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-dcf160.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="cashFlow179Script" src="assets/js/feature-cashflow179.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-crisis189.js"></script>
+
+
+
+
+
+
+
+<script src="assets/fragments/capital192.js"></script>
+
+<script src="assets/js/feature-capital192.js"></script>
+
+
+
+
+
+<script src="assets/fragments/quality194.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-quality194.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-moat250.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- TRADER ACADEMY: Advanced integrated case-study lab -->
+
+<!-- TRADER ACADEMY: Integrated learning diagnostic center -->
+
+<!-- TRADER ACADEMY: Adaptive learning roadmap -->
+
+<!-- TRADER ACADEMY: Smart review and knowledge retention -->
+
+<!-- TRADER ACADEMY: Learning history and growth dashboard -->
+
+
+
+<!-- TRADER ACADEMY: integrated learning check and course completion -->
+
+<!-- TRADER ACADEMY: integrated case analysis portfolio -->
+
+<!-- TRADER ACADEMY: structured analysis feedback system -->
+
+<!-- TRADER ACADEMY: integrated learning review center -->
+
+
+
+
+
+
+<script src="assets/js/feature-forecast197.js"></script>
+
+
+
+
+
+
+<script src="assets/js/feature-disclosure203.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-statistics210.js"></script>
+
+
+
+
+
+
+<script src="assets/js/feature-earnings212.js"></script>
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-market215.js"></script>
+
+
+
+
+
+
+<script src="assets/js/feature-market217.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-hypothesis223.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-challenge229.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="assets/js/feature-user-guide303.js"></script>
+
+
+
+
+
+
+<script src="assets/data/lesson-catalog.js"></script>
+<script src="assets/js/home-continue.js"></script>
+<script src="assets/js/nav-stage-landing.js"></script>
+
+<script id="ta-lab-page-router-v5" src="assets/js/nav-lesson-footer.js?v=route-independent-1"></script>
+
+
+
+
+<script src="assets/data/lab-catalog.js"></script>
+<script id="ta-curriculum-v6-js" src="assets/js/curriculum-v6.js?v=route-independent-1"></script>
+
+
+<script id="ta-curriculum-navigation" src="assets/js/curriculum-navigation.js?v=route-independent-1"></script>
+
+
+
+
+
+
+<script id="ta-home-menu-builder-v96-fix" src="assets/js/home-menu-builder.js"></script>
+
+
+
+
+<script id="ta-home-hierarchical-v9-js" src="assets/js/home-hierarchical.js"></script>
+
+<script src="assets/js/mascots.js"></script>
+<script src="assets/js/interactive-plus.js"></script>
+</body>
+</html>

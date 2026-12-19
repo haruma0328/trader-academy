@@ -1,0 +1,120 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>税効果会計・税金分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="tax136" class="view hidden">
+  <div class="card">
+    <div class="eyebrow">INCOME TAXES · TEMPORARY DIFFERENCES · DEFERRED TAX</div>
+    <h2>税効果会計・税金分析ラボ</h2>
+    <p class="muted">会計上の利益と課税所得、税金費用と実際の納税額は、必ずしも同じではありません。このラボでは、永久差異・一時差異、繰延税金資産・負債、実効税率の見方を学び、税金関連の数字が財務諸表に与える影響を整理します。</p>
+    <div class="v136-note"><b>学習上の注意：</b>税法・会計基準・税率は国や地域、年度、企業の状況によって異なります。以下は概念を理解するための単純化した架空例であり、税務申告・会計処理・個別企業の判断に使える助言ではありません。実在企業の税務情報や個人情報は入力しないでください。</div>
+  </div>
+
+  <div class="card">
+    <h3>1. 会計利益・課税所得・税金支払の違い</h3>
+    <div class="v136-grid">
+      <div class="v136-panel"><b>会計上の税引前利益</b><p>適用される会計基準に従って算定される、税金費用計上前の利益です。</p></div>
+      <div class="v136-panel"><b>課税所得</b><p>税法上のルールに従い、益金・損金などを調整して算定する所得です。</p></div>
+      <div class="v136-panel"><b>法人税等・税金費用</b><p>当期税金費用と繰延税金費用・利益などを含む、会計上の税金関連費用です。</p></div>
+      <div class="v136-panel"><b>実際の納税額・支払</b><p>税金の支払時期や中間納付、未払税金などにより、費用計上時期とずれることがあります。</p></div>
+    </div>
+    <p class="muted">「税引前利益×法定税率」と実際の税金費用が一致しないことがあります。差異の理由を注記や税率調整表で確認することが重要です。</p>
+  </div>
+
+  <div class="card">
+    <h3>2. 永久差異と一時差異</h3>
+    <table class="v136-table">
+      <thead><tr><th>区分</th><th>基本的な考え方</th><th>税効果会計での扱いのイメージ</th></tr></thead>
+      <tbody>
+        <tr><td>永久差異</td><td>会計と税務の差が将来も解消しないもの</td><td>通常、一時差異として繰延税金資産・負債を認識する対象にはならない</td></tr>
+        <tr><td>将来減算一時差異</td><td>将来の課税所得を減らす方向に解消する差異</td><td>回収可能性などの条件を満たす範囲で繰延税金資産を検討</td></tr>
+        <tr><td>将来加算一時差異</td><td>将来の課税所得を増やす方向に解消する差異</td><td>適用基準に従い繰延税金負債を検討</td></tr>
+      </tbody>
+    </table>
+    <div class="v136-note">一時差異の発生原因や解消時期、適用税率、認識要件は個別の会計基準・税法に基づいて判断します。単に差額があるだけで繰延税金資産・負債を機械的に計上できるわけではありません。</div>
+  </div>
+
+  <div class="card">
+    <h3>3. 繰延税金資産・負債のイメージ</h3>
+    <div class="v136-grid">
+      <div class="v136-panel"><b>繰延税金資産（DTA）</b><p>将来減算一時差異や税務上の繰越欠損金などに関連し、将来の税負担を減らす効果が見込まれる場合に検討します。</p></div>
+      <div class="v136-panel"><b>繰延税金負債（DTL）</b><p>将来加算一時差異などに関連し、将来の税負担を増やす効果が見込まれる場合に検討します。</p></div>
+    </div>
+    <p>架空例：会計上の費用計上時期と税務上の損金算入時期が異なり、将来に差異が解消すると仮定します。差異額・解消見込み・適用税率などを確認して税効果を考えます。</p>
+    <div class="v136-note">繰延税金資産は、将来の課税所得などを踏まえた回収可能性の検討が重要です。資産計上額が大きいことだけで、将来の現金収入や業績改善を意味するわけではありません。</div>
+  </div>
+
+  <div class="card">
+    <h3>4. 税効果の単純計算シミュレーター</h3>
+    <p>一時差異に仮の税率を掛けた概算値を確認します。実際の認識・測定や回収可能性を判定するものではありません。</p>
+    <div class="v136-fields">
+      <label>一時差異の金額（万円）<input id="v136Diff" type="number" min="0" step="any" value="500"></label>
+      <label>仮の適用税率（%）<input id="v136Rate" type="number" min="0" max="100" step="any" value="30"></label>
+      <label>差異の種類<select id="v136Type"><option value="dta">将来減算一時差異（DTAの概念例）</option><option value="dtl">将来加算一時差異（DTLの概念例）</option></select></label>
+      <label>回収可能性の検討状況<select id="v136Recover"><option>未検討</option><option>将来課税所得などの検討が必要</option><option>教材上、回収可能と仮定</option></select></label>
+    </div>
+    <div class="v136-actions"><button type="button" onclick="v136Calc()">概算する</button><button type="button" onclick="v136Reset()">初期値に戻す</button></div>
+    <div id="v136CalcResult" class="v136-panel" aria-live="polite">入力値を確認して「概算する」を押してください。</div>
+    <p class="muted">計算値＝一時差異×仮の税率。これは説明用の算術計算であり、実際の繰延税金資産・負債の計上額を決定するものではありません。</p>
+  </div>
+
+  <div class="card">
+    <h3>5. 実効税率・税率調整を読む</h3>
+    <p>実効税率は、一般に税金費用と税引前利益の関係を把握するために使われます。ただし、税金費用の範囲や計算方法は開示・基準の定義を確認してください。</p>
+    <div class="v136-fields">
+      <label>税引前利益（万円）<input id="v136Pretax" type="number" step="any" value="1000"></label>
+      <label>税金費用（万円）<input id="v136TaxExpense" type="number" step="any" value="300"></label>
+    </div>
+    <div class="v136-actions"><button type="button" onclick="v136RateCalc()">実効税率を計算</button></div>
+    <div id="v136RateResult" class="v136-panel" aria-live="polite">税引前利益と税金費用を入力してください。</div>
+    <div class="v136-grid">
+      <div class="v136-panel"><b>税率が高く見える要因の例</b><p>永久差異、過年度税額の調整、税率変更、税効果の認識・取崩しなど。</p></div>
+      <div class="v136-panel"><b>税率が低く見える要因の例</b><p>税額控除、非課税所得、繰延税金の影響、地域別利益構成など。</p></div>
+    </div>
+    <p class="muted">単年度の実効税率だけで持続的な税負担を推定しないでください。税率調整表や注記、過年度推移を併せて確認します。</p>
+  </div>
+
+  <div class="card">
+    <h3>6. 開示情報で確認したい論点</h3>
+    <div class="v136-grid">
+      <div class="v136-panel"><b>税率調整表</b><p>法定実効税率と実際の税金費用の差異要因を確認します。</p></div>
+      <div class="v136-panel"><b>繰延税金資産の回収可能性</b><p>将来課税所得の見積り、解消時期、評価性引当額などを確認します。</p></div>
+      <div class="v136-panel"><b>繰越欠損金</b><p>金額、期限、利用見込み、税務上の制限などを確認します。</p></div>
+      <div class="v136-panel"><b>税率変更・税制改正</b><p>適用時期と一時差異への影響、再測定の影響を確認します。</p></div>
+      <div class="v136-panel"><b>不確実な税務ポジション</b><p>税務当局との見解差や見積り、関連する開示を確認します。</p></div>
+      <div class="v136-panel"><b>キャッシュ税金</b><p>税金費用と実際の納税支出の違い、未払税金などを確認します。</p></div>
+    </div>
+    <div class="v136-note">繰延税金資産の大きな変動は、将来見積りや税率変更など複数の要因で起こり得ます。変動の事実だけで企業の状態を断定せず、注記・前提・他の財務情報と照合します。</div>
+  </div>
+
+  <div class="card">
+    <h3>7. 統合分析ワークシート</h3>
+    <p>会計利益・課税所得・税金費用・納税支出の違いを整理します。個人の税務情報や実在企業の非公開情報は入力しないでください。</p>
+    <div class="v136-fields">
+      <label>① 税引前利益と税金費用の推移<textarea id="v136f1"></textarea></label>
+      <label>② 実効税率と税率調整の主な要因<textarea id="v136f2"></textarea></label>
+      <label>③ 永久差異・一時差異の主な内容<textarea id="v136f3"></textarea></label>
+      <label>④ 繰延税金資産・負債の増減<textarea id="v136f4"></textarea></label>
+      <label>⑤ 繰延税金資産の回収可能性に関する開示<textarea id="v136f5"></textarea></label>
+      <label>⑥ 繰越欠損金・税率変更・税制要因<textarea id="v136f6"></textarea></label>
+      <label>⑦ 税金費用と実際の納税支出の差<textarea id="v136f7"></textarea></label>
+      <label>⑧ 不明点・追加資料・慎重な暫定まとめ<textarea id="v136f8"></textarea></label>
+    </div>
+    <div class="v136-actions">
+      <button type="button" onclick="v136Save()">このブラウザに保存</button>
+      <button type="button" onclick="v136Load()">保存内容を読み込む</button>
+      <button type="button" onclick="v136Export()">TXTで書き出す</button>
+      <button type="button" onclick="v136Clear()">入力・保存内容を消去</button>
+    </div>
+    <p id="v136Status" class="muted" aria-live="polite">保存先はこのブラウザ内です。オンライン同期は行いません。</p>
+  </div>
+
+  <div class="card">
+    <h3>8. 理解度チェック</h3>
+    <div id="v136Quiz">
+      <div class="v136-panel"><b>Q1. 会計上の税引前利益と課税所得は必ず一致する？</b><label><input type="radio" name="v136q1" value="0"> 必ず一致する</label><label><input type="radio" name="v136q1" value="1"> 会計と税法のルールの違いなどで異なる場合がある</label><p id="v136e1" class="muted"></p></div>
+      <div class="v136-panel"><b>Q2. 永久差異の基本的な特徴は？</b><label><input type="radio" name="v136q2" value="0"> 将来必ず解消する</label><label><input type="radio" name="v136q2" value="1"> 将来も解消しない会計・税務上の差異</label><p id="v136e2" class="muted"></p></div>
+      <div class="v136-panel"><b>Q3. 繰延税金資産を検討する際に重要なのは？</b><label><input type="radio" name="v136q3" value="0"> 将来の課税所得などを踏まえた回収可能性</label><label><input type="radio" name="v136q3" value="1"> 金額が大きければ無条件に計上できる</label><p id="v136e3" class="muted"></p></div>
+      <div class="v136-panel"><b>Q4. 実効税率の変化を読むとき適切なのは？</b><label><input type="radio" name="v136q4" value="0"> 単年度の数値だけで将来の税負担を断定する</label><label><input type="radio" name="v136q4" value="1"> 税率調整表・注記・過年度推移を確認する</label><p id="v136e4" class="muted"></p></div>
+      <div class="v136-panel"><b>Q5. 税金費用と実際の納税支出が異なることはある？</b><label><input type="radio" name="v136q5" value="0"> ある。計上時期や中間納付などで差が生じ得る</label><label><input type="radio" name="v136q5" value="1"> ない。必ず同じ金額・同じ時期になる</label><p id="v136e5" class="muted"></p></div>
+    </div>
+    <div class="v136-actions"><button type="button" onclick="v136Grade()">採点する</button><button type="button" onclick="v136QuizReset()">テストをリセット</button></div>
+    <p id="v136QuizResult" class="v136-result" aria-live="polite"></p>
+  </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-19T09:50:27.558Z",
+  "scriptCount": 0,
+  "groups": {
+    "core": [],
+    "curriculum": [],
+    "learningSupport": [],
+    "analysisLab": [],
+    "laterExpansion": [],
+    "routeAndCatalog": []
+  },
+  "migration": {
+    "preserveLoadOrder": true,
+    "nextStep": "機能別モジュールへ段階移行し、script番号への依存を段階的に解消"
+  }
+}

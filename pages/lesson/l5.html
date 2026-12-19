@@ -1,0 +1,36 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ローソク足と4本値の読み方 | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><article class="card lesson" id="l5"><div class="eyebrow">LESSON 11</div><h2>ローソク足と4本値の読み方</h2>
+ <p>ローソク足は、一定期間の値動きをひと目で把握するためのチャート表現です。1本の足には、その期間の始値・高値・安値・終値が表されています。</p>
+ <div class="chartbox"><b>ローソク足の構造（概念図）</b><svg viewBox="0 0 520 230"><path d="M260 18 V208" stroke="#4E6076" stroke-width="3"/><rect x="220" y="72" width="80" height="90" fill="#177A4C" stroke="#177A4C" stroke-width="2"/><path d="M305 72 H390 M300 162 H390" stroke="#4E6076" stroke-dasharray="4 4"/><text x="400" y="76" fill="#1E2A3A" font-size="13">始値</text><text x="400" y="166" fill="#1E2A3A" font-size="13">終値</text><text x="275" y="16" fill="#1E2A3A" font-size="12">高値</text><text x="275" y="222" fill="#1E2A3A" font-size="12">安値</text><text x="25" y="110" fill="#177A4C" font-size="13">実体</text><path d="M70 115 H210" stroke="#177A4C" stroke-dasharray="3 3"/></svg><div class="small muted">※上昇・下落の色はチャート設定によって異なります。</div></div>
+ <h3>実体とヒゲ</h3><ul><li><b>実体：</b>始値と終値の間。期間中に価格がどちらへ動いたかを示す。</li><li><b>上ヒゲ：</b>実体上端から高値までの部分。</li><li><b>下ヒゲ：</b>実体下端から安値までの部分。</li></ul>
+ <div class="callout">長いヒゲは、その価格帯で反対方向の値動きがあったことを示します。ただし、ヒゲだけで反転を断定せず、位置や出来高、次の足も確認します。</div>
+ 
+<h3>4本値から値動きを読み取る</h3>
+ <p>ローソク足を読む基本は、<span class="term" title="期間の最初に成立した価格">始値</span>・<span class="term" title="期間中の最も高い価格">高値</span>・<span class="term" title="期間中の最も低い価格">安値</span>・<span class="term" title="期間の最後に成立した価格">終値</span>の4つを確認することです。</p>
+ <div class="two"><div class="mini"><span class="pill">例 A</span><h3>終値が始値より高い</h3><p>始値 100 / 高値 108<br>安値 98 / 終値 106</p><p class="muted">その期間は始値から終値にかけて上昇した形。</p></div><div class="mini"><span class="pill">例 B</span><h3>終値が始値より低い</h3><p>始値 106 / 高値 109<br>安値 99 / 終値 101</p><p class="muted">その期間は始値から終値にかけて下落した形。</p></div></div>
+ <h3>値幅も確認する</h3><p>高値と安値の差は、その期間の値幅です。実体が小さくヒゲが長い足、実体が大きくヒゲが短い足では、期間中の価格推移が異なります。</p>
+ <p class="muted small">上記の価格は仕組みを説明するための架空例です。</p>
+ 
+<section class="lesson-workshop" aria-label="ミニ演習">
+ <div class="workshop-label">学んだことを使ってみよう</div>
+ <h3>理解を深めるミニ演習</h3>
+ <div class="workshop-case"><b>架空ケース</b><p>ある日足は始値100円、終値106円、高値110円、安値98円でした。</p><p class="small muted">※学習用の架空例です。実在企業や売買の推奨を示すものではありません。</p></div>
+ <p class="workshop-question">問い：実体と上下のヒゲはそれぞれ何を表しますか？この1本だけでは判断できないことも挙げてください。</p>
+ <div class="workshop-steps">
+  <div class="workshop-step"><b>1. 事実</b>ケースに書かれている観察可能な情報を抜き出す。</div>
+  <div class="workshop-step"><b>2. 解釈</b>学んだ概念を使って、考えられる説明を複数挙げる。</div>
+  <div class="workshop-step"><b>3. 留保</b>断定できないこと、追加で確認したい情報を書く。</div>
+ </div>
+ <p class="small muted"><b>よくある落とし穴：</b>ローソク足1本だけで反転や継続を断定しない</p>
+ <label class="field-label" for="lessonNote-l5">自分の言葉でまとめる</label>
+ <textarea id="lessonNote-l5" placeholder="事実・解釈・追加確認したいことを分けて書いてみましょう。"></textarea>
+ <div class="workshop-actions">
+  <select id="lessonConfidence-l5" aria-label="理解度">
+   <option value="review">もう一度復習したい</option>
+   <option value="understood">自分の言葉で説明できる</option>
+  </select>
+  <button type="button" onclick="saveLessonNote('l5')">学習メモを保存</button>
+  <span class="workshop-status" id="lessonNoteStatus-l5">このブラウザに保存できます。</span>
+ </div>
+</section>
+
+<button onclick="complete('l5',this)">このレッスンを完了</button></article><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>競争優位性の持続性・耐久力シナリオ分析 | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="moat250" class="view hidden">
+ <div class="section-head"><div><span class="eyebrow">STAGE 10 / BUSINESS QUALITY</span><h2>競争優位性の持続性・耐久力シナリオ分析</h2><p>強みの存在だけでなく、強みが弱まる条件・観測指標・反証材料を整理する学習ツールです。</p></div></div>
+ <div class="grid two">
+  <div class="panel">
+   <h3>競争優位性の評価</h3>
+   <label>分析対象（架空企業名）<input id="v250Company" placeholder="例：サンプル工業"></label>
+   <label>優位性の源泉<select id="v250Source"><option>ブランド・顧客信頼</option><option>ネットワーク効果</option><option>規模の経済</option><option>乗り換えコスト</option><option>特許・技術・ノウハウ</option><option>流通・供給網</option><option>コスト優位</option><option>規制・許認可</option><option>複合型・その他</option></select></label>
+   <label>顧客が選び続ける理由<textarea id="v250Reason" rows="3" placeholder="顧客価値・代替困難性など"></textarea></label>
+   <label>優位性を弱める要因<textarea id="v250Threat" rows="3" placeholder="技術変化、競合参入、顧客嗜好の変化など"></textarea></label>
+   <label>確認したい観測指標<textarea id="v250Metric" rows="3" placeholder="顧客維持率、粗利率、シェア、価格改定後の数量など"></textarea></label>
+  </div>
+  <div class="panel">
+   <h3>持続性シナリオ</h3>
+   <label>短期（1〜2年）の見立て<select id="v250Short"><option>維持される可能性</option><option>一部弱まる可能性</option><option>大きく弱まる可能性</option><option>判断材料不足</option></select></label>
+   <label>中期（3〜5年）の見立て<select id="v250Mid"><option>維持される可能性</option><option>一部弱まる可能性</option><option>大きく弱まる可能性</option><option>判断材料不足</option></select></label>
+   <label>長期（5年超）の見立て<select id="v250Long"><option>維持される可能性</option><option>一部弱まる可能性</option><option>大きく弱まる可能性</option><option>判断材料不足</option></select></label>
+   <label>反証条件・見直しトリガー<textarea id="v250Falsify" rows="3" placeholder="どの事実が確認されたら仮説を見直すか"></textarea></label>
+   <label>分析上の留保<textarea id="v250Caveat" rows="2" placeholder="情報不足、業界特性、景気循環など"></textarea></label>
+  </div>
+ </div>
+ <div class="panel"><h3>分析メモ</h3><div class="actions"><button onclick="v250Save()">保存</button><button onclick="v250Sample()">サンプル入力</button><button onclick="v250Export()">TXT出力</button><button onclick="v250Reset()">リセット</button></div><p id="v250Status" class="muted">入力内容はこのブラウザー内に保存できます。</p><div id="v250Summary" class="result-box">項目を入力すると、持続性の検討ポイントを整理できます。</div></div>
+ <div class="panel"><h3>分析の注意点</h3><ul><li>競争優位性は断定せず、観測可能な証拠と反証材料を併記します。</li><li>短期・中期・長期のシナリオは予測ではなく、前提を整理するための仮説です。</li><li>粗利率や市場シェアだけで持続性を判断せず、顧客価値・競争反応・業界変化を合わせて確認します。</li><li>架空データを使った学習用です。特定企業の投資判断や売買推奨には使用しません。</li></ul></div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

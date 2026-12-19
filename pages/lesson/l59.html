@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>検証の作法：過剰最適化とバイアスを避ける | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><article class="card lesson" id="l59"><div class="eyebrow">LESSON 30</div><h2>検証の作法：過剰最適化とバイアスを避ける</h2>
+<p>過去データで良い成績が出るルールは、作ろうと思えばいくらでも作れます。検証の目的は「過去に当てはまるルール」ではなく「将来も機能する可能性のある仮説」を選ぶことです。</p>
+<h3>代表的な落とし穴</h3><ul><li><b>過剰最適化（カーブフィッティング）：</b>パラメータを細かく調整して過去に合わせ込むと、将来のデータでは機能しなくなります。</li><li><b>生存者バイアス：</b>現在も上場している銘柄だけで検証すると、倒産・上場廃止した銘柄の損失が抜け落ち、成績が良く見えます。</li><li><b>ルックアヘッドバイアス：</b>その時点では知り得なかった情報（修正後の財務数値など）を検証に使ってしまう誤りです。</li><li><b>コストの無視：</b>手数料、スプレッド、スリッページを引くと消えてしまう優位性は実在しません。</li></ul>
+<h3>堅牢な検証の手順</h3><p>仮説を先に立て、パラメータは少なく保ち、期間を分けて（学習期間と検証期間）再現性を確認します。試行回数が多いほど偶然の好成績が出やすくなるため、試した回数自体も記録します。最終的には少額の実弾で、想定とのずれを測ることが最も確実な検証です。</p>
+<div class="callout"><h3>原則</h3><p>検証結果が良すぎる場合は、まず検証方法の誤りを疑います。</p></div>
+<section class="lesson-workshop" aria-label="ミニ演習">
+ <div class="workshop-label">学んだことを使ってみよう</div>
+ <h3>理解を深めるミニ演習</h3>
+ <div class="workshop-case"><b>架空ケース</b><p>あるルールは過去10年で年率30%の成績でしたが、パラメータを少し変えると成績が半分になりました。</p><p class="small muted">※学習用の架空例です。実在企業や売買の推奨を示すものではありません。</p></div>
+ <p class="workshop-question">問い：このルールの信頼性をどう評価するか説明してください。</p>
+ <div class="workshop-steps">
+  <div class="workshop-step"><b>1. 事実</b>ケースに書かれている観察可能な情報を抜き出す。</div>
+  <div class="workshop-step"><b>2. 解釈</b>学んだ概念を使って、考えられる説明を複数挙げる。</div>
+  <div class="workshop-step"><b>3. 留保</b>断定できないこと、追加で確認したい情報を書く。</div>
+ </div>
+ <p class="small muted"><b>よくある落とし穴：</b>過去の成績が良いルールをそのまま将来に当てはめること</p>
+ <label class="field-label" for="lessonNote-l59">自分の言葉でまとめる</label>
+ <textarea id="lessonNote-l59" placeholder="事実・解釈・追加確認したいことを分けて書いてみましょう。"></textarea>
+ <div class="workshop-actions">
+  <select id="lessonConfidence-l59" aria-label="理解度">
+   <option value="review">もう一度復習したい</option>
+   <option value="understood">自分の言葉で説明できる</option>
+  </select>
+  <button type="button" onclick="saveLessonNote('l59')">学習メモを保存</button>
+  <span class="workshop-status" id="lessonNoteStatus-l59">このブラウザに保存できます。</span>
+ </div>
+</section>
+
+<button onclick="complete('l59',this)">このレッスンを完了</button></article><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

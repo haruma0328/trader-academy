@@ -1,0 +1,38 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>卒業ケース・総合理解度試験 | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="graduation" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">GRADUATION ASSESSMENT</div>
+  <h2>卒業ケース・総合理解度試験</h2>
+  <p class="muted">架空企業「ノーススター・テクノロジー」のケースをもとに、企業分析・チャート・市場環境・リスク管理を横断して確認します。これは教材内の理解度確認であり、実際の投資判断や成果を保証するものではありません。</p>
+  <div class="callout"><b>ケース資料（すべて架空の学習用データ）</b><br>
+   売上高は前年比 +12%、営業利益は前年比 +4%。営業利益率は 18% から 16.7% に低下。会社は次期の研究開発費増加を計画しています。<br>
+   株価は数か月の上昇後、直近では一定範囲でもみ合い。直近数日は出来高が平均を下回っています。市場全体では金利見通しが不透明で、同業セクターの値動きにもばらつきがあります。<br>
+   <span class="small muted">この情報だけで将来の株価方向を断定することはできません。</span>
+  </div>
+  <div id="graduationExamIntro" class="grid"></div>
+  <h3>Part 1｜総合確認問題（全8問）</h3>
+  <p class="small muted">各問10点。全問回答後に採点できます。問題は企業の数字を読み、断定を避けて根拠を整理する構成です。</p>
+  <div id="graduationQuestions"></div>
+  <h3>Part 2｜分析レポート</h3>
+  <p class="small muted">文章欄は自動採点しません。自分の言葉で根拠・別の見方・追加確認事項を整理してください。</p>
+  <label for="graduationReport"><b>総合分析メモ</b></label>
+  <textarea id="graduationReport" rows="10" style="width:100%;margin-top:8px;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="1. 確認できる事実と、そこから考えた解釈&#10;2. 業績・収益性についての見方&#10;3. チャート・出来高についての観察&#10;4. 市場・セクター環境の影響&#10;5. 強気・基本・弱気の複数シナリオ&#10;6. リスク・反証条件・追加で調べたい情報"></textarea>
+  <div class="grid" style="margin-top:10px">
+   <div class="mini"><b>自己点検 A｜根拠</b><p class="small muted">数字や観察事実を具体的に示したか。</p><select id="gradRubricA"><option value="">選択してください</option><option value="0">まだ整理できていない</option><option value="1">一部は示せた</option><option value="2">具体的に示せた</option></select></div>
+   <div class="mini"><b>自己点検 B｜複数視点</b><p class="small muted">異なる可能性やシナリオを考えたか。</p><select id="gradRubricB"><option value="">選択してください</option><option value="0">まだ整理できていない</option><option value="1">一部は示せた</option><option value="2">複数の視点を示せた</option></select></div>
+   <div class="mini"><b>自己点検 C｜リスク</b><p class="small muted">反証条件や不確実性を記したか。</p><select id="gradRubricC"><option value="">選択してください</option><option value="0">まだ整理できていない</option><option value="1">一部は示せた</option><option value="2">具体的に示せた</option></select></div>
+   <div class="mini"><b>自己点検 D｜追加調査</b><p class="small muted">次に確認する情報を挙げたか。</p><select id="gradRubricD"><option value="">選択してください</option><option value="0">まだ整理できていない</option><option value="1">一部は示せた</option><option value="2">具体的に示せた</option></select></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+   <button onclick="saveGraduationDraft()">下書きを保存</button>
+   <button onclick="submitGraduationExam()">試験を採点・記録</button>
+   <button class="secondary" onclick="resetGraduationExam()">回答をリセット</button>
+  </div>
+  <div id="graduationStatus" class="small muted" aria-live="polite" style="margin-top:10px"></div>
+  <div id="graduationResult" style="margin-top:14px"></div>
+ </div>
+ <div class="card">
+  <div class="eyebrow">ASSESSMENT HISTORY</div>
+  <h3>卒業試験の受験履歴</h3>
+  <div id="graduationHistory"></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

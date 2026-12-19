@@ -1,0 +1,22 @@
+
+.c139-note{padding:13px 15px;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;background:rgba(80,180,210,.07);line-height:1.7;margin:12px 0}
+.c139-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.c139-panel{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
+.c139-panel p{margin:8px 0 0;color:var(--muted);line-height:1.65}
+.c139-tablewrap{overflow-x:auto}.c139-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92rem;min-width:600px}
+.c139-table th,.c139-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.c139-formula{padding:14px;border-radius:10px;background:rgba(80,180,210,.08);font-weight:700;text-align:center;margin:12px 0}
+.c139-inputs,.c139-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.c139-inputs label,.c139-fields label{display:block;font-size:.92rem;color:var(--muted)}
+.c139-inputs input,.c139-fields textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#FFF8EC;color:var(--text);font:inherit}
+.c139-fields textarea{min-height:82px;resize:vertical}
+.c139-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.c139-actions button{padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--accent);color:white;cursor:pointer}
+.c139-actions button.c139-secondary{background:transparent;color:var(--text)}
+.c139-result{padding:12px;border-radius:9px;background:rgba(80,180,210,.08);border:1px solid var(--line);line-height:1.7;margin:10px 0}
+.c139-case{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);line-height:1.7}
+.c139-checks{display:grid;gap:10px;margin:14px 0}.c139-checks label{display:flex;gap:9px;align-items:flex-start;line-height:1.55}
+.c139-question{padding:13px 0;border-bottom:1px solid var(--line)}
+.c139-question label{display:block;margin:9px 0;color:var(--muted)}
+.c139-question input{margin-right:7px}
+@media(max-width:600px){.c139-table{font-size:.85rem}}

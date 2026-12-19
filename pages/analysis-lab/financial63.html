@@ -1,0 +1,135 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>財務諸表・会計データ横断分析マスターラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="financial63" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">FINANCIAL STATEMENTS · CROSS-STATEMENT ANALYSIS</div>
+  <h2>財務諸表・会計データ横断分析マスターラボ</h2>
+  <p class="muted">損益計算書（PL）・貸借対照表（BS）・キャッシュフロー計算書（CF）を別々に読むのではなく、同じ事業活動を異なる角度から表したものとしてつなげて分析します。</p>
+  <div class="callout"><b>学習上の注意：</b>企業・数値・会計ケースはすべて架空の教材です。比率や診断結果は学習用の目安であり、実在企業の評価、将来予測、投資判断には使用できません。会計基準・業種・企業ごとの定義差にも注意してください。</div>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">01 · THREE STATEMENTS</div><h3>① 3つの財務諸表の役割とつながり</h3>
+  <div class="f63-grid">
+   <div class="f63-panel"><h4>損益計算書（PL）</h4><p>一定期間の収益・費用・利益を示す。売上から売上原価、販管費、営業外項目、税金などを経て利益を把握する。</p><span class="f63-tag">期間の成果</span></div>
+   <div class="f63-panel"><h4>貸借対照表（BS）</h4><p>特定時点の資産・負債・純資産を示す。資金の使途と調達源泉、運転資本、財務構成を確認する。</p><span class="f63-tag">時点の状態</span></div>
+   <div class="f63-panel"><h4>キャッシュフロー計算書（CF）</h4><p>一定期間の現金・現金同等物の増減を営業・投資・財務活動に分けて示す。</p><span class="f63-tag">現金の動き</span></div>
+  </div>
+  <div class="f63-flow"><span>売上・費用・利益（PL）</span><b>↔</b><span>売掛金・在庫・買掛金（BS）</span><b>↔</b><span>営業CF（CF）</span></div>
+  <p class="small muted">例：売上を計上しても、代金が未回収なら売掛金が増える。利益と現金収入のタイミングは一致しないことがあります。</p>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">02 · STATEMENT READING</div><h3>② 財務諸表を読むときの着眼点</h3>
+  <div class="f63-grid">
+   <div class="f63-panel"><h4>PL：利益の構造</h4><ul><li>売上高と売上総利益の変化</li><li>販管費・研究開発費の動き</li><li>営業利益と一時的損益の区別</li><li>税金・金融費用の影響</li></ul></div>
+   <div class="f63-panel"><h4>BS：資産・負債の構造</h4><ul><li>売掛金・棚卸資産の増減</li><li>現金と有利子負債の構成</li><li>固定資産・減価償却の関係</li><li>純資産・利益剰余金の変化</li></ul></div>
+   <div class="f63-panel"><h4>CF：現金の源泉と用途</h4><ul><li>営業CFと利益の関係</li><li>設備投資・買収などの投資CF</li><li>借入・返済・配当などの財務CF</li><li>現金残高の期首・期末整合</li></ul></div>
+   <div class="f63-panel"><h4>注記：数字の背景</h4><ul><li>会計方針・見積もりの変更</li><li>セグメント・関連当事者</li><li>偶発債務・コミットメント</li><li>会計期間や連結範囲の変化</li></ul></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">03 · LINKAGE SIMULATOR</div><h3>③ PL・BS・CFの連動シミュレーター</h3>
+  <p class="muted">架空企業「青空機器」の単純化した年間データを使い、売上計上・回収・在庫・仕入支払が営業キャッシュフローにどう影響するかを確認します。単位は教材用の任意単位です。</p>
+  <div class="f63-controls">
+   <label>売上高<input id="f63Revenue" type="number" min="0" max="10000" step="10" value="1000"></label>
+   <label>売上原価<input id="f63Cogs" type="number" min="0" max="10000" step="10" value="600"></label>
+   <label>販管費（現金支出と仮定）<input id="f63Sga" type="number" min="0" max="10000" step="10" value="220"></label>
+   <label>減価償却費<input id="f63Dep" type="number" min="0" max="10000" step="5" value="30"></label>
+   <label>売掛金の増加<input id="f63Ar" type="number" min="-1000" max="1000" step="5" value="50"></label>
+   <label>棚卸資産の増加<input id="f63Inv" type="number" min="-1000" max="1000" step="5" value="40"></label>
+   <label>買掛金の増加<input id="f63Ap" type="number" min="-1000" max="1000" step="5" value="20"></label>
+   <label>その他運転資本の増加<input id="f63Other" type="number" min="-1000" max="1000" step="5" value="0"></label>
+  </div>
+  <button type="button" class="primary" id="f63Calculate">財務諸表のつながりを計算</button>
+  <div id="f63LinkResult" class="f63-result" aria-live="polite"></div>
+  <p class="small muted">簡易計算：営業利益＝売上−売上原価−販管費−減価償却費。営業CF参考値＝営業利益＋減価償却費−売掛金増加−棚卸資産増加＋買掛金増加−その他運転資本増加。利息・税金・引当金・その他非現金項目などは省略しています。</p>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">04 · WORKING CAPITAL</div><h3>④ 運転資本の変化を読み解く</h3>
+  <p>売掛金・棚卸資産・買掛金の変化は、利益とは別に現金の出入りへ影響します。</p>
+  <div class="f63-grid">
+   <div class="f63-panel"><h4>売掛金が増える</h4><p>売上計上に対して回収が遅れている可能性。売上成長、回収条件、貸倒リスク、季節性などを確認。</p><span class="f63-tag">一般に営業CFを押し下げる方向</span></div>
+   <div class="f63-panel"><h4>棚卸資産が増える</h4><p>需要に備えた在庫、供給制約への備え、販売不振、滞留・評価損の可能性を区別。</p><span class="f63-tag">一般に営業CFを押し下げる方向</span></div>
+   <div class="f63-panel"><h4>買掛金が増える</h4><p>仕入増加や支払条件の変化などが背景。支払繰延べによる一時的な資金改善かも確認。</p><span class="f63-tag">一般に営業CFを押し上げる方向</span></div>
+   <div class="f63-panel"><h4>その他運転資本</h4><p>前払費用、未払費用、契約資産・負債など。企業のビジネスモデルや表示方法により内容が異なる。</p><span class="f63-tag">注記・定義の確認が必要</span></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">05 · FINANCIAL INDICATORS</div><h3>⑤ 財務指標の複合分析</h3>
+  <p class="muted">下記は架空企業のサンプル値。単一の比率ではなく、収益性・効率性・安全性・キャッシュ創出を組み合わせて読みます。</p>
+  <div class="f63-controls">
+   <label>売上高<input id="f63R2" type="number" min="1" value="1200"></label>
+   <label>営業利益<input id="f63OP" type="number" min="-1000" value="120"></label>
+   <label>総資産<input id="f63Assets" type="number" min="1" value="900"></label>
+   <label>純資産<input id="f63Equity" type="number" min="1" value="500"></label>
+   <label>流動資産<input id="f63CurrentAssets" type="number" min="0" value="420"></label>
+   <label>流動負債<input id="f63CurrentLiab" type="number" min="1" value="240"></label>
+   <label>営業CF<input id="f63OCF" type="number" value="95"></label>
+   <label>設備投資支出<input id="f63Capex" type="number" min="0" value="70"></label>
+  </div>
+  <button type="button" class="primary" id="f63RatioCalc">指標を計算</button>
+  <div id="f63RatioResult" class="f63-result" aria-live="polite"></div>
+  <p class="small muted">計算例：営業利益率＝営業利益÷売上高、ROA参考値＝営業利益÷総資産、自己資本比率＝純資産÷総資産、流動比率＝流動資産÷流動負債、営業CF−設備投資＝営業CF−設備投資支出。ROAの定義は分析目的や会計基準で異なります。</p>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">06 · MULTI-YEAR COMPARISON</div><h3>⑥ 複数年度の変化を比較</h3>
+  <p class="muted">数値の大小だけでなく、変化の方向・継続性・背景を確認します。サンプルは架空企業の3期間データです。</p>
+  <div class="f63-table-wrap"><table class="f63-table"><thead><tr><th>項目</th><th>1期目</th><th>2期目</th><th>3期目</th><th>見るポイント</th></tr></thead><tbody>
+   <tr><td>売上高</td><td>800</td><td>920</td><td>1,050</td><td>成長の源泉・価格と数量</td></tr>
+   <tr><td>営業利益</td><td>96</td><td>101</td><td>105</td><td>利益率・費用増加</td></tr>
+   <tr><td>営業CF</td><td>110</td><td>70</td><td>45</td><td>利益と現金の差</td></tr>
+   <tr><td>売掛金</td><td>90</td><td>130</td><td>185</td><td>回収条件・売上構成</td></tr>
+   <tr><td>棚卸資産</td><td>100</td><td>125</td><td>170</td><td>在庫回転・滞留</td></tr>
+   <tr><td>有利子負債</td><td>180</td><td>210</td><td>260</td><td>資金需要・返済負担</td></tr>
+  </tbody></table></div>
+  <div class="f63-note"><b>考察例：</b>売上高と営業利益は増加している一方、営業CFは減少し、売掛金・在庫・負債が増えています。成長投資や取引条件の変化など複数の仮説を置き、回収状況・在庫の質・資金使途を追加確認します。これだけで会計不正や経営悪化と断定はできません。</div>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">07 · ACCOUNTING ESTIMATES</div><h3>⑦ 会計上の見積もりと実態の違い</h3>
+  <div class="f63-grid">
+   <div class="f63-panel"><h4>貸倒引当金</h4><p>売掛金などの回収可能性に関する見積もり。顧客の信用状況、延滞、過去実績、将来見通しを確認。</p></div>
+   <div class="f63-panel"><h4>棚卸資産評価</h4><p>販売可能性や正味実現可能価額などの評価。滞留在庫、陳腐化、値下げ、廃棄の状況を確認。</p></div>
+   <div class="f63-panel"><h4>減価償却・減損</h4><p>耐用年数・残存価額・資産の回収可能性などの前提。設備の稼働、技術変化、事業計画との整合性を見る。</p></div>
+   <div class="f63-panel"><h4>引当金・偶発債務</h4><p>訴訟、保証、製品対応などの見積もりと開示。発生可能性・金額・時期の不確実性を理解する。</p></div>
+  </div>
+  <p class="small muted">見積もりには合理的な不確実性が伴います。見積もりの存在だけで問題とせず、根拠・変更理由・注記・実績との差を確認します。</p>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">08 · FICTIONAL CASE STUDY</div><h3>⑧ 架空企業の財務診断</h3>
+  <label class="f63-label" for="f63Case">ケースを選択</label>
+  <select id="f63Case">
+   <option value="0">A：増収だが営業CFが弱くなる卸売企業</option>
+   <option value="1">B：利益率は高いが設備投資が大きい製造企業</option>
+   <option value="2">C：在庫と売掛金が同時に増える消費財企業</option>
+  </select>
+  <div id="f63CaseBody" class="f63-panel" style="margin-top:12px"></div>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">09 · QUIZ</div><h3>⑨ 理解度チェック</h3>
+  <div id="f63Quiz"></div><div id="f63QuizFeedback" class="callout hidden" aria-live="polite"></div>
+ </div>
+
+ <div class="card">
+  <div class="eyebrow">10 · INTEGRATED FINANCIAL REPORT</div><h3>⑩ 総合財務分析レポート</h3>
+  <p class="small muted">事実・解釈・仮説・追加確認事項を分けて記録します。下書き・履歴はこのブラウザ内に保存されます。</p>
+  <div class="f63-form">
+   <label>分析対象・期間<textarea id="f63Topic" rows="2" placeholder="架空企業名、分析期間など"></textarea></label>
+   <label>PL：収益性・利益構造<textarea id="f63PL" rows="3" placeholder="売上、粗利、営業利益、費用構造、一時的損益"></textarea></label>
+   <label>BS：資産・負債・純資産<textarea id="f63BS" rows="3" placeholder="売掛金、在庫、固定資産、負債、純資産"></textarea></label>
+   <label>CF：現金の源泉と用途<textarea id="f63CF" rows="3" placeholder="営業・投資・財務CF、現金残高の変化"></textarea></label>
+   <label>3表のつながり・運転資本<textarea id="f63Link" rows="3" placeholder="利益と営業CFの差、売掛金・在庫・買掛金の変化"></textarea></label>
+   <label>会計方針・見積もり・注記<textarea id="f63Accounting" rows="3" placeholder="見積もり、会計方針変更、注記、未確認事項"></textarea></label>
+   <label>暫定まとめ・追加確認事項<textarea id="f63Conclusion" rows="3" placeholder="現時点で言えること／言えないこと／次に確認する情報"></textarea></label>
+  </div>
+  <div class="f63-actions"><button type="button" class="primary" id="f63SaveReport">レポートを保存</button><button type="button" id="f63SaveDraft">下書きを保存</button><button type="button" id="f63ClearReport">入力をクリア</button></div>
+  <div id="f63Status" class="small muted" aria-live="polite"></div>
+  <h3>財務分析チェックリスト</h3><div id="f63Checklist" class="f63-grid"></div>
+  <h3>保存したレポート履歴</h3><div id="f63History" class="muted">まだ保存されたレポートはありません。</div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

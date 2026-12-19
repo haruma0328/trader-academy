@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>チャート × ファンダメンタルズ統合分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="integratedlab" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">INTEGRATED ANALYSIS · SYNTHETIC CASES</div>
+  <h2>チャート × ファンダメンタルズ統合分析ラボ</h2>
+  <p class="muted">架空企業の財務情報と架空チャートを同時に読み、複数の説明仮説を組み立てる総合演習です。チャートの形だけ、財務指標だけで結論を急がず、情報の時間軸・不確実性・追加確認事項を分けて考えます。</p>
+  <div class="callout"><b>学習上の注意：</b>企業名・数値・チャートはすべて架空です。ここでの分析は売買判断や株価予測ではありません。財務情報は過去の実績を含み、チャートは価格変化の一部を示すにすぎません。</div>
+  <div class="lab-top"><label for="integratedCompany"><b>統合分析ケース</b></label><select id="integratedCompany" onchange="renderIntegratedLab()"><option value="0">ALP｜成長投資と利益率</option><option value="1">BRV｜在庫と現金創出</option><option value="2">CRN｜設備投資と財務負担</option></select><span class="pill">架空データ</span></div>
+  <h3>① 企業情報・財務スナップショット</h3>
+  <div id="integratedFundFacts" class="grid"></div>
+  <h3>② 同じ企業の架空チャート</h3>
+  <div class="chart-wrap"><div class="chart-heading"><b id="integratedChartTitle">価格推移</b><span class="pill">日次・説明用</span></div><svg id="integratedChart" viewBox="0 0 760 280" role="img" aria-label="架空企業の価格と出来高を示すローソク足チャート" style="width:100%;height:auto"></svg><div class="small muted" id="integratedChartCaption"></div></div>
+  <h3>③ 情報をつなげて仮説を考える</h3>
+  <div id="integratedContext" class="mini"></div>
+  <div class="mini">
+   <p><b>最も妥当な分析姿勢を選んでください。</b></p>
+   <div id="integratedChoices" class="choice-list"></div>
+   <label for="integratedNote" style="display:block;margin-top:12px"><b>自分の統合分析メモ</b></label>
+   <textarea id="integratedNote" rows="7" style="width:100%;margin-top:8px;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="【財務の事実】確認できる数値・変化&#10;【チャートの事実】価格・出来高の状態&#10;【仮説】両方をつなぐ複数の説明&#10;【反証・追加確認】仮説を見直す条件、次に必要な情報"></textarea>
+   <div class="lab-top"><button onclick="submitIntegratedLab()">回答を確認して保存</button><button onclick="saveIntegratedNote()">メモだけ保存</button><span id="integratedStatus" class="small muted" aria-live="polite"></span></div>
+   <div id="integratedFeedback"></div>
+  </div>
+  <h3>④ 統合分析で陥りやすいミス</h3>
+  <div class="grid">
+   <div class="mini"><b>因果関係の決めつけ</b><p class="small muted">決算発表後に価格が動いても、その原因が決算だけとは限りません。市場全体・金利・需給なども候補です。</p></div>
+   <div class="mini"><b>時間軸の混同</b><p class="small muted">四半期の財務数値と日次チャートは時間軸が異なります。比較する期間と情報の公表日を確認します。</p></div>
+   <div class="mini"><b>一つの指標への依存</b><p class="small muted">成長率・利益率・キャッシュフロー・負債・価格・出来高を組み合わせ、弱点や矛盾も探します。</p></div>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

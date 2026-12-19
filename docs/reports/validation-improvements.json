@@ -1,0 +1,31 @@
+{
+  "phase": "post-phase24-maintainability",
+  "status": "progressive-migration",
+  "existingFunctionalityPreserved": true,
+  "existingStorageKeysPreserved": true,
+  "completed": {
+    "sharedStorageApi": true,
+    "sharedRouterApi": true,
+    "resourceValidation": true,
+    "javascriptSyntaxValidation": true,
+    "duplicateHtmlIdValidation": true,
+    "httpServerStartup": true,
+    "browserSmokeCheck": true,
+    "extendedJavaScriptSyntaxValidation": true,
+    "assetsManifestGeneration": true,
+    "learningBackupStorageMigration": true,
+    "cacheVersionedCoreModules": true,
+    "dashboardNextLessonFix": true,
+    "lessonAndLabRouteRegression": true,
+    "learningSupportRegression": true,
+    "advancedLessonIndependentPageRoute": true,
+    "foundationLessonIndependentPageRoute": true,
+    "labLandingHiddenOnLabRoute": true
+  },
+  "remainingGuidance": {
+    "inlineEventMigration": "段階的にモジュールのaddEventListenerへ移行する",
+    "javascriptConsolidation": "機能ごとにディレクトリとモジュールへ統合する",
+    "cssConsolidation": "連番CSSを共通・レイアウト・画面別へ再編する",
+    "htmlSplitting": "index.html内の画面をテンプレートまたはページへ分割する"
+  }
+}

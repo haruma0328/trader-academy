@@ -1,0 +1,14 @@
+
+/* V9: keep the home screen to three high-level destinations; reveal existing content one level deeper. */
+#taAdminLinks{display:none!important}.ta-area-admin{display:none!important}.ta-home-footnote{display:none!important}.grid:has(#taHomeCatalog){display:block!important}.grid:has(#taHomeCatalog)>.card.span4{display:none!important}#taHomeCatalog{margin-top:0}.hero .route-entry{display:none!important}
+#taAreaHubV9[hidden],#taAreaDetailV9[hidden]{display:none!important}#taAreaHubV9{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.ta-hub-entry{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:9px;min-height:142px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,241,222,.98));color:var(--text);cursor:pointer;transition:transform .16s,border-color .16s}
+.ta-hub-entry:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.ta-hub-entry .ta-area-kicker{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--cyan)}
+.ta-hub-entry strong{font-size:20px;line-height:1.35}.ta-hub-entry small{font-size:13px;line-height:1.65;color:var(--muted)}
+.ta-hub-entry .ta-hub-cta{margin-top:auto;font-size:12px;font-weight:750;color:var(--cyan)}
+#taAreaDetailV9{margin:18px 0}.ta-hub-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:9px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:700}
+.ta-area-grid.ta-v9-detail{display:block;margin:0}.ta-area-grid.ta-v9-detail>.ta-area-card{display:none}.ta-area-grid.ta-v9-detail>.ta-area-card.ta-v9-active{display:block;grid-row:auto}
+.ta-area-grid.ta-v9-detail .ta-area-card{padding:22px}.ta-area-grid.ta-v9-detail .ta-area-card>h3{font-size:23px}
+.ta-area-grid.ta-v9-detail .ta-area-card .ta-course-choice-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.ta-v9-area-page #taHomeCatalog{min-height:60vh}body.ta-v9-area-page #taAreaDetailV9{display:block;max-width:100%}body.ta-v9-area-page #taAreaHubV9{display:none!important}@media(max-width:760px){#taAreaHubV9{grid-template-columns:1fr}.ta-area-grid.ta-v9-detail .ta-area-card .ta-course-choice-list{grid-template-columns:1fr}.ta-hub-entry{min-height:120px}}

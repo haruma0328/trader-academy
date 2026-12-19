@@ -1,0 +1,22 @@
+{
+  "name": "trader-academy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "inventory": "node scripts/inventory.mjs",
+    "manifest": "node scripts/manifest.mjs",
+    "split-pages": "node scripts/split-pages.mjs",
+    "bundle-css": "node scripts/bundle-css.mjs",
+    "migrate-switch-view": "node scripts/migrate-switch-view.mjs",
+    "js-dependencies": "node scripts/js-dependency-report.mjs",
+    "bundle-js": "node scripts/bundle-js.mjs",
+    "route-regression": "node scripts/route-regression.mjs",
+    "normalize-index": "node scripts/normalize-index.mjs",
+    "check-refs": "node scripts/check-refs.mjs",
+    "check": "npm run normalize-index && npm run split-pages && npm run validate && npm run inventory && npm run manifest && npm run js-dependencies && npm run route-regression && npm run check-refs",
+    "build": "npm run check && npm run bundle-css && npm run bundle-js && npm run split-pages && node scripts/build.mjs",
+    "serve": "python -m http.server 4173",
+    "serve-dist": "python -m http.server 4174 --directory dist"
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>情報源信頼性・データ品質・比較可能性チェックラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="dataQuality266" class="view hidden">
+ <div class="section-head"><div><span class="eyebrow">STAGE 08 · SOURCE &amp; DATA QUALITY</span><h2>情報源信頼性・データ品質・比較可能性チェックラボ</h2><p class="muted">企業分析に使う資料・数値・ニュースについて、出典、対象期間、定義、更新日、加工方法、比較条件を確認し、根拠の強さと限界を記録する学習用ワークスペース</p></div></div>
+ <div class="card">
+  <h3>1. 確認対象の基本情報</h3>
+  <div class="form-grid">
+   <label>企業・架空ケース名<input id="v266Company" placeholder="例：架空企業G"></label>
+   <label>資料・データの名称<input id="v266SourceName" placeholder="例：決算説明資料・売上推移データ"></label>
+   <label>情報の公表日<input id="v266Published" type="date"></label>
+   <label>確認・取得日<input id="v266Checked" type="date"></label>
+   <label>対象期間<input id="v266Period" placeholder="例：2026年4月〜9月"></label>
+   <label>情報の種類<select id="v266Type"><option value="">選択</option><option>企業の一次開示</option><option>公的統計・公的資料</option><option>第三者の調査・分析</option><option>報道・ニュース</option><option>市場データ</option><option>SNS・投稿・口コミ</option><option>その他・不明</option></select></label>
+  </div>
+  <label>出典名・URL・ページ・表番号<textarea id="v266Citation" rows="3" placeholder="資料名、発行主体、URL、ページ番号、表番号などを記録"></textarea></label>
+ </div>
+ <div class="card">
+  <h3>2. 出典の信頼性を確認</h3>
+  <p class="muted">情報源の種類だけで信頼性を決めず、原資料への到達可能性、作成主体、目的、検証可能性を確認します。</p>
+  <div class="form-grid">
+   <label>作成・発信主体<textarea id="v266Publisher" rows="2" placeholder="誰が作成・発信した情報か"></textarea></label>
+   <label>一次情報まで確認できるか<select id="v266Primary"><option value="">選択</option><option>原資料を直接確認</option><option>原資料へのリンクあり・未確認</option><option>二次情報のみ</option><option>不明</option></select></label>
+   <label>作成目的・利害関係<textarea id="v266Purpose" rows="3" placeholder="広報、規制開示、販売促進、報道、調査など。利害関係も記録"></textarea></label>
+   <label>検証可能性<textarea id="v266Verifiability" rows="3" placeholder="計算方法、定義、対象範囲、元データを追跡できるか"></textarea></label>
+   <label>独立した裏付け<textarea id="v266Corroboration" rows="3" placeholder="別の一次資料・公的統計などで確認できる点"></textarea></label>
+   <label>信頼性に関する懸念<textarea id="v266SourceConcerns" rows="3" placeholder="匿名性、訂正履歴、利益相反、推測表現など"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>3. データ品質・定義・更新状況</h3>
+  <div class="form-grid">
+   <label>数値・指標の定義<textarea id="v266Definition" rows="3" placeholder="分子・分母、会計基準、集計範囲、単位など"></textarea></label>
+   <label>対象範囲・サンプル<textarea id="v266Scope" rows="3" placeholder="連結・単体、地域、製品、対象企業、調査対象など"></textarea></label>
+   <label>欠損・推計・丸め<textarea id="v266Missing" rows="3" placeholder="欠損値、推計値、概算、丸め処理など"></textarea></label>
+   <label>更新頻度・データの鮮度<textarea id="v266Freshness" rows="3" placeholder="更新周期、最終更新日、古くなっている可能性"></textarea></label>
+   <label>修正・再分類・会計方針変更<textarea id="v266Restatement" rows="3" placeholder="過年度修正、セグメント変更、会計方針変更など"></textarea></label>
+   <label>データ加工・計算過程<textarea id="v266Processing" rows="3" placeholder="自分で計算した場合の式、加工、仮定を記録"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>4. 比較可能性のチェック</h3>
+  <p class="muted">異なる期間・企業・市場データを比較するときは、同じ定義・単位・範囲になっているかを確認します。</p>
+  <div class="form-grid">
+   <label>比較する対象<textarea id="v266CompareTarget" rows="3" placeholder="前期、前年同期、競合、業界平均など"></textarea></label>
+   <label>期間・季節性の違い<textarea id="v266Seasonality" rows="3" placeholder="決算期、季節性、営業日数、一時要因など"></textarea></label>
+   <label>会計基準・指標定義の違い<textarea id="v266Accounting" rows="3" placeholder="会計基準、非GAAP指標、定義変更など"></textarea></label>
+   <label>通貨・為替・単位の違い<textarea id="v266Currency" rows="3" placeholder="通貨、為替換算、数量単位、インフレ調整など"></textarea></label>
+   <label>事業範囲・企業構成の違い<textarea id="v266Composition" rows="3" placeholder="買収・売却、セグメント変更、連結範囲など"></textarea></label>
+   <label>比較上の限界・調整方法<textarea id="v266Limitations" rows="3" placeholder="単純比較できない理由、調整した場合の方法と注意点"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>5. 主張と根拠の対応関係</h3>
+  <div class="form-grid">
+   <label>確認したい主張<textarea id="v266Claim" rows="3" placeholder="例：対象事業の売上が継続的に拡大している"></textarea></label>
+   <label>直接裏付けるデータ<textarea id="v266DirectEvidence" rows="3" placeholder="主張を直接支える数値・記述・出典"></textarea></label>
+   <label>間接的な根拠・補助情報<textarea id="v266IndirectEvidence" rows="3" placeholder="関連はあるが直接の証明ではない情報"></textarea></label>
+   <label>反対情報・別の説明<textarea id="v266Alternative" rows="3" placeholder="主張と矛盾する情報や他に考えられる原因"></textarea></label>
+   <label>根拠から言える範囲<textarea id="v266SupportedScope" rows="3" placeholder="この資料だけで説明できること・できないこと"></textarea></label>
+   <label>追加で必要な検証<textarea id="v266FurtherCheck" rows="3" placeholder="別資料、追加期間、別指標など"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>6. 最終チェックと調査メモ</h3>
+  <div class="form-grid">
+   <label>確認状況<select id="v266Status"><option value="">選択</option><option>一次資料まで確認済み</option><option>複数資料で照合済み</option><option>一部未確認事項あり</option><option>暫定情報・追加確認が必要</option><option>比較・利用を保留</option></select></label>
+   <label>今回の判断理由<textarea id="v266Reason" rows="3" placeholder="確認状況を選んだ根拠と残る不確実性"></textarea></label>
+   <label>次に確認すること<textarea id="v266Next" rows="3" placeholder="確認する資料・指標・担当項目など"></textarea></label>
+   <label>分析に使う際の注意<textarea id="v266Caution" rows="3" placeholder="仮説として扱う、比較対象を限定するなど"></textarea></label>
+  </div>
+  <div class="button-row"><button onclick="v266Save()">チェック記録を保存</button><button onclick="v266Load()">保存データを読み込む</button><button onclick="v266Export()">TXTで出力</button><button class="secondary" onclick="v266Clear()">入力をクリア</button></div>
+  <p id="v266Message" class="muted" aria-live="polite">記録はこのブラウザー内に保存できます。</p>
+  <p class="muted">本ラボは情報の出典・品質・比較条件を点検する学習ツールです。自動で信頼度を採点したり、投資判断・売買推奨を行ったりしません。確認できない項目は「不明」として残してください。</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

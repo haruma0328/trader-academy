@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業比較・バリュエーション分析 | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="companylab" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">PEER COMPARISON · ROIC & CAPITAL COST</div>
+  <h2>企業比較・バリュエーション分析</h2>
+  <p class="muted">3社すべて架空企業・架空数値です。「どの会社を選ぶか」ではなく、事業構造の違いを踏まえて比較し、追加で調べるべき情報を考える演習です。</p>
+  <div class="callout"><b>比較のルール：</b>業種・会計方針・成長段階が違う企業を倍率だけで単純比較しないこと。PER・PBR・ROICは定義や前提で変わり、単独で企業価値や将来の成果を確定できません。</div>
+  <h3>① 3社の横断比較</h3><div id="companyCompareTable" style="overflow-x:auto"></div>
+  <h3>② ROICと資本コストを考える</h3><p class="small muted">簡易ROIC＝税引後営業利益（営業利益×70%と仮定）÷（自己資本＋有利子負債）。資本コストは学習用の仮定値で、実際のWACC推計ではありません。</p><div id="companyRoicCards" class="grid"></div>
+  <h3>③ 仮定を変えて利益規模の感応度を見る</h3><p class="small muted">基準売上高に成長率を適用し、営業利益率を掛けた単純モデルです。株価・目標価格・投資判断は算出しません。</p>
+  <div class="mini">
+   <div class="lab-top"><label for="companyScenarioSelect"><b>対象企業</b></label><select id="companyScenarioSelect" onchange="renderCompanyLab()"><option value="0">ALP｜アルファ・テクノロジー</option><option value="1">BRV｜ブリッジ・リテール</option><option value="2">CRN｜コア・マテリアルズ</option></select></div>
+   <div class="two"><div><label for="companyGrowth"><b>売上成長率（仮定）</b> <span id="companyGrowthLabel">8%</span></label><input id="companyGrowth" type="range" min="-20" max="30" step="1" value="8" oninput="updateCompanySensitivity()"></div><div><label for="companyMargin"><b>営業利益率（仮定）</b> <span id="companyMarginLabel">20%</span></label><input id="companyMargin" type="range" min="0" max="35" step="1" value="20" oninput="updateCompanySensitivity()"></div></div>
+   <div id="companySensitivityResult" class="callout" aria-live="polite"></div>
+  </div>
+  <h3>④ 分析演習</h3><div class="mini"><p><b>問い：</b>3社のうち数値の特徴が最も異なる会社を1社選び、その特徴を説明してください。さらに、比較だけでは判断できない点と、追加で確認したい資料・指標を2つ以上挙げましょう。</p>
+   <label for="companyChoice"><b>取り上げる企業</b></label><select id="companyChoice"><option value="ALP">ALP｜アルファ・テクノロジー</option><option value="BRV">BRV｜ブリッジ・リテール</option><option value="CRN">CRN｜コア・マテリアルズ</option></select>
+   <label for="companyAnalysisNote" style="display:block;margin-top:12px"><b>比較分析メモ</b></label><textarea id="companyAnalysisNote" rows="7" style="width:100%;margin-top:8px;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="【数値上の特徴】
+【事業構造との関係】
+【比較の限界】
+【追加で確認したい情報】"></textarea>
+   <div class="lab-top"><button onclick="saveCompanyNote()">分析メモを保存</button><span id="companyNoteStatus" class="small muted" aria-live="polite"></span></div>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

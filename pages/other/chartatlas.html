@@ -1,0 +1,9 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>チャート大全 | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="chartatlas" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">CHART ATLAS · REFERENCE LIBRARY</div>
+  <h2>チャート大全</h2>
+  <p class="muted">チャートの形・指標・出来高を「意味」「確認条件」「失敗しやすい場面」とセットで学ぶリファレンスです。パターンは将来の値動きを保証しません。</p>
+  <div class="lab-top"><input id="atlasSearch" type="search" placeholder="例：RSI、三角保ち合い、出来高" oninput="renderChartAtlas()" aria-label="チャート項目を検索"><select id="atlasCategory" onchange="renderChartAtlas()" aria-label="カテゴリ"><option value="all">すべてのカテゴリ</option><option value="candle">ローソク足</option><option value="trend">トレンド・価格帯</option><option value="pattern">チャートパターン</option><option value="indicator">テクニカル指標</option><option value="volume">出来高</option></select></div>
+  <div id="atlasCount" class="muted small"></div><div id="atlasList" class="grid"></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,134 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>株式市場の需給・流動性・市場構造ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="market215" class="view hidden">
+ <div class="section-head">
+  <div class="eyebrow">TRADER ACADEMY</div>
+  <h1>株式市場の需給・流動性・市場構造ラボ</h1>
+  <p class="muted">市場で価格が形成される仕組みを、注文・売買高・流動性・価格への影響という観点から学びます。</p>
+ </div>
+ <div class="card">
+  <h2>このラボで学ぶこと</h2>
+  <div class="grid-2">
+   <div><b>需給と価格形成</b><p>買い手・売り手の注文が、どのように取引価格へ反映されるか。</p></div>
+   <div><b>流動性</b><p>取引のしやすさを、スプレッドや市場の厚みなどから理解する。</p></div>
+   <div><b>売買高と回転率</b><p>取引量の指標が示すことと、単独では分からないことを区別する。</p></div>
+   <div><b>市場構造</b><p>取引所、注文、約定、オークションなどの基本的な役割を整理する。</p></div>
+  </div>
+  <p class="notice">本ラボの数値・銘柄・注文例はすべて架空の教材用データです。実際の市場状況を示すものではなく、売買の推奨でもありません。</p>
+ </div>
+
+ <div class="card">
+  <h2>1. 市場で使われる基本用語</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>用語</th><th>意味</th><th>読み取る際の注意</th></tr></thead>
+   <tbody>
+    <tr><td>流動性</td><td>大きな価格変化を起こさずに取引しやすい度合い</td><td>銘柄・時間帯・市場環境によって変わる</td></tr>
+    <tr><td>ビッド（買い気配）</td><td>買い手が提示している価格</td><td>提示価格で必ず約定するとは限らない</td></tr>
+    <tr><td>アスク（売り気配）</td><td>売り手が提示している価格</td><td>提示数量や更新状況も重要</td></tr>
+    <tr><td>スプレッド</td><td>最良売り気配と最良買い気配の差</td><td>小さいほど取引コストが低い傾向だが、他の要素もある</td></tr>
+    <tr><td>板の厚さ</td><td>各価格帯に提示されている注文数量</td><td>注文は変更・取消される場合がある</td></tr>
+    <tr><td>売買高</td><td>一定期間に成立した取引数量</td><td>多いことだけで流動性の高さを断定できない</td></tr>
+    <tr><td>価格インパクト</td><td>注文や取引が市場価格に与える影響</td><td>市場の厚み、注文規模、状況などに左右される</td></tr>
+    <tr><td>ボラティリティ</td><td>価格変動の大きさを表す概念</td><td>流動性とは関連することがあるが同じ意味ではない</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+
+ <div class="card">
+  <h2>2. 架空の注文板を読み解く</h2>
+  <p>次の表は、学習用に作成した架空企業「サンプルA」のある時点の注文板です。実際の銘柄や市場データとは関係ありません。</p>
+  <div class="table-wrap"><table>
+   <thead><tr><th>買い注文価格</th><th>買い数量</th><th>売り注文価格</th><th>売り数量</th></tr></thead>
+   <tbody>
+    <tr><td>99.8</td><td>1,200</td><td>100.2</td><td>900</td></tr>
+    <tr><td>99.6</td><td>1,800</td><td>100.4</td><td>1,100</td></tr>
+    <tr><td>99.4</td><td>2,400</td><td>100.6</td><td>1,700</td></tr>
+    <tr><td>99.2</td><td>3,000</td><td>100.8</td><td>2,300</td></tr>
+   </tbody>
+  </table></div>
+  <div class="grid-2">
+   <div class="metric"><span class="muted">最良買い気配</span><strong>99.8</strong></div>
+   <div class="metric"><span class="muted">最良売り気配</span><strong>100.2</strong></div>
+   <div class="metric"><span class="muted">スプレッド</span><strong>0.4</strong></div>
+   <div class="metric"><span class="muted">気配の中間値</span><strong>100.0</strong></div>
+  </div>
+  <p class="small muted">板に表示された数量は、将来の約定や価格を保証しません。注文の変更・取消、非表示の注文、他市場の状況などもあり得ます。</p>
+ </div>
+
+ <div class="card">
+  <h2>3. スプレッドの計算練習</h2>
+  <p>最良買い気配と最良売り気配を入力し、スプレッドと中間値に対する比率を確認します。初期値は架空データです。</p>
+  <div class="grid-2">
+   <div><label for="v215Bid">最良買い気配</label><input id="v215Bid" type="number" step="0.01" value="99.8"></div>
+   <div><label for="v215Ask">最良売り気配</label><input id="v215Ask" type="number" step="0.01" value="100.2"></div>
+  </div>
+  <button id="v215Calc">計算する</button>
+  <div id="v215SpreadResult" class="result-panel" aria-live="polite">スプレッド：0.40 ／ 中間値：100.00 ／ 中間値比：0.40%</div>
+  <p class="small muted">スプレッド比率は、スプレッド ÷ 中間値 × 100 で計算します。数値例は概念理解のためのもので、実際の取引コスト全体を表すものではありません。</p>
+ </div>
+
+ <div class="card">
+  <h2>4. 売買高と流動性は同じではない</h2>
+  <div class="table-wrap"><table>
+   <thead><tr><th>状況</th><th>観察された事実</th><th>慎重な解釈</th></tr></thead>
+   <tbody>
+    <tr><td>A</td><td>売買高は大きいが、気配の差が広く、価格帯ごとの数量が少ない</td><td>取引量は多くても、常に取引しやすいとは限らない</td></tr>
+    <tr><td>B</td><td>売買高は中程度で、気配の差が比較的小さく、板に一定の厚みがある</td><td>観察時点では比較的厚い市場に見える可能性がある</td></tr>
+    <tr><td>C</td><td>通常時は気配の差が小さいが、ニュース時に急に広がった</td><td>流動性は固定的ではなく、環境に応じて変化する</td></tr>
+   </tbody>
+  </table></div>
+  <p>売買高は「どれだけ取引が成立したか」、流動性は「価格への影響を抑えながら取引しやすいか」という異なる観点です。複数の指標を組み合わせて考えることが重要です。</p>
+ </div>
+
+ <div class="card">
+  <h2>5. 価格インパクトの概念モデル</h2>
+  <p>市場の厚みが異なる場合に、同じ仮想的な注文規模でも価格への影響が変わり得ることを、単純化した教材モデルで確認します。</p>
+  <div class="grid-2">
+   <div><label for="v215Order">仮想注文規模（単位）</label><input id="v215Order" type="number" min="1" max="100000" value="1000"></div>
+   <div><label for="v215Depth">市場の厚み（単位）</label><input id="v215Depth" type="number" min="1" max="100000" value="5000"></div>
+  </div>
+  <button id="v215ImpactCalc">概念モデルを計算</button>
+  <div id="v215ImpactResult" class="result-panel" aria-live="polite">仮想注文規模 ÷ 市場の厚み：20.0%</div>
+  <p class="small muted">これは需給の関係を説明するだけの比率モデルです。実際の価格インパクトを予測・推定するものではありません。市場では注文の分布、参加者、時間、ニュース、複数市場など多くの要因が影響します。</p>
+ </div>
+
+ <div class="card">
+  <h2>6. 市場構造の基本フロー</h2>
+  <div class="flow-list">
+   <div><b>① 注文の提示</b><p>参加者が価格や数量などの条件を提示する。</p></div>
+   <div><b>② 注文の照合</b><p>市場のルールに従い、条件が合う注文が照合される。</p></div>
+   <div><b>③ 約定</b><p>条件が一致した数量について取引が成立する。</p></div>
+   <div><b>④ 清算・決済</b><p>取引後、制度に沿って資金や証券の受け渡しが行われる。</p></div>
+   <div><b>⑤ 情報の更新</b><p>成立した取引や新たな注文などが市場情報に反映される。</p></div>
+  </div>
+  <p class="small muted">取引所・市場ごとに注文方式、取引時間、優先順位、決済制度などの詳細は異なります。</p>
+ </div>
+
+ <div class="card">
+  <h2>7. 理解度チェック</h2>
+  <div class="quiz-question"><b>Q1. スプレッドとは何を指しますか？</b>
+   <label><input type="radio" name="v215q1" value="a"> 一定期間の売買高</label>
+   <label><input type="radio" name="v215q1" value="b"> 最良売り気配と最良買い気配の差</label>
+   <label><input type="radio" name="v215q1" value="c"> 企業の利益率</label>
+  </div>
+  <div class="quiz-question"><b>Q2. 売買高が大きければ、常に流動性も高いと言えますか？</b>
+   <label><input type="radio" name="v215q2" value="a"> 必ず高い</label>
+   <label><input type="radio" name="v215q2" value="b"> 売買高だけでは判断できない</label>
+   <label><input type="radio" name="v215q2" value="c"> 売買高は流動性と無関係なので常に低い</label>
+  </div>
+  <div class="quiz-question"><b>Q3. 注文板に表示された数量について適切なのはどれですか？</b>
+   <label><input type="radio" name="v215q3" value="a"> 表示数量は必ず約定する</label>
+   <label><input type="radio" name="v215q3" value="b"> 注文は変更・取消される可能性がある</label>
+   <label><input type="radio" name="v215q3" value="c"> 表示数量だけで将来価格が分かる</label>
+  </div>
+  <button id="v215Grade">採点して解説を見る</button>
+  <div id="v215QuizResult" class="result-panel" aria-live="polite">回答後に解説を表示します。</div>
+ </div>
+
+ <div class="card">
+  <h2>8. 学習メモ</h2>
+  <label for="v215Memo">今回理解したこと・追加で調べたい用語</label>
+  <textarea id="v215Memo" rows="4" placeholder="例：売買高と流動性は別の概念であり、複数指標を確認する必要がある"></textarea>
+  <div class="lab-top"><button id="v215Save">この端末に保存</button><button id="v215Load" class="secondary">保存内容を読み込む</button><button id="v215Export" class="secondary">TXT出力</button></div>
+  <p id="v215Status" class="small muted" aria-live="polite">メモはこのブラウザ内に保存できます。外部送信は行いません。</p>
+ </div>
+ <p class="notice">このラボは市場制度・金融リテラシーの教育用教材です。架空データを用いており、実際の市場データ、投資助言、銘柄推奨、売買指示ではありません。</p>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,72 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仮説検証・反証・分析再現性ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="hypothesis223" class="view hidden">
+ <div class="hero"><div><div class="eyebrow">STAGE 10 · CRITICAL THINKING</div><h1>仮説検証・反証・分析再現性ラボ</h1><div class="muted">仮説を事実と区別し、反対材料を探し、他者が追試できる分析にする</div></div></div>
+ <div class="grid">
+  <section class="card span8">
+   <div class="eyebrow">01 · HYPOTHESIS DESIGN</div><h2>検証可能な仮説をつくる</h2>
+   <p>よい仮説は、観察できる指標・対象・期間が明確で、どの結果なら支持／不支持となるかを事前に定義できます。</p>
+   <label for="v223Topic">分析テーマ（架空ケースを想定）</label><input id="v223Topic" class="field" placeholder="例：新サービスの利用拡大が継続収益に結びつくか">
+   <label for="v223Hypothesis">仮説</label><textarea id="v223Hypothesis" class="field" rows="3" placeholder="例：新サービスの継続利用率が上がると、翌四半期の定期収益比率も上昇する"></textarea>
+   <div class="grid">
+    <div><label for="v223Metric">観察する指標</label><input id="v223Metric" class="field" placeholder="例：継続利用率・定期収益比率"></div>
+    <div><label for="v223Period">対象期間</label><input id="v223Period" class="field" placeholder="例：連続する4四半期"></div>
+    <div><label for="v223Support">支持とみなす条件</label><textarea id="v223Support" class="field" rows="2" placeholder="事前に定める観察条件"></textarea></div>
+    <div><label for="v223Reject">不支持とみなす条件</label><textarea id="v223Reject" class="field" rows="2" placeholder="どの結果なら仮説を見直すか"></textarea></div>
+   </div>
+   <button id="v223Assess">仮説の明確さをチェック</button><p id="v223AssessResult" class="muted" aria-live="polite">入力内容の有無を確認します。これは仮説の正しさを判定するものではありません。</p>
+  </section>
+  <section class="card span4">
+   <div class="eyebrow">02 · FACT / INTERPRETATION</div><h2>事実と解釈を分ける</h2>
+   <div class="card"><b>観察事実（架空）</b><p>ノースリーフ社の資料では、対象事業の定期収益比率が前期比で上昇したと記載されている。</p></div>
+   <div class="card"><b>解釈の例</b><p>顧客の継続利用が改善した可能性がある。</p></div>
+   <div class="card"><b>まだ分からないこと</b><p>顧客数・単価・集計範囲・会計上の分類変更が比率に与えた影響。</p></div>
+   <p class="small muted">観察事実から因果関係を直接断定しないことが重要です。</p>
+  </section>
+  <section class="card span8">
+   <div class="eyebrow">03 · FALSIFICATION</div><h2>反証と代替説明を探す</h2>
+   <p>仮説に合う情報だけを集めると、思い込みを強化してしまいます。反対の結果や別の説明を意図的に探しましょう。</p>
+   <div class="grid">
+    <div class="card"><h3>反証の問い</h3><ul><li>仮説が誤りなら、どんなデータが観察されるか</li><li>仮説に反する期間・事業・指標はないか</li><li>測定方法や集計範囲が変わっていないか</li></ul></div>
+    <div class="card"><h3>代替説明の例</h3><ul><li>価格改定による単価上昇</li><li>一時的な大型契約や季節性</li><li>事業範囲・会計分類・集計方法の変更</li></ul></div>
+   </div>
+   <label for="v223Counter">この仮説に対する反証・代替説明</label><textarea id="v223Counter" class="field" rows="4" placeholder="仮説と反対の情報、他に説明できる要因、追加で必要な資料を記録"></textarea>
+   <label for="v223Evidence">確認できた根拠と未確認事項</label><textarea id="v223Evidence" class="field" rows="4" placeholder="出典・日付・対象期間・指標定義を含めて記録"></textarea>
+  </section>
+  <section class="card span4">
+   <div class="eyebrow">04 · EVIDENCE STATUS</div><h2>証拠の状態を整理</h2>
+   <label><input type="radio" name="v223status" value="未検証" checked> 未検証</label>
+   <label><input type="radio" name="v223status" value="一部の根拠あり"> 一部の根拠あり</label>
+   <label><input type="radio" name="v223status" value="反対材料も確認済み"> 反対材料も確認済み</label>
+   <label><input type="radio" name="v223status" value="追加検証が必要"> 追加検証が必要</label>
+   <p class="small muted">「支持」は確実性や将来予測を意味しません。証拠の限界を併記します。</p>
+  </section>
+  <section class="card span8">
+   <div class="eyebrow">05 · REPRODUCIBILITY</div><h2>分析を再現可能にするチェック</h2>
+   <p>第三者が同じ資料・定義・手順を使って、分析の道筋をたどれる状態を目指します。</p>
+   <div id="v223Checklist">
+    <label class="checkline"><input type="checkbox"> 使用した資料名・出典・公表日を記録した</label>
+    <label class="checkline"><input type="checkbox"> 対象期間・連結／単体・事業範囲を記録した</label>
+    <label class="checkline"><input type="checkbox"> 指標の定義・単位・計算式を記録した</label>
+    <label class="checkline"><input type="checkbox"> データ加工・除外・推定の手順を記録した</label>
+    <label class="checkline"><input type="checkbox"> 仮説を支持しないデータも確認した</label>
+    <label class="checkline"><input type="checkbox"> 事実・解釈・仮定・未確認事項を分けた</label>
+    <label class="checkline"><input type="checkbox"> 他者が追試できる説明を残した</label>
+   </div>
+   <p id="v223Progress" class="muted">0 / 7 項目を確認済み</p>
+  </section>
+  <section class="card span4">
+   <div class="eyebrow">06 · BIAS CHECK</div><h2>思考の偏りを点検</h2>
+   <label><input type="checkbox" id="v223Bias1"> 自分の仮説に合う情報だけを探していない</label>
+   <label><input type="checkbox" id="v223Bias2"> 最初に見た数字を基準にしすぎていない</label>
+   <label><input type="checkbox" id="v223Bias3"> 権威や多数意見だけで結論を決めていない</label>
+   <label><input type="checkbox" id="v223Bias4"> 不確実性を過小評価していない</label>
+   <p class="small muted">チェックは自己点検の補助であり、偏りがないことを保証しません。</p>
+  </section>
+  <section class="card span12">
+   <div class="eyebrow">07 · RESEARCH LOG</div><h2>仮説検証ログを保存・出力</h2>
+   <p class="muted">入力内容はこのブラウザ内に保存できます。実在企業の非公開情報や個人情報は入力しないでください。</p>
+   <button id="v223Save">この検証ログを保存</button> <button id="v223Export" class="secondary">TXTで出力</button> <button id="v223Clear" class="secondary">入力欄をクリア</button>
+   <span id="v223SaveStatus" class="small muted" aria-live="polite"></span>
+  </section>
+  <section class="card span12"><h2>学習上の注意</h2><p>仮説検証は、情報を整理し論理の飛躍を減らすための学習方法です。架空ケースによる演習であり、特定企業や金融商品の評価・売買を推奨するものではありません。分析結果は将来の成果を保証せず、実際の投資判断能力を証明するものでもありません。</p></section>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

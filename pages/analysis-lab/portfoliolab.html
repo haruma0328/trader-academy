@@ -1,0 +1,62 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ポートフォリオ構築・資産配分・分散分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="portfoliolab" class="view hidden">
+ <div class="section-head"><div class="eyebrow">PORTFOLIO & DIVERSIFICATION</div><h2>ポートフォリオ構築・資産配分・分散分析ラボ</h2><p class="muted">資産クラスの役割、相関、集中リスク、リバランスの考え方を、架空データで学びます。</p></div>
+ <div class="notice mini"><b>学習上の注意</b><p class="small muted">このラボは金融教育用のシミュレーションです。表示する資産・数値・シナリオはすべて架空であり、実際の資産配分や銘柄選択を推奨するものではありません。将来の成果やリスクを予測・保証しません。</p></div>
+ <h3>① 資産クラスごとの役割と特徴</h3>
+ <div class="grid">
+  <div class="mini"><b>株式</b><p class="small muted">企業価値や利益成長などに関係する資産。景気・金利・企業業績・市場心理の影響を受け、価格変動が大きくなる局面があります。</p></div>
+  <div class="mini"><b>債券</b><p class="small muted">発行体に資金を貸し付ける性質を持つ資産。金利変化、信用力、満期までの期間などが価格やリスクに関係します。</p></div>
+  <div class="mini"><b>現金・短期資産</b><p class="small muted">流動性や支払いへの対応に役立つ一方、物価上昇による購買力の変化なども考える必要があります。</p></div>
+  <div class="mini"><b>不動産関連</b><p class="small muted">賃料・不動産価値・金利・空室率などの影響を受けます。換金に時間がかかる場合や、評価頻度が異なる場合があります。</p></div>
+  <div class="mini"><b>コモディティ</b><p class="small muted">エネルギー・金属・農産物など。需給、天候、在庫、為替、地政学的要因など、固有の価格要因があります。</p></div>
+  <div class="mini"><b>その他の資産</b><p class="small muted">対象によって仕組みや流動性、評価方法、規制、損失リスクが大きく異なります。名称だけで同じ性質とみなさないことが重要です。</p></div>
+ </div>
+ <h3>② 分散投資の基本原則</h3>
+ <div class="grid">
+  <div class="mini"><b>資産クラスの分散</b><p class="small muted">異なる価格要因を持つ資産を理解する考え方。同じ要因に強く反応する資産ばかりでは、見かけ上の銘柄数ほど分散されない場合があります。</p></div>
+  <div class="mini"><b>地域・通貨の分散</b><p class="small muted">国・地域・通貨ごとの景気、政策、制度、為替変動などの違いを認識します。地域を増やせばリスクが必ず下がるわけではありません。</p></div>
+  <div class="mini"><b>時間軸・流動性</b><p class="small muted">資金を必要とする時期と、資産を換金できるまでの時間を考えます。価格変動リスクと換金しにくさは別の論点です。</p></div>
+  <div class="mini"><b>集中リスク</b><p class="small muted">特定企業・業種・地域・通貨・要因への偏り。資産の名称が異なっていても、共通のリスク要因があれば同時に影響を受けることがあります。</p></div>
+ </div>
+ <h3>③ 相関と分散効果を理解する</h3>
+ <p class="small muted">相関係数は、2つのデータ系列がどの程度同じ方向に動く傾向があるかを表す指標です。因果関係や将来の関係を保証せず、観測期間によって変化します。</p>
+ <div class="portfolio-corr">
+  <div class="mini"><b>相関係数の目安</b><div class="corr-line"><span>+1.0</span><div class="corr-track"><i style="left:100%"></i></div><span>完全な正の相関</span></div>
+  <div class="corr-line"><span>0.0</span><div class="corr-track"><i style="left:50%"></i></div><span>線形関係が弱い</span></div>
+  <div class="corr-line"><span>-1.0</span><div class="corr-track"><i style="left:0%"></i></div><span>完全な負の相関</span></div></div>
+  <div class="mini"><b>分散効果の注意点</b><p class="small muted">平常時に異なる動きをしていた資産でも、市場ストレス時には相関が高まることがあります。相関は固定値ではなく、期間・頻度・市場環境を添えて解釈します。</p></div>
+ </div>
+ <h3>④ 架空ポートフォリオの配分を点検</h3>
+ <p class="small muted">以下の比率は操作練習用の入力値です。推奨配分ではありません。合計が100%になるか、特定の区分に偏っていないかを確認します。</p>
+ <div class="portfolio-alloc">
+  <div class="mini">
+   <div class="alloc-row"><label for="allocEquity">株式（%）</label><input id="allocEquity" type="number" min="0" max="100" value="40"></div>
+   <div class="alloc-row"><label for="allocBond">債券（%）</label><input id="allocBond" type="number" min="0" max="100" value="30"></div>
+   <div class="alloc-row"><label for="allocCash">現金・短期資産（%）</label><input id="allocCash" type="number" min="0" max="100" value="15"></div>
+   <div class="alloc-row"><label for="allocProperty">不動産関連（%）</label><input id="allocProperty" type="number" min="0" max="100" value="10"></div>
+   <div class="alloc-row"><label for="allocCommodity">コモディティ（%）</label><input id="allocCommodity" type="number" min="0" max="100" value="5"></div>
+   <button onclick="evaluatePortfolio()">配分を点検</button> <button class="secondary" onclick="resetPortfolioAllocation()">初期値に戻す</button>
+   <div id="portfolioAllocationResult" class="mini" style="margin-top:12px" aria-live="polite">入力した比率の合計と偏りを点検できます。</div>
+  </div>
+  <div class="mini"><b>点検するときの問い</b><ul class="small muted"><li>合計比率は100%か</li><li>似た価格要因に偏っていないか</li><li>資金が必要な時期と換金性は合っているか</li><li>為替・金利・信用・インフレの影響を把握しているか</li><li>想定外の環境変化を考慮したか</li></ul></div>
+ </div>
+ <h3>⑤ リバランスとリスク管理</h3>
+ <div class="grid">
+  <div class="mini"><b>リバランスとは</b><p class="small muted">時間経過や価格変動によって変化した構成比率を、あらかじめ定めた方針に照らして見直す考え方です。頻度・コスト・税制・流動性などの論点があります。</p></div>
+  <div class="mini"><b>定期的な点検</b><p class="small muted">一定期間ごとに状況を確認する考え方。確認の頻度が高ければ常に良いとは限らず、費用や判断負荷も考慮します。</p></div>
+  <div class="mini"><b>許容度と損失可能性</b><p class="small muted">価格変動を心理的に受け止められるかだけでなく、資金の必要時期、収入・支出、流動性、損失が生活に与える影響などを分けて考えます。</p></div>
+  <div class="mini"><b>ストレスシナリオ</b><p class="small muted">金利上昇、景気後退、インフレ、為替変動、流動性低下など複数の仮定を置き、弱点や想定外の依存関係を洗い出します。</p></div>
+ </div>
+ <h3>⑥ 架空シナリオ演習</h3>
+ <div class="lab-top"><label for="portfolioScenario"><b>ケースを選択</b></label><select id="portfolioScenario" onchange="renderPortfolioScenario()"><option value="0">ケース A｜異なる資産が同時に下落</option><option value="1">ケース B｜債券価格と金利の関係</option><option value="2">ケース C｜見かけ上の分散と集中リスク</option></select><span class="pill">架空データ</span></div>
+ <div id="portfolioScenarioPanel" class="mini"></div><div id="portfolioQuiz" class="mini"></div>
+ <h3>⑦ ポートフォリオ分析レポート</h3>
+ <p class="small muted">配分の観察事実、リスク要因、反対材料、追加確認事項を記録しましょう。</p>
+ <div class="grid">
+  <div class="mini"><label for="portfolioFacts"><b>観測事実・配分の特徴</b></label><textarea id="portfolioFacts" rows="3" placeholder="資産区分ごとの比率、相関の観測期間、価格変化など。"></textarea></div>
+  <div class="mini"><label for="portfolioHypothesis"><b>分散・集中に関する仮説</b></label><textarea id="portfolioHypothesis" rows="3" placeholder="どの要因への依存が大きいか。複数の可能性を記述。"></textarea></div>
+  <div class="mini"><label for="portfolioCounter"><b>反対材料・ストレス要因</b></label><textarea id="portfolioCounter" rows="3" placeholder="相関上昇、金利・為替・流動性・信用などの変化。"></textarea></div>
+  <div class="mini"><label for="portfolioLimits"><b>データの限界・追加確認</b></label><textarea id="portfolioLimits" rows="3" placeholder="観測期間、データ頻度、手数料・税・換金性など不足情報。"></textarea></div>
+ </div>
+ <div class="lab-top"><button onclick="savePortfolioLab()">分析メモを保存</button><button class="secondary" onclick="showPortfolioChecklist()">分析チェックポイント</button><button class="secondary" onclick="resetPortfolioLab()">入力をクリア</button><span id="portfolioStatus" class="small muted" aria-live="polite"></span></div>
+ <div id="portfolioChecklist" class="mini hidden"></div><h3>保存した分析履歴</h3><div id="portfolioHistory" class="mini"></div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>市場流動性・信用環境・金融システム分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="liquidity56" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">LIQUIDITY · CREDIT CONDITIONS · FINANCIAL SYSTEM</div>
+  <h2>市場流動性・信用環境・金融システム分析ラボ</h2>
+  <p class="muted">中央銀行の政策、金融機関の資金仲介、企業・家計の信用環境、債券市場の変化をつなげて理解するための総合学習ラボです。</p>
+  <div class="callout"><b>学習上の注意：</b>表示される国・機関・数値・事例はすべて架空の教材用データです。実際の市場状況、金融機関の健全性、将来予測を示すものではありません。現実の投資・借入・金融取引の判断には使用しないでください。</div>
+
+  <h3>① 金融システムの全体像</h3>
+  <div id="liquidity56Flow" class="grid"></div>
+  <h3>② 重要概念ライブラリ</h3>
+  <p class="small muted">項目を選択すると、定義・伝達経路・読み違えやすい点を確認できます。</p>
+  <div id="liquidity56Concepts" class="grid"></div>
+  <div id="liquidity56ConceptDetail" class="mini"></div>
+
+  <h3>③ 架空データ・信用環境ダッシュボード</h3>
+  <div class="lab-top">
+   <label for="liquidity56Scenario"><b>教材シナリオ</b></label>
+   <select id="liquidity56Scenario" onchange="renderLiquidity56Scenario()">
+    <option value="0">A｜金融環境が緩やかに緩和</option>
+    <option value="1">B｜信用環境が引き締まる</option>
+    <option value="2">C｜市場流動性が一時的に低下</option>
+    <option value="3">D｜資金調達コストが急上昇</option>
+   </select><span class="pill">架空データ</span>
+  </div>
+  <div id="liquidity56ScenarioInfo" class="mini"></div>
+  <div id="liquidity56Metrics" class="grid"></div>
+  <div id="liquidity56Interpretation" class="mini"></div>
+
+  <h3>④ 債券市場・信用スプレッドの読み方</h3>
+  <div id="liquidity56BondLab" class="mini"></div>
+  <h3>⑤ 金融政策から実体経済への伝達経路</h3>
+  <div id="liquidity56Transmission" class="grid"></div>
+  <h3>⑥ ストレスシナリオ演習</h3>
+  <div id="liquidity56Stress" class="grid"></div>
+
+  <h3>⑦ 理解度チェック</h3>
+  <div id="liquidity56Quiz" class="mini"></div>
+  <div id="liquidity56Feedback" class="mini hidden" aria-live="polite"></div>
+
+  <h3>⑧ 金融環境分析レポート</h3>
+  <p class="small muted">数値の変化と、その背景についての仮説を分けて記録しましょう。</p>
+  <div class="master50-report-grid">
+   <div><label class="field-label" for="liquidity56Facts">A. 架空データから確認できる事実</label><textarea id="liquidity56Facts" placeholder="金利、信用スプレッド、貸出姿勢、売買の厚みなど"></textarea></div>
+   <div><label class="field-label" for="liquidity56Mechanism">B. 想定される伝達経路</label><textarea id="liquidity56Mechanism" placeholder="中央銀行・銀行・債券市場・企業・家計のつながり"></textarea></div>
+   <div><label class="field-label" for="liquidity56Hypothesis">C. 金融環境についての仮説</label><textarea id="liquidity56Hypothesis" placeholder="観測事実から考えられる複数の説明"></textarea></div>
+   <div><label class="field-label" for="liquidity56Alternatives">D. 代替説明・反対材料</label><textarea id="liquidity56Alternatives" placeholder="季節性、政策要因、需給、制度変更など"></textarea></div>
+   <div><label class="field-label" for="liquidity56Risks">E. システム上のリスクと限界</label><textarea id="liquidity56Risks" placeholder="満期のずれ、集中、担保、流動性と支払能力の違いなど"></textarea></div>
+   <div><label class="field-label" for="liquidity56Review">F. 追加で確認したい情報</label><textarea id="liquidity56Review" placeholder="公表統計、金融機関資料、制度、時系列など"></textarea></div>
+  </div>
+  <div class="actions">
+   <button class="primary" onclick="saveLiquidity56Report()">分析レポートを保存</button>
+   <button onclick="saveLiquidity56Draft()">下書きを保存</button>
+   <button onclick="resetLiquidity56Draft()">入力欄をクリア</button>
+  </div>
+  <div id="liquidity56Status" class="small muted" aria-live="polite"></div>
+  <h3>⑨ 分析チェックリスト</h3>
+  <div id="liquidity56Checklist" class="grid"></div>
+  <h3>保存した分析履歴</h3>
+  <div id="liquidity56History" class="muted">まだ保存された分析はありません。</div>
+  <p class="small muted">流動性、信用力、支払能力は異なる概念です。市場流動性が低下しても直ちに破綻を意味するわけではなく、逆に市場が活発でも信用リスクが消えるわけではありません。複数の指標と制度的背景を合わせて考えることが重要です。</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

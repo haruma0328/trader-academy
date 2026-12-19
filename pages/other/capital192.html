@@ -1,0 +1,76 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資本配分・ROIC・WACC・経済的利益分析ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="capital192" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">CAPITAL ALLOCATION LAB · ROIC / WACC / ECONOMIC PROFIT</div>
+  <h2>資本配分・ROIC・WACC・経済的利益分析ラボ</h2>
+  <p class="muted">企業が得た資金をどのように事業へ再投資し、資本効率や長期的な事業基盤にどう影響するかを学びます。</p>
+  <div class="notice"><b>教育目的・利用上の注意</b><p>この教材は会計・経営分析の学習用です。投資助言、証券の売買推奨、実在企業の評価や将来予測を行うものではありません。企業・数値・ケースはすべて架空で、計算結果は入力した仮定に依存します。実際の企業では定義・会計基準・事業特性により計算方法が異なる場合があります。</p></div>
+ </div>
+
+ <div class="card">
+  <h3>1. 資本配分（Capital Allocation）とは</h3>
+  <p>企業は事業活動で得た資金や外部から調達した資金を、複数の用途へ配分します。配分の検討では、短期的な会計利益だけでなく、リスク、資金繰り、競争環境、将来の選択肢などを総合的に考えます。</p>
+  <div class="grid-2">
+   <div class="mini-card"><b>事業への再投資</b><p>設備投資、研究開発、人材育成、システム刷新、運転資本など。将来の能力や競争力を支える可能性があります。</p></div>
+   <div class="mini-card"><b>財務基盤の整備</b><p>借入金返済、流動性の確保、財務耐久力の向上など。資金調達環境や返済期限も確認します。</p></div>
+   <div class="mini-card"><b>株主還元</b><p>配当や自己株式取得など。継続性、資金余力、資本政策の目的を確認します。</p></div>
+   <div class="mini-card"><b>事業ポートフォリオ</b><p>新規事業、提携、買収、事業売却など。統合コストや実行リスクも含めて検討します。</p></div>
+  </div>
+  <div class="notice"><b>重要な視点</b><p>「資金を使った」という事実だけでは成果は判断できません。何を目的に、どのようなリスクを取り、どの期間で、どの指標を使って振り返るのかを明確にすることが重要です。</p></div>
+ </div>
+
+ <div class="card">
+  <h3>2. ROIC・WACC・経済的利益の関係</h3>
+  <p><b>ROIC</b>は投下資本に対して事業がどれだけ税引後営業利益を生み出したかを見る指標です。<b>WACC</b>は負債と株主資本などの資本提供者が求める収益率を加重平均した概念です。</p>
+  <div class="notice"><b>学習用の簡略式</b><p><code>ROIC = NOPAT ÷ 投下資本 × 100</code></p><p><code>ROIC − WACC = 資本コストとの差（スプレッド）</code></p><p><code>経済的利益（概算） = NOPAT − 投下資本 × WACC</code></p><p>NOPATは税引後営業利益。実務では平均投下資本の利用や、現金・のれん・リース等の調整方針を明確にします。</p></div>
+  <h4>架空企業の資本効率を計算</h4>
+  <div class="grid-2">
+   <label>NOPAT（百万円）<input id="v192-nopat" type="number" value="120" step="1"></label>
+   <label>投下資本（百万円）<input id="v192-capital" type="number" value="1000" step="1"></label>
+   <label>WACC（%）<input id="v192-wacc" type="number" value="8" step="0.1"></label>
+  </div>
+  <div class="actions"><button onclick="v192CalcROIC()">資本効率を計算</button></div>
+  <div id="v192-roic-result" class="result-box" aria-live="polite">数値を入力して計算してください。</div>
+  <p class="muted">ROICとWACCの差は分析上の一つの視点です。短期的な数値だけで経営の質や企業の将来を断定できません。</p>
+ </div>
+
+ <div class="card">
+  <h3>3. 追加投資の増分ROICを考える</h3>
+  <p>既存事業全体のROICと、新たな投資によって追加的に生じた利益の効率は異なることがあります。ここでは追加投資額と追加NOPATから、単純化した増分ROICを計算します。</p>
+  <div class="grid-2">
+   <label>追加投資額（百万円）<input id="v192-incremental-capital" type="number" value="200" step="1"></label>
+   <label>追加NOPAT（百万円／年）<input id="v192-incremental-nopat" type="number" value="18" step="1"></label>
+   <label>比較用WACC（%）<input id="v192-incremental-wacc" type="number" value="8" step="0.1"></label>
+  </div>
+  <div class="actions"><button onclick="v192CalcIncremental()">増分指標を計算</button></div>
+  <div id="v192-incremental-result" class="result-box" aria-live="polite">架空の追加投資例を入力してください。</div>
+  <div class="notice"><b>解釈上の注意</b><p>増分ROICは単純化した静的な計算です。投資期間、立ち上がり、減価償却、追加運転資本、撤退費用、リスク、将来キャッシュフローなどを含む詳細な評価の代替にはなりません。</p></div>
+ </div>
+
+ <div class="card">
+  <h3>4. 資本配分ケーススタディ</h3>
+  <p>架空企業「ノーススター社」は、限られた資金の使い道を検討しています。数値だけで結論を出さず、目的・リスク・時間軸・検証方法を整理してみましょう。</p>
+  <div class="table-wrap"><table><thead><tr><th>選択肢</th><th>目的の例</th><th>確認したい論点</th></tr></thead><tbody>
+   <tr><td>生産設備の更新</td><td>生産能力・品質・安全性の改善</td><td>稼働率、保守費、導入期間、需要変化</td></tr>
+   <tr><td>研究開発</td><td>製品・技術の選択肢を広げる</td><td>開発段階、失敗可能性、知的財産、評価期間</td></tr>
+   <tr><td>借入金の返済</td><td>財務負担や返済リスクを管理する</td><td>金利条件、返済期限、手元流動性、契約条件</td></tr>
+   <tr><td>人材・教育</td><td>組織能力や業務品質を高める</td><td>定着、育成期間、成果指標、組織文化</td></tr>
+   <tr><td>株主還元</td><td>資本政策に沿った還元を行う</td><td>継続可能性、資金余力、将来投資との両立</td></tr>
+  </tbody></table></div>
+  <label>ケースの検討メモ<textarea id="v192-case-memo" rows="4" placeholder="目的、必要な情報、想定リスク、実施後の検証指標などを記入"></textarea></label>
+ </div>
+
+ <div class="card">
+  <h3>5. 理解度チェック</h3>
+  <div id="v192-quiz">
+   <div class="quiz-question"><b>Q1. ROICの簡略式として適切なのは？</b><label><input type="radio" name="v192q1" value="a"> 売上高 ÷ 従業員数</label><label><input type="radio" name="v192q1" value="b"> NOPAT ÷ 投下資本</label><label><input type="radio" name="v192q1" value="c"> 現金 ÷ 売上高</label></div>
+   <div class="quiz-question"><b>Q2. WACCは何を表す概念？</b><label><input type="radio" name="v192q2" value="a"> 加重平均資本コスト</label><label><input type="radio" name="v192q2" value="b"> 売上成長率</label><label><input type="radio" name="v192q2" value="c"> 在庫回転率</label></div>
+   <div class="quiz-question"><b>Q3. 経済的利益の簡略式は？</b><label><input type="radio" name="v192q3" value="a"> 売上高 − 売上原価</label><label><input type="radio" name="v192q3" value="b"> NOPAT − 投下資本×WACC</label><label><input type="radio" name="v192q3" value="c"> 現金 − 売掛金</label></div>
+   <div class="quiz-question"><b>Q4. 追加投資を検討するときに重要なのは？</b><label><input type="radio" name="v192q4" value="a"> 既存事業の平均値だけを見る</label><label><input type="radio" name="v192q4" value="b"> 目的・リスク・期間・増分効果を確認する</label><label><input type="radio" name="v192q4" value="c"> 投資額が大きいほど必ず良い</label></div>
+   <div class="quiz-question"><b>Q5. 資本配分の分析について適切なのは？</b><label><input type="radio" name="v192q5" value="a"> 一つの指標だけで結論を決める</label><label><input type="radio" name="v192q5" value="b"> 数値・戦略・リスク・時間軸を組み合わせる</label><label><input type="radio" name="v192q5" value="c"> 将来の成果は必ず予測できる</label></div>
+   <div class="actions"><button onclick="v192GradeQuiz()">採点する</button><button class="secondary" onclick="v192Save()">学習データを保存</button><button class="secondary" onclick="v192Load()">保存データを読み込む</button><button class="secondary" onclick="v192Export()">TXTで出力</button></div>
+   <div id="v192-quiz-result" class="result-box" aria-live="polite">全5問。回答後に採点できます。</div>
+   <label>学習メモ<textarea id="v192-memo" rows="4" placeholder="ROIC・WACC・資本配分で理解したことを記録"></textarea></label>
+   <div id="v192-status" class="muted" aria-live="polite"></div>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

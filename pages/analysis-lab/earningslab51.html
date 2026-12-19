@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業研究・決算読解マスターラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="earningslab51" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">FINANCIAL STATEMENTS · EARNINGS READING</div>
+  <h2>企業研究・決算読解マスターラボ</h2>
+  <p class="muted">決算短信・説明資料を読むときの視点を、損益計算書・貸借対照表・キャッシュフロー計算書のつながりから学ぶ統合演習です。</p>
+  <div class="callout"><b>学習上の注意：</b>以下の企業・数値・市場予想・開示内容はすべて架空です。実在企業の分析や将来予測、金融商品の推奨ではありません。数値は単位をそろえ、対象期間・会計基準・一時要因を確認する練習に使ってください。</div>
+  <div class="lab-top"><label for="earn51Company"><b>架空企業を選択</b></label><select id="earn51Company" class="case-select" onchange="renderEarn51Company()"><option value="0">A｜北辰デバイス（電子部品）</option><option value="1">B｜青波クラウド（ソフトウェア）</option><option value="2">C｜大地フーズ（食品）</option></select><span class="pill">3社比較・架空データ</span></div>
+  <div id="earn51Profile" class="mini"></div>
+  <h3>① 決算サマリーを読む</h3><div id="earn51Summary" class="grid"></div>
+  <h3>② 三表連動：損益計算書・貸借対照表・キャッシュフロー</h3>
+  <div class="table-wrap" style="overflow-x:auto"><table class="data-table" style="width:100%;min-width:620px"><thead><tr><th>項目（架空・百万円）</th><th>前期</th><th>当期</th><th>読み取る視点</th></tr></thead><tbody id="earn51Statements"></tbody></table></div>
+  <div class="two" style="margin-top:14px"><div class="mini"><b>三表をつなぐ問い</b><p id="earn51LinkQuestion" class="small muted"></p></div><div class="mini"><b>注意したい読み違い</b><p id="earn51Caution" class="small muted"></p></div></div>
+  <h3>③ 会社予想・外部予想・実績の違い</h3><div id="earn51Guidance" class="grid"></div>
+  <div class="callout small">会社計画は経営陣の前提を含む見通し、外部予想は作成者・更新時点・前提が異なる推計です。比較する際は「いつ時点の数字か」「通期か四半期か」「会計基準・為替前提は同じか」をそろえます。架空の外部予想は市場全体の consensus を表すものではありません。</div>
+  <h3>④ ビジネスモデル・競争力を整理する</h3><div id="earn51Business" class="grid"></div>
+  <h3>⑤ 3社横断・比較演習</h3><div id="earn51Compare" class="mini"></div>
+  <h3>⑥ 決算読解クイズ</h3><div id="earn51Quiz" class="mini"></div><div id="earn51QuizFeedback" class="mini hidden" aria-live="polite" style="margin-top:10px"></div>
+  <h3>⑦ 企業研究レポート</h3><p class="small muted">「良い・悪い」の一言でまとめず、事実、背景仮説、反対材料、追加確認事項を分けて記録します。</p>
+  <div class="master50-report-grid">
+   <div><label class="field-label" for="earn51Facts">A. 決算から確認できた事実</label><textarea id="earn51Facts" placeholder="売上・利益率・資産負債・営業CF・会社計画など"></textarea></div>
+   <div><label class="field-label" for="earn51Drivers">B. 業績変化の要因仮説</label><textarea id="earn51Drivers" placeholder="数量・単価・製品構成・コスト・為替など複数の可能性"></textarea></div>
+   <div><label class="field-label" for="earn51Quality">C. 利益とキャッシュの質</label><textarea id="earn51Quality" placeholder="運転資本、設備投資、減価償却、一時損益など"></textarea></div>
+   <div><label class="field-label" for="earn51Risks">D. 反対材料・リスク</label><textarea id="earn51Risks" placeholder="顧客集中、競争、在庫、負債、継続性、開示の限界など"></textarea></div>
+   <div><label class="field-label" for="earn51Next">E. 追加で確認したい資料・指標</label><textarea id="earn51Next" placeholder="注記、セグメント、受注、解約率、棚卸資産など"></textarea></div>
+   <div><label class="field-label" for="earn51Review">F. 今回の学び・見直し条件</label><textarea id="earn51Review" placeholder="どの事実が変われば仮説を見直すか"></textarea></div>
+  </div>
+  <div class="lab-actions"><button onclick="saveEarn51Report()">企業研究レポートを保存</button><button onclick="resetEarn51Draft()">入力欄をクリア</button><span id="earn51Status" class="small muted" aria-live="polite"></span></div>
+  <h3>⑧ 決算読解セルフチェック</h3><div class="grid" id="earn51Checklist"></div>
+  <h3>保存した企業研究履歴</h3><div id="earn51History" class="muted">まだ保存された分析はありません。</div>
+  <p class="small muted">本ラボは会計・企業開示の読み方を学ぶ教材です。架空データのみを使用し、実際の投資判断や売買行動を推奨しません。</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分析振り返りコーチ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="aiadvisor" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">ANALYSIS COACH · STRUCTURED FEEDBACK</div>
+  <h2>分析振り返りコーチ</h2>
+  <p class="muted">自分の分析文を入力すると、根拠・複数仮説・反対材料・追加確認事項などの観点から振り返りを支援します。答えを決めつけるのではなく、考え方の抜けを見つけるための学習コーチです。</p>
+  <div class="callout"><b>機能について：</b>このバージョンは外部AIやAPIには接続せず、入力文の構成・キーワードをもとにしたローカルのルール型フィードバックを行います。文章の正確性や投資判断を保証するものではありません。入力内容はこのブラウザ内で処理され、分析結果を保存した場合も端末内に保存されます。</div>
+  <div class="lab-top"><label for="advisorFocus"><b>分析テーマ</b></label><select id="advisorFocus"><option value="integrated">チャート × ファンダメンタルズ</option><option value="market">総合マーケット・セクター分析</option><option value="chart">チャート分析</option><option value="fund">ファンダメンタルズ分析</option><option value="general">自由分析・総合レポート</option></select></div>
+  <label for="advisorText"><b>分析レポートを入力</b></label>
+  <textarea id="advisorText" rows="11" style="width:100%;margin-top:8px;background:#FFF8EC;color:#1E2A3A;border:1px solid #E7D8C3;border-radius:10px;padding:12px" placeholder="例：売上成長率は前年同期比で上昇している。一方、営業CFは純利益を下回っており、運転資本の変化を確認したい。チャートでは高値圏で値幅が縮小しているが、方向性はまだ確定していない。決算発表日と出来高の変化を追加で確認する。"></textarea>
+  <div class="lab-top"><button onclick="runAdvisorReview()">分析をレビュー</button><button onclick="loadAdvisorIntegrated()">統合分析メモを読み込む</button><button onclick="loadAdvisorMarket()">市場分析レポートを読み込む</button><button onclick="clearAdvisor()">クリア</button></div>
+  <div id="advisorOutput" aria-live="polite"></div>
+  <div id="advisorHistory" class="mini" style="margin-top:14px"></div>
+  <h3>分析力を高める5つの問い</h3>
+  <div class="grid">
+   <div class="mini"><b>1. 事実と解釈を分けた？</b><p class="small muted">数値や価格の観察と、自分の推測が混ざっていないか。</p></div>
+   <div class="mini"><b>2. 別の説明はある？</b><p class="small muted">同じ値動きや数値を説明できる別の仮説を考えたか。</p></div>
+   <div class="mini"><b>3. 反対材料は？</b><p class="small muted">自分の仮説と矛盾するデータを探したか。</p></div>
+   <div class="mini"><b>4. 時間軸は一致？</b><p class="small muted">日次チャートと四半期決算など、期間の違いを意識したか。</p></div>
+   <div class="mini"><b>5. 次に何を調べる？</b><p class="small muted">仮説を確かめるための具体的な情報を挙げたか。</p></div>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,509 @@
+{
+  "generatedAt": "2026-12-19T09:49:39.275Z",
+  "source": "index.html",
+  "pageCount": 99,
+  "categories": {
+    "curriculum": 2,
+    "other": 26,
+    "lesson": 41,
+    "analysis-lab": 20,
+    "learning-support": 10
+  },
+  "pages": [
+    {
+      "id": "course",
+      "category": "curriculum",
+      "file": "pages/curriculum/course.html"
+    },
+    {
+      "id": "capital192",
+      "category": "other",
+      "file": "pages/other/capital192.html"
+    },
+    {
+      "id": "l49",
+      "category": "lesson",
+      "file": "pages/lesson/l49.html"
+    },
+    {
+      "id": "l51",
+      "category": "lesson",
+      "file": "pages/lesson/l51.html"
+    },
+    {
+      "id": "l53",
+      "category": "lesson",
+      "file": "pages/lesson/l53.html"
+    },
+    {
+      "id": "l54",
+      "category": "lesson",
+      "file": "pages/lesson/l54.html"
+    },
+    {
+      "id": "l55",
+      "category": "lesson",
+      "file": "pages/lesson/l55.html"
+    },
+    {
+      "id": "l1",
+      "category": "lesson",
+      "file": "pages/lesson/l1.html"
+    },
+    {
+      "id": "l3",
+      "category": "lesson",
+      "file": "pages/lesson/l3.html"
+    },
+    {
+      "id": "l56",
+      "category": "lesson",
+      "file": "pages/lesson/l56.html"
+    },
+    {
+      "id": "l57",
+      "category": "lesson",
+      "file": "pages/lesson/l57.html"
+    },
+    {
+      "id": "l4",
+      "category": "lesson",
+      "file": "pages/lesson/l4.html"
+    },
+    {
+      "id": "l5",
+      "category": "lesson",
+      "file": "pages/lesson/l5.html"
+    },
+    {
+      "id": "l7",
+      "category": "lesson",
+      "file": "pages/lesson/l7.html"
+    },
+    {
+      "id": "l10",
+      "category": "lesson",
+      "file": "pages/lesson/l10.html"
+    },
+    {
+      "id": "l15",
+      "category": "lesson",
+      "file": "pages/lesson/l15.html"
+    },
+    {
+      "id": "l11",
+      "category": "lesson",
+      "file": "pages/lesson/l11.html"
+    },
+    {
+      "id": "l12",
+      "category": "lesson",
+      "file": "pages/lesson/l12.html"
+    },
+    {
+      "id": "l13",
+      "category": "lesson",
+      "file": "pages/lesson/l13.html"
+    },
+    {
+      "id": "l19",
+      "category": "lesson",
+      "file": "pages/lesson/l19.html"
+    },
+    {
+      "id": "l20",
+      "category": "lesson",
+      "file": "pages/lesson/l20.html"
+    },
+    {
+      "id": "l21",
+      "category": "lesson",
+      "file": "pages/lesson/l21.html"
+    },
+    {
+      "id": "l22",
+      "category": "lesson",
+      "file": "pages/lesson/l22.html"
+    },
+    {
+      "id": "l24",
+      "category": "lesson",
+      "file": "pages/lesson/l24.html"
+    },
+    {
+      "id": "l25",
+      "category": "lesson",
+      "file": "pages/lesson/l25.html"
+    },
+    {
+      "id": "l26",
+      "category": "lesson",
+      "file": "pages/lesson/l26.html"
+    },
+    {
+      "id": "l58",
+      "category": "lesson",
+      "file": "pages/lesson/l58.html"
+    },
+    {
+      "id": "l29",
+      "category": "lesson",
+      "file": "pages/lesson/l29.html"
+    },
+    {
+      "id": "l30",
+      "category": "lesson",
+      "file": "pages/lesson/l30.html"
+    },
+    {
+      "id": "l32",
+      "category": "lesson",
+      "file": "pages/lesson/l32.html"
+    },
+    {
+      "id": "l33",
+      "category": "lesson",
+      "file": "pages/lesson/l33.html"
+    },
+    {
+      "id": "l59",
+      "category": "lesson",
+      "file": "pages/lesson/l59.html"
+    },
+    {
+      "id": "l34",
+      "category": "lesson",
+      "file": "pages/lesson/l34.html"
+    },
+    {
+      "id": "l35",
+      "category": "lesson",
+      "file": "pages/lesson/l35.html"
+    },
+    {
+      "id": "l36",
+      "category": "lesson",
+      "file": "pages/lesson/l36.html"
+    },
+    {
+      "id": "l38",
+      "category": "lesson",
+      "file": "pages/lesson/l38.html"
+    },
+    {
+      "id": "l39",
+      "category": "lesson",
+      "file": "pages/lesson/l39.html"
+    },
+    {
+      "id": "l41",
+      "category": "lesson",
+      "file": "pages/lesson/l41.html"
+    },
+    {
+      "id": "l42",
+      "category": "lesson",
+      "file": "pages/lesson/l42.html"
+    },
+    {
+      "id": "l44",
+      "category": "lesson",
+      "file": "pages/lesson/l44.html"
+    },
+    {
+      "id": "l45",
+      "category": "lesson",
+      "file": "pages/lesson/l45.html"
+    },
+    {
+      "id": "l60",
+      "category": "lesson",
+      "file": "pages/lesson/l60.html"
+    },
+    {
+      "id": "l47",
+      "category": "lesson",
+      "file": "pages/lesson/l47.html"
+    },
+    {
+      "id": "moat250",
+      "category": "other",
+      "file": "pages/other/moat250.html"
+    },
+    {
+      "id": "quality194",
+      "category": "other",
+      "file": "pages/other/quality194.html"
+    },
+    {
+      "id": "governance102",
+      "category": "other",
+      "file": "pages/other/governance102.html"
+    },
+    {
+      "id": "ma105",
+      "category": "other",
+      "file": "pages/other/ma105.html"
+    },
+    {
+      "id": "revenue135",
+      "category": "other",
+      "file": "pages/other/revenue135.html"
+    },
+    {
+      "id": "tax136",
+      "category": "other",
+      "file": "pages/other/tax136.html"
+    },
+    {
+      "id": "contingent139",
+      "category": "other",
+      "file": "pages/other/contingent139.html"
+    },
+    {
+      "id": "equitycomp141",
+      "category": "other",
+      "file": "pages/other/equitycomp141.html"
+    },
+    {
+      "id": "fx142",
+      "category": "other",
+      "file": "pages/other/fx142.html"
+    },
+    {
+      "id": "impair143",
+      "category": "other",
+      "file": "pages/other/impair143.html"
+    },
+    {
+      "id": "dcf160",
+      "category": "other",
+      "file": "pages/other/dcf160.html"
+    },
+    {
+      "id": "cashFlow179",
+      "category": "other",
+      "file": "pages/other/cashFlow179.html"
+    },
+    {
+      "id": "forecast197",
+      "category": "other",
+      "file": "pages/other/forecast197.html"
+    },
+    {
+      "id": "companylab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/companylab.html"
+    },
+    {
+      "id": "integratedlab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/integratedlab.html"
+    },
+    {
+      "id": "marketlab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/marketlab.html"
+    },
+    {
+      "id": "sectorlab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/sectorlab.html"
+    },
+    {
+      "id": "macrolab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/macrolab.html"
+    },
+    {
+      "id": "participantlab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/participantlab.html"
+    },
+    {
+      "id": "portfoliolab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/portfoliolab.html"
+    },
+    {
+      "id": "riskpsychlab",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/riskpsychlab.html"
+    },
+    {
+      "id": "mastercase50",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/mastercase50.html"
+    },
+    {
+      "id": "earningslab51",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/earningslab51.html"
+    },
+    {
+      "id": "competitive52",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/competitive52.html"
+    },
+    {
+      "id": "liquidity56",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/liquidity56.html"
+    },
+    {
+      "id": "valuation58",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/valuation58.html"
+    },
+    {
+      "id": "audit59",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/audit59.html"
+    },
+    {
+      "id": "management61",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/management61.html"
+    },
+    {
+      "id": "risk62",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/risk62.html"
+    },
+    {
+      "id": "financial63",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/financial63.html"
+    },
+    {
+      "id": "report69",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/report69.html"
+    },
+    {
+      "id": "aiadvisor",
+      "category": "other",
+      "file": "pages/other/aiadvisor.html"
+    },
+    {
+      "id": "simulator",
+      "category": "other",
+      "file": "pages/other/simulator.html"
+    },
+    {
+      "id": "chartatlas",
+      "category": "other",
+      "file": "pages/other/chartatlas.html"
+    },
+    {
+      "id": "casestudy",
+      "category": "other",
+      "file": "pages/other/casestudy.html"
+    },
+    {
+      "id": "disclosure203",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/disclosure203.html"
+    },
+    {
+      "id": "crisis189",
+      "category": "analysis-lab",
+      "file": "pages/analysis-lab/crisis189.html"
+    },
+    {
+      "id": "statistics210",
+      "category": "other",
+      "file": "pages/other/statistics210.html"
+    },
+    {
+      "id": "earnings212",
+      "category": "other",
+      "file": "pages/other/earnings212.html"
+    },
+    {
+      "id": "market215",
+      "category": "other",
+      "file": "pages/other/market215.html"
+    },
+    {
+      "id": "market217",
+      "category": "other",
+      "file": "pages/other/market217.html"
+    },
+    {
+      "id": "hypothesis223",
+      "category": "other",
+      "file": "pages/other/hypothesis223.html"
+    },
+    {
+      "id": "challenge229",
+      "category": "other",
+      "file": "pages/other/challenge229.html"
+    },
+    {
+      "id": "dataQuality266",
+      "category": "other",
+      "file": "pages/other/dataQuality266.html"
+    },
+    {
+      "id": "userGuide303",
+      "category": "other",
+      "file": "pages/other/userGuide303.html"
+    },
+    {
+      "id": "practice",
+      "category": "learning-support",
+      "file": "pages/learning-support/practice.html"
+    },
+    {
+      "id": "chartlab",
+      "category": "learning-support",
+      "file": "pages/learning-support/chartlab.html"
+    },
+    {
+      "id": "capstone",
+      "category": "learning-support",
+      "file": "pages/learning-support/capstone.html"
+    },
+    {
+      "id": "scenario42",
+      "category": "learning-support",
+      "file": "pages/learning-support/scenario42.html"
+    },
+    {
+      "id": "graduation",
+      "category": "learning-support",
+      "file": "pages/learning-support/graduation.html"
+    },
+    {
+      "id": "glossary",
+      "category": "learning-support",
+      "file": "pages/learning-support/glossary.html"
+    },
+    {
+      "id": "review",
+      "category": "learning-support",
+      "file": "pages/learning-support/review.html"
+    },
+    {
+      "id": "mastery",
+      "category": "curriculum",
+      "file": "pages/curriculum/mastery.html"
+    },
+    {
+      "id": "account",
+      "category": "learning-support",
+      "file": "pages/learning-support/account.html"
+    },
+    {
+      "id": "coach",
+      "category": "learning-support",
+      "file": "pages/learning-support/coach.html"
+    },
+    {
+      "id": "dashboard",
+      "category": "learning-support",
+      "file": "pages/learning-support/dashboard.html"
+    }
+  ]
+}

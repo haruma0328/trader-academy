@@ -1,0 +1,90 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業分析・総合リサーチレポート作成システム | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="report69" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">RESEARCH REPORT STUDIO</div>
+  <h2>企業分析・総合リサーチレポート作成システム</h2>
+  <p class="muted">これまで学んだ事業分析・業界構造・競争優位性・財務・リスク・シナリオ検証を、一つの読みやすいレポートに統合する演習です。</p>
+  <div class="callout"><b>学習用シミュレーション：</b>このシステムでは架空企業・架空データのみを扱います。実在企業の評価、投資判断、売買の推奨を行うものではありません。入力内容は分析の整理と文章構成を練習するためのものです。</div>
+ </div>
+ <div class="card">
+  <h3>01｜レポート基本情報</h3>
+  <div class="r69-grid">
+   <label>レポートタイトル<input id="r69Title" value="企業分析・総合リサーチレポート"></label>
+   <label>対象企業（架空企業のみ）<input id="r69Company" value="青空テクノロジー（架空）"></label>
+   <label>分析基準日<input id="r69Date" type="date"></label>
+   <label>分析対象期間<input id="r69Period" placeholder="例：教材ケース内の直近3会計年度"></label>
+   <label>分析者・学習メモ<input id="r69Author" placeholder="任意"></label>
+   <label>レポートの目的<select id="r69Purpose"><option>事業構造の理解</option><option>財務情報の読み解き</option><option>競争環境の整理</option><option>リスクと耐久力の検証</option><option>複数分野の統合学習</option></select></label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>02｜統合リサーチ本文</h3>
+  <p class="small muted">各欄には「確認できた事実」「自分の解釈」「まだ分からないこと」を分けて記録しましょう。教材の根拠がない数値や事実は作らず、「未確認」と明記してください。</p>
+  <div class="r69-sections">
+   <label><b>① エグゼクティブ・サマリー</b><span>分析の目的、重要な観察事項、主な不確実性を短く整理</span><textarea id="r69Executive" rows="4" placeholder="このレポートで確認したこと／重要な論点／結論を保留している理由"></textarea></label>
+   <label><b>② 事業モデル・収益構造</b><span>顧客、提供価値、収益源、コスト構造、継続性</span><textarea id="r69Business" rows="5" placeholder="誰に何を提供し、どのように収益が生まれるか。依存関係や未確認事項も記録。"></textarea></label>
+   <label><b>③ 業界環境・競争ポジション</b><span>市場構造、競争要因、参入障壁、代替、顧客・供給者との関係</span><textarea id="r69Industry" rows="5" placeholder="業界の構造的特徴、競争圧力、企業固有の位置づけを整理。"></textarea></label>
+   <label><b>④ 競争優位性・持続可能性</b><span>優位性の源泉、模倣可能性、維持に必要な条件</span><textarea id="r69Moat" rows="5" placeholder="優位性が存在すると考える根拠、崩れる可能性、追加検証したい点。"></textarea></label>
+   <label><b>⑤ 財務・会計の読み解き</b><span>収益性、資本効率、キャッシュ創出、財務健全性、会計上の留意点</span><textarea id="r69Financial" rows="5" placeholder="教材データで確認できた傾向と、その解釈の限界を記録。数値がない場合は未確認とする。"></textarea></label>
+   <label><b>⑥ リスク・事業耐久力</b><span>事業、財務、外部環境、運営、情報品質に関するリスク</span><textarea id="r69Risk" rows="5" placeholder="リスク要因、影響を受ける領域、緩和要因、未確認事項。"></textarea></label>
+   <label><b>⑦ シナリオ・仮説検証</b><span>複数の可能性、前提条件、仮説を見直すきっかけ</span><textarea id="r69Scenario" rows="5" placeholder="基準・上振れ・下振れなど複数の仮説を、予測ではなく条件付きの学習ケースとして整理。"></textarea></label>
+   <label><b>⑧ 情報源・データ品質</b><span>資料名、対象期間、定義、比較可能性、欠落・偏り</span><textarea id="r69Sources" rows="5" placeholder="利用した教材資料、データの出所、対象期間、定義の違い、確認できていない情報。"></textarea></label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>03｜反証・不確実性レビュー</h3>
+  <div class="r69-grid">
+   <label>最も重要な仮説<textarea id="r69Hypothesis" rows="3" placeholder="現時点で検証したい中心仮説"></textarea></label>
+   <label>仮説に反する情報・別解釈<textarea id="r69Counter" rows="3" placeholder="仮説と矛盾する可能性、別の説明、見落とし"></textarea></label>
+   <label>追加で必要な情報<textarea id="r69Missing" rows="3" placeholder="判断を保留する理由、追加で確認したい資料"></textarea></label>
+   <label>分析上の限界<textarea id="r69Limit" rows="3" placeholder="データの制約、比較上の注意、前提条件"></textarea></label>
+  </div>
+  <div class="r69-checklist">
+   <h4>提出前セルフレビュー</h4>
+   <label><input type="checkbox" id="r69CheckFact"> 事実と解釈を区別した</label>
+   <label><input type="checkbox" id="r69CheckSource"> 情報源・対象期間を記録した</label>
+   <label><input type="checkbox" id="r69CheckCounter"> 反証や別解釈を検討した</label>
+   <label><input type="checkbox" id="r69CheckUnknown"> 未確認事項を明記した</label>
+   <label><input type="checkbox" id="r69CheckNoAdvice"> 点数や仮説を売買判断・将来予測として表現していない</label>
+  </div>
+ </div>
+ <div class="card">
+  <h3>04｜統合分析レポートとの連携</h3>
+  <p class="small muted">同じブラウザで統合分析レポートを作成・保存している場合、その内容を参考欄に読み込めます。読み込み後は必要な部分を本文へ整理してください。</p>
+  <button type="button" class="secondary" onclick="r69LoadV68()">保存済みの統合分析レポートを読み込む</button>
+  <div id="r69V68Preview" class="r69-preview">保存済みの統合分析レポートはまだ読み込まれていません。</div>
+ </div>
+ <div class="card">
+  <h3>05｜レポート生成・保存</h3>
+  <div class="r69-actions">
+   <button type="button" onclick="r69Generate()">レポートを生成・プレビュー</button>
+   <button type="button" class="secondary" onclick="r69SaveDraft()">下書きを保存</button>
+   <button type="button" class="secondary" onclick="r69SaveHistory()">完成版を履歴に保存</button>
+   <button type="button" class="secondary" onclick="r69Download()">テキストファイルで出力</button>
+   <button type="button" class="secondary" onclick="r69Copy()">レポートをコピー</button>
+  </div>
+  <p id="r69Status" class="small muted" aria-live="polite">入力内容はこのブラウザ内に保存できます。</p>
+  <pre id="r69Preview" class="r69-report">「レポートを生成・プレビュー」を押すと、入力内容を統合したレポートが表示されます。</pre>
+ </div>
+ <div class="card">
+  <h3>06｜レポート履歴</h3>
+  <p class="small muted">保存したレポートを読み込み、過去の分析構成や仮説の変化を振り返れます。</p>
+  <div id="r69History" class="r69-history">保存されたレポートはありません。</div>
+  <button type="button" class="secondary" onclick="r69ClearHistory()">レポート履歴を消去</button>
+ </div>
+ <div class="card">
+  <h3>07｜理解度チェック</h3>
+  <div class="r69-quiz">
+   <p><b>Q1. レポートで事実と解釈を分ける主な理由は？</b></p>
+   <label><input type="radio" name="r69q1" value="a"> 根拠と自分の推論を区別し、検証可能性を高めるため</label><br>
+   <label><input type="radio" name="r69q1" value="b"> 文章を長く見せるため</label>
+   <p><b>Q2. 根拠資料が見つからない情報は？</b></p>
+   <label><input type="radio" name="r69q2" value="a"> 一般的な数字を当てはめて埋める</label><br>
+   <label><input type="radio" name="r69q2" value="b"> 未確認と明記し、追加確認事項にする</label>
+   <p><b>Q3. 仮説の検証で重要なのは？</b></p>
+   <label><input type="radio" name="r69q3" value="a"> 仮説に合う情報だけを集める</label><br>
+   <label><input type="radio" name="r69q3" value="b"> 反証や別の説明も検討する</label>
+  </div>
+  <button type="button" onclick="r69GradeQuiz()">採点する</button>
+  <div id="r69QuizResult" class="r69-preview" aria-live="polite"></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

@@ -1,0 +1,121 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学習プロフィール | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="account" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">LEARNER PROFILE · CONSISTENCY TRACKER</div>
+  <h2>学習プロフィール</h2>
+  <p class="muted">学習した日を記録し、継続状況を見える化します。レッスン完了・クイズ回答・弱点トレーニング・分析レポート保存などの学習操作を行うと、その日が学習日として記録されます。</p>
+  <div class="grid">
+   <div class="card span5">
+    <h3>プロフィール設定</h3>
+    <label class="field-label" for="learnerName">表示名</label>
+    <input id="learnerName" class="profile-input" maxlength="24" placeholder="例：TRADER learner">
+    <div style="margin-top:12px"><button type="button" data-ta-action="save-profile">プロフィールを保存</button></div>
+    <p class="small muted" id="profileSavedMsg">表示名はこのブラウザ内に保存されます。</p>
+    <div class="callout small">表示名と学習記録はこのブラウザ内に保存されます。端末間の同期には現在対応していないため、別の端末では表示されません。</div>
+   </div>
+   <div class="card span7">
+    <h3 id="learnerGreeting">学習の記録</h3>
+    <div class="profile-grid">
+     <div class="stat-tile"><span class="muted small">現在の連続学習</span><span class="num" id="currentStreak">0日</span></div>
+     <div class="stat-tile"><span class="muted small">最長連続記録</span><span class="num" id="bestStreak">0日</span></div>
+     <div class="stat-tile"><span class="muted small">累計学習日数</span><span class="num" id="totalStudyDays">0日</span></div>
+     <div class="stat-tile"><span class="muted small">今月の学習日数</span><span class="num" id="monthStudyDays">0日</span></div>
+    </div>
+    <div class="small muted" id="streakMessage">今日の学習を始めると、ここに記録されます。</div>
+   </div>
+  </div>
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+    <h3 style="margin:0">学習カレンダー</h3>
+    <span class="small muted" id="calendarMonthLabel"></span>
+   </div>
+   <div class="streak-legend"><span>■ 学習した日</span><span>□ 学習していない日</span><span>青枠：今日</span></div>
+   <div class="streak-calendar" id="streakCalendar"></div>
+  </div>
+  <div class="card">
+   <div class="eyebrow">WEEKLY LEARNING GOAL · CONSISTENCY PLAN</div>
+   <h3>週間学習目標</h3>
+   <p class="muted small">「週に何日学習するか」を自分で設定できます。学習日数は既存の学習カレンダーと連動し、学習した日を自動で集計します。学習時間や理解度を推測して表示することはありません。</p>
+   <div class="goal-controls">
+    <label class="field-label" for="weeklyGoal">目標学習日数</label>
+    <select id="weeklyGoal" class="profile-input">
+     <option value="3">週3日</option><option value="4">週4日</option><option value="5" selected>週5日</option><option value="6">週6日</option><option value="7">週7日</option>
+    </select>
+   </div>
+   <div class="goal-summary">
+    <div><div class="small muted" id="weeklyGoalLabel">今週の学習日数</div><div class="stat" id="weeklyGoalCount">0 / 5日</div></div>
+    <div class="goal-percent" id="weeklyGoalPercent">0%</div>
+   </div>
+   <div class="progress"><i id="weeklyGoalBar" style="width:0%"></i></div>
+   <div class="weekly-days" id="weeklyGoalDays"></div>
+   <p class="small muted" id="weeklyGoalMessage">今週の学習を始めましょう。</p>
+  </div>
+  <div class="card">
+   <div class="eyebrow">STUDY TIME · PERSONAL GROWTH</div>
+   <h3>学習時間トラッカー</h3>
+   <p class="small muted">学習を始めるときにタイマーを開始し、終わったら停止してください。実際にタイマーで計測した時間だけを集計します。バックグラウンドでの滞在時間を学習時間として推測することはありません。</p>
+   <div class="profile-grid">
+    <div class="stat-tile"><span class="muted small">今日の学習時間</span><span class="num" id="studyTimeToday">0分</span></div>
+    <div class="stat-tile"><span class="muted small">今週の学習時間</span><span class="num" id="studyTimeWeek">0分</span></div>
+    <div class="stat-tile"><span class="muted small">今月の学習時間</span><span class="num" id="studyTimeMonth">0分</span></div>
+    <div class="stat-tile"><span class="muted small">累計学習時間</span><span class="num" id="studyTimeTotal">0分</span></div>
+   </div>
+   <div class="callout" style="margin-top:14px">
+    <div class="small muted">計測中のセッション</div>
+    <div class="stat" id="studyTimerDisplay">00:00:00</div>
+    <div class="small muted" id="studyTimerStatus">タイマーは停止中です。</div>
+    <button id="studyTimerButton" type="button" data-ta-action="toggle-study-timer" style="margin-top:10px">学習タイマーを開始</button>
+   </div>
+   <h4 style="margin:18px 0 8px">直近7日間の学習時間</h4>
+   <div id="studyTimeChart" class="mini"></div>
+   <h4 style="margin:18px 0 8px">ステージ別テストの成長記録</h4>
+   <p class="small muted">各ステージの直近2回のスコアを比較します。2回目の受験後から変化が表示されます。</p>
+   <div id="stageScoreTrends" class="mini">まだ比較できる受験履歴がありません。</div>
+  </div>
+  <div class="card" id="cloudReadinessCard">
+   <div class="eyebrow">DATA STORAGE · YOUR LEARNING DATA</div>
+   <h3>学習データの保存について</h3>
+   <div class="profile-grid">
+    <div class="stat-tile"><span class="small muted">保存場所</span><span class="num" style="font-size:1.05rem">この端末のブラウザ</span></div>
+    <div class="stat-tile"><span class="small muted">端末間の同期</span><span class="num" id="cloudConnectionState" style="font-size:1.05rem">未対応</span></div>
+    <div class="stat-tile"><span class="small muted">保存されている項目</span><span class="num" id="cloudLocalKeyCount">-</span></div>
+    <div class="stat-tile"><span class="small muted">データ容量の目安</span><span class="num" id="cloudLocalDataSize">-</span></div>
+   </div>
+   <div class="callout small" style="margin-top:12px"><b>大切なお知らせ：</b>学習データはこの端末のブラウザの中に保存されています。別の端末や別のブラウザでは引き継がれないため、端末を変えるときや記録を残したいときは、下の「学習データのバックアップ」から書き出して保管してください。</div>
+   <details class="cloud-details">
+    <summary>今後の予定について（ログイン・端末間同期）</summary>
+    <div class="small muted" id="cloudReadinessChecklist">
+     <div>○ ログイン機能の追加</div>
+     <div>○ 複数端末での学習データ同期</div>
+     <div>○ 今のデータを新しい仕組みへ引き継ぐ方法</div>
+     <div>○ ログアウト時の安全な処理</div>
+    </div>
+    <p class="small muted">対応時期は未定です。それまではバックアップの書き出しでデータを保管できます。</p>
+   </details>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="secondary" onclick="renderCloudReadiness()">保存データを確認する</button>
+   </div>
+   <p class="small muted" id="cloudReadinessMessage" aria-live="polite">ボタンを押すと、保存されている項目数と容量の目安を確認できます。外部への送信は行いません。</p>
+  </div>
+  <div class="card">
+   <div class="eyebrow">DATA PORTABILITY · BACKUP & RESTORE</div>
+   <h3>学習データのバックアップ</h3>
+   <p class="small muted">レッスン進捗、クイズ成績、復習リスト、学習カレンダー、プロフィール、学習時間の記録、ステージ別テスト履歴、分析レポートなど、TRADER ACADEMYの保存データをJSONファイルとして書き出せます。</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0">
+    <button type="button" data-ta-action="export-learning-backup">バックアップを書き出す</button>
+    <button class="secondary" onclick="document.getElementById('backupImportFile').click()">バックアップを読み込む</button>
+    <input id="backupImportFile" type="file" accept=".json,application/json" style="display:none" onchange="importLearningBackup(event)">
+   </div>
+   <div class="callout small">復元すると、現在の学習データはバックアップ内のデータに置き換わります。大切な現在データがある場合は、先にバックアップを書き出してください。</div>
+   <div class="small muted" id="backupStatus" aria-live="polite">最終バックアップの日時は、このブラウザ内には記録されません。</div>
+  </div>
+  <div class="card">
+   <h3>連続学習のルール</h3>
+   <ul class="small muted">
+    <li>同じ日に何回学習しても、学習日数は1日として数えます。</li>
+    <li>連続学習は、日付が連続している学習日を数えます。</li>
+    <li>今日まだ学習していない場合、昨日までの連続記録を表示します。</li>
+    <li>学習履歴はこのブラウザのローカル保存です。ブラウザデータを消去すると失われる場合があります。</li>
+   </ul>
+  </div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

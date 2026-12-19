@@ -1,0 +1,4 @@
+
+body.ta-route-mode .view.hidden{display:none!important}
+body.ta-route-mode .view:not(.hidden){display:block!important}
+body.ta-route-mode #taHomeCatalog{display:none!important}

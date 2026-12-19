@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>総合実践・マーケット分析統合ラボ | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="mastercase50" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">CAPSTONE INTEGRATION · SYNTHETIC MARKET CASES</div>
+  <h2>総合実践・マーケット分析統合ラボ</h2>
+  <p class="muted">マクロ環境・市場内部・セクター・企業財務・バリュエーション・チャート・資金循環・リスク・投資心理を一つのケースに統合し、根拠と不確実性を整理する総合演習です。</p>
+  <div class="callout"><b>学習用の架空シミュレーション：</b>企業名・市場データ・数値・イベントはすべて架空です。実在銘柄の評価、将来予測、売買推奨ではありません。結論を当てるのではなく、観察事実・仮説・反対材料・追加確認事項を区別する練習です。</div>
+  <div class="lab-top"><label for="master50Case"><b>総合ケース</b></label><select id="master50Case" class="case-select" onchange="renderMaster50Case()"><option value="0">ケース A｜景気減速と利益率の揺らぎ</option><option value="1">ケース B｜設備投資サイクルと金利変化</option><option value="2">ケース C｜需要回復期待と資金流入</option><option value="3">ケース D｜好材料と市場の織り込み</option></select><span class="pill">架空データ・統合演習</span></div>
+  <div id="master50Intro" class="mini"></div>
+  <h3>① マクロ環境・市場全体</h3><div id="master50Macro" class="grid"></div>
+  <h3>② セクター・市場内部の動き</h3><div class="table-wrap" style="overflow-x:auto"><table class="data-table" style="width:100%;min-width:560px"><thead><tr><th>分野</th><th>架空変化</th><th>観察ポイント</th></tr></thead><tbody id="master50Sectors"></tbody></table></div>
+  <h3>③ 企業財務・バリュエーション</h3><div id="master50Company" class="grid"></div>
+  <h3>④ チャート・出来高・資金フロー</h3><div class="chart-wrap"><div class="chart-heading"><b id="master50ChartTitle">架空指数の推移</b><span class="pill">模式データ</span></div><svg id="master50Chart" viewBox="0 0 760 230" role="img" aria-label="架空の指数と出来高を示すチャート" style="width:100%;height:auto"></svg><div id="master50ChartNote" class="small muted"></div></div><div id="master50Flow" class="grid"></div>
+  <h3>⑤ 統合判断クイズ</h3><div id="master50Question" class="mini"></div><div id="master50Choices" class="choice-list" style="margin-top:10px"></div><div id="master50QuizFeedback" class="mini hidden" aria-live="polite" style="margin-top:10px"></div>
+  <h3>⑥ 総合分析レポート</h3><p class="small muted">各項目で観察した事実と解釈を分け、複数の仮説・反対材料・情報の限界を記録しましょう。</p>
+  <div class="master50-report-grid">
+   <div><label class="field-label" for="master50Facts">A. 観察できる事実</label><textarea id="master50Facts" placeholder="マクロ・市場・セクター・企業・チャートの数値や変化"></textarea></div>
+   <div><label class="field-label" for="master50Hypotheses">B. 複数の説明仮説</label><textarea id="master50Hypotheses" placeholder="データをつなぐ説明を複数考える。因果関係は断定しない"></textarea></div>
+   <div><label class="field-label" for="master50Counter">C. 反対材料・別の可能性</label><textarea id="master50Counter" placeholder="仮説に反する情報、他に考えられる要因"></textarea></div>
+   <div><label class="field-label" for="master50Risks">D. リスク・不確実性</label><textarea id="master50Risks" placeholder="金利・為替・流動性・信用・集中・イベント・データ制約"></textarea></div>
+   <div><label class="field-label" for="master50Next">E. 追加で確認したい情報</label><textarea id="master50Next" placeholder="確認する指標、期間、開示資料、比較対象"></textarea></div>
+   <div><label class="field-label" for="master50Review">F. 判断を見直す条件・学び</label><textarea id="master50Review" placeholder="どの情報が出たら仮説を見直すか。今回の学び"></textarea></div>
+  </div>
+  <div class="lab-actions"><button onclick="saveMaster50Report()">分析レポートを保存</button><button class="secondary" onclick="resetMaster50Draft()">入力欄をクリア</button><span id="master50Status" class="small muted" aria-live="polite"></span></div>
+  <h3>⑦ 統合分析セルフチェック</h3><div class="grid" id="master50Checklist"></div>
+  <h3>保存した分析履歴</h3><div id="master50History" class="muted">まだ保存された分析はありません。</div>
+  <p class="small muted">このラボは学習用の架空データを使います。分析結果は実際の投資判断に使用せず、特定の金融商品や取引行動を推奨するものではありません。</p>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>

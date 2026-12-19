@@ -1,0 +1,16 @@
+
+#dcf160 .d160-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+#dcf160 .d160-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#dcf160 .d160-card h3{margin:0 0 8px;font-size:1rem}
+#dcf160 .d160-card p{margin:6px 0;color:var(--muted);line-height:1.65}
+#dcf160 .d160-field{display:grid;gap:6px;margin:9px 0}
+#dcf160 input,#dcf160 textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text)}
+#dcf160 .d160-result{padding:14px;border:1px solid var(--cyan);border-radius:10px;background:var(--panel2);margin:12px 0;line-height:1.7;overflow-wrap:anywhere}
+#dcf160 .d160-result strong{font-size:1.15rem;color:var(--cyan)}
+#dcf160 .d160-muted{color:var(--muted);font-size:.9rem;line-height:1.65}
+#dcf160 .d160-q{padding:12px;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+#dcf160 .d160-q label,#dcf160 .d160-checks label{display:block;margin:8px 0;line-height:1.55}
+#dcf160 button{cursor:pointer}
+#dcf160 table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+#dcf160 th,#dcf160 td{padding:8px;border:1px solid var(--line);text-align:right}
+#dcf160 th:first-child,#dcf160 td:first-child{text-align:left}

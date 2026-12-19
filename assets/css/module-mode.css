@@ -1,0 +1,14 @@
+
+body.ta-module-mode .hero,
+body.ta-module-mode main.wrap>.grid>.card.span8,
+body.ta-module-mode main.wrap>.grid>.card.span4,
+body.ta-module-mode #mainNav,
+body.ta-module-mode #lessonNav,
+body.ta-module-mode #taHomeCatalog,
+body.ta-module-mode #course,
+body.ta-module-mode #taAreaHubV9,
+body.ta-module-mode #taAreaDetailV9{display:none!important}
+body.ta-module-mode .view.hidden{display:none!important}
+body.ta-module-mode .view:not(.hidden){display:block!important}
+body.ta-module-mode .ta-v8-backbar{display:flex!important}
+body.ta-module-mode{scroll-behavior:auto}

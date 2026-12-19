@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仮想運用シミュレーター | TRADER ACADEMY</title><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/css/trader-academy.bundle.css"></head><body><section id="simulator" class="view hidden">
+ <div class="card">
+  <div class="eyebrow">PAPER PRACTICE · FICTIONAL DATA ONLY</div>
+  <h2>仮想運用シミュレーター</h2>
+  <p class="muted">架空の3資産と固定シナリオを使い、注文の理由・保有状況・値動きへの向き合い方を練習します。実在銘柄・リアルタイム相場とは無関係で、実際のお金は一切使いません。</p>
+  <div class="callout"><b>演習のルール：</b>初期仮想資金は100万円。現物の買い・売りのみで、借入・信用取引・空売りはありません。価格は「次の期間へ」を押したときだけ進みます。シミュレーション結果は将来の成果を示すものではありません。</div>
+  <div class="grid">
+   <div class="card span4"><div class="muted small">仮想現金</div><div class="stat" id="simCash">¥1,000,000</div></div>
+   <div class="card span4"><div class="muted small">保有資産評価額</div><div class="stat" id="simHoldings">¥0</div></div>
+   <div class="card span4"><div class="muted small">仮想資産合計</div><div class="stat" id="simTotal">¥1,000,000</div></div>
+   <div class="card span4"><div class="muted small">評価損益（含み）</div><div class="stat" id="simUnrealized">¥0</div></div>
+   <div class="card span4"><div class="muted small">確定損益（演習内）</div><div class="stat" id="simRealized">¥0</div></div>
+   <div class="card span4"><div class="muted small">最大値からの下落率</div><div class="stat" id="simDrawdown">0.0%</div></div>
+  </div>
+  <div class="mini" style="margin-top:16px">
+   <div class="lab-top"><label for="simAsset"><b>演習資産</b></label><select id="simAsset" onchange="renderSimulator()"><option value="ALP">ALP｜架空テクノロジー</option><option value="BRV">BRV｜架空生活サービス</option><option value="CRN">CRN｜架空素材メーカー</option></select><span class="pill" id="simPeriod">期間 1 / 12</span></div>
+   <div class="chart-wrap"><div class="chart-heading"><b id="simAssetTitle">ALP｜架空テクノロジー</b><span class="pill" id="simPrice">現在価格 ¥1,000</span></div><svg id="simChart" viewBox="0 0 760 230" role="img" aria-label="架空資産の価格推移グラフ"></svg><div class="small muted">横軸：演習期間　縦軸：架空価格（円）</div></div>
+   <div class="two">
+    <div><label for="simQty"><b>数量（口）</b></label><input id="simQty" type="number" min="1" step="1" value="10"></div>
+    <div><label for="simReason"><b>判断理由・確認したいこと</b></label><input id="simReason" maxlength="180" placeholder="例：価格の変化だけでなく、前提条件も確認したい"></div>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button onclick="simTrade('buy')">仮想で買う</button><button onclick="simTrade('sell')">仮想で売る</button><button onclick="simAdvance()">次の期間へ →</button></div>
+   <p class="small muted" id="simMessage" aria-live="polite">取引前に、判断の根拠と不確実な点をメモしましょう。</p>
+  </div>
+  <div class="grid" style="margin-top:16px">
+   <div class="card span6"><h3>保有状況</h3><div id="simPositions" class="muted">保有資産はありません。</div></div>
+   <div class="card span6"><h3>振り返りのヒント</h3><div id="simReflection" class="muted">価格が上がった・下がったという結果だけでなく、事前に決めた仮説と実際の変化を比べてみましょう。</div></div>
+   <div class="card span12"><h3>仮想取引ジャーナル</h3><p class="small muted">注文した理由と、その後に確認したい点を記録します。内容はこのブラウザ内に保存されます。</p><div id="simLog" class="muted">まだ取引記録はありません。</div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button onclick="simReset()">シミュレーションを最初からやり直す</button></div>
+ </div>
+</section><script src="../../assets/js/bundles/trader-academy.bundle.js?v=standalone-1"></script></body></html>
