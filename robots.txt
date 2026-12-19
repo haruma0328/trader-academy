@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://haruma0328.github.io/trader-academy/sitemap.xml

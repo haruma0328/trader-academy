@@ -3223,3 +3223,7 @@ button:disabled{opacity:.8;color:#6B5D43}
 .ta-game-ledger-row>span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:760px){.ta-game-profile{padding:16px}.ta-game-ledger-row{grid-template-columns:minmax(0,1fr) auto}}
 .ta-game-profile{grid-column:1/-1;width:100%;box-sizing:border-box}
+
+/* Home layout: keep the main menu on the same 1320px column as the hero,
+   today's menu and mascot intro on wide / zoomed-out viewports. */
+#taHomeCatalog{max-width:1320px;margin-left:auto;margin-right:auto}
