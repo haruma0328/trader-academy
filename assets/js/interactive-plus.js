@@ -1361,60 +1361,177 @@
   };
   var replay = null;
   var OFFICIAL_PROGRESS_KEY = "ta_v1_official_replay_progress";
+  var TERMINAL_PROGRESS = { abandoned: 1, "no-decision": 1, completed: 1, stale: 1 };
   function loadOfficialProgressStore() {
+    var rawText = null, raw = null;
     try {
-      var d = JSON.parse(localStorage.getItem(OFFICIAL_PROGRESS_KEY) || "null");
-      if (d && typeof d === "object" && d.challenges && typeof d.challenges === "object") return d;
+      rawText = localStorage.getItem(OFFICIAL_PROGRESS_KEY);
+      raw = JSON.parse(rawText || "null");
     } catch (e) {}
-    return { version: 1, challenges: {}, last: null };
+    var clean = window.TAGame && window.TAGame.sanitizeOfficialProgressStore
+      ? window.TAGame.sanitizeOfficialProgressStore(raw)
+      : { version: 1, challenges: {}, last: null };
+    /* Persist the cleaned store so malformed active progress is converted
+       to a minimal stale record once, instead of being re-read (and
+       potentially crashing the simulator) on every load. */
+    try {
+      var cleanText = JSON.stringify(clean);
+      if (rawText !== null && rawText !== cleanText) {
+        localStorage.setItem(OFFICIAL_PROGRESS_KEY, cleanText);
+      }
+    } catch (e) {}
+    return clean;
   }
   function saveOfficialProgressStore(store) {
-    try { localStorage.setItem(OFFICIAL_PROGRESS_KEY, JSON.stringify(store)); } catch (e) {}
+    var clean = window.TAGame && window.TAGame.sanitizeOfficialProgressStore
+      ? window.TAGame.sanitizeOfficialProgressStore(store) : store;
+    try { localStorage.setItem(OFFICIAL_PROGRESS_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
   }
   function officialProgressKey(season, id) { return season + ":" + id; }
   function getOfficialProgress(season, id) {
     return loadOfficialProgressStore().challenges[officialProgressKey(season, id)] || null;
   }
+  function adoptStoredTerminal(progress) {
+    if (!replay || !progress) return;
+    replay.official = false;
+    replay.officialStarted = false;
+    replay.officialStatus = progress.status;
+  }
   function snapshotOfficialProgress(status) {
-    if (!replay || replay.scenario === "csv") return;
+    if (!replay || replay.scenario === "csv") return false;
     var store = loadOfficialProgressStore();
     var key = officialProgressKey(replay.season, replay.challengeId);
-    store.challenges[key] = {
-      status: status, challengeId: replay.challengeId, season: replay.season,
-      startCash: replay.startCash, ledgerBalanceAtStart: replay.ledgerBalanceAtStart,
-      ledgerEntriesAtStart: replay.ledgerEntriesAtStart, runId: replay.runId,
-      index: replay.index, cash: replay.cash, realized: replay.realized,
-      position: replay.position, trades: replay.trades, skips: replay.skips,
-      logs: replay.logs.slice(0, 30), equity: replay.equity,
-      pendingWarning: replay.pendingWarning,
-      updatedAt: new Date().toISOString()
-    };
+    var existing = store.challenges[key];
+    /* Multi-tab guard: a terminal state written by another tab (abandoned /
+       completed / no-decision / stale) is never overwritten by this tab's
+       older in-memory run, and a different active run is left alone. */
+    if (existing && TERMINAL_PROGRESS[existing.status]) {
+      adoptStoredTerminal(existing);
+      return false;
+    }
+    if (existing && existing.status === "active" && existing.runId !== replay.runId) {
+      replay.official = false;
+      replay.officialStarted = false;
+      replay.officialStatus = "stale";
+      return false;
+    }
+    if (!existing && status === "active" && replay.officialSnapshotSaved) {
+      /* The saved progress disappeared after this run started (another tab
+         cleared/voided it): do not resurrect it as official. */
+      replay.official = false;
+      replay.officialStarted = false;
+      replay.officialStatus = "stale";
+      return false;
+    }
+    store.challenges[key] = TERMINAL_PROGRESS[status]
+      ? {
+          status: status, challengeId: replay.challengeId, season: replay.season,
+          runId: replay.runId, updatedAt: new Date().toISOString()
+        }
+      : {
+          status: status, challengeId: replay.challengeId, season: replay.season,
+          startCash: replay.startCash, ledgerBalanceAtStart: replay.ledgerBalanceAtStart,
+          ledgerEntriesAtStart: replay.ledgerEntriesAtStart, runId: replay.runId,
+          index: replay.index, cash: replay.cash, realized: replay.realized,
+          position: replay.position, trades: replay.trades, skips: replay.skips,
+          logs: replay.logs.slice(0, 30), equity: replay.equity,
+          pendingWarning: replay.pendingWarning,
+          updatedAt: new Date().toISOString()
+        };
     store.last = key;
-    saveOfficialProgressStore(store);
+    var saved = saveOfficialProgressStore(store);
+    var savedEntry = saved.challenges[key];
+    if (status === "active") {
+      if (!savedEntry || savedEntry.status !== "active" || savedEntry.runId !== replay.runId) {
+        replay.official = false;
+        replay.officialStarted = false;
+        replay.officialStatus = "stale";
+        return false;
+      }
+      replay.officialSnapshotSaved = true;
+    }
+    return true;
   }
   function markOfficialProgress(status, season, id, extra) {
     var store = loadOfficialProgressStore();
     var key = officialProgressKey(season, id);
-    var prev = store.challenges[key] || {};
-    store.challenges[key] = Object.assign({}, prev, extra || {}, {
+    var existing = store.challenges[key];
+    if (existing && TERMINAL_PROGRESS[existing.status]) return existing;
+    store.challenges[key] = {
       status: status, challengeId: id, season: season,
+      runId: extra && extra.runId ? extra.runId
+        : existing && existing.runId ? existing.runId : "invalid-progress",
       updatedAt: new Date().toISOString()
-    });
+    };
     store.last = key;
-    saveOfficialProgressStore(store);
+    return saveOfficialProgressStore(store).challenges[key];
   }
+  function contextAt(bars, i) {
+    var from = Math.max(0, i - 9);
+    var first = bars[from].c, last = bars[i].c;
+    var prev = i > 0 ? bars[i - 1].c : last;
+    var vols = bars.slice(from, i + 1).map(function (b) { return b.v || 0; });
+    var avgVol = vols.length ? vols.reduce(function (a, b) { return a + b; }, 0) / vols.length : 0;
+    return {
+      trendPct: first ? (last / first - 1) * 100 : 0,
+      lastMovePct: prev ? (last / prev - 1) * 100 : 0,
+      volumeRatio: avgVol > 0 ? (bars[i].v || 0) / avgVol : null
+    };
+  }
+  function contextMatches(actual, expected) {
+    if (!actual || !expected) return false;
+    if (Math.abs(actual.trendPct - expected.trendPct) > 0.01) return false;
+    if (Math.abs(actual.lastMovePct - expected.lastMovePct) > 0.01) return false;
+    if (actual.volumeRatio == null || expected.volumeRatio == null) {
+      return actual.volumeRatio == null && expected.volumeRatio == null;
+    }
+    return Math.abs(actual.volumeRatio - expected.volumeRatio) <= 0.01;
+  }
+  /* Exact restore validation against the known fictional scenario. The
+     game layer has already sanitized types/ranges/consistency; here the
+     entry/exit prices, decision contexts and equity tail must also match
+     the actual bars, otherwise the challenge falls back to practice. */
   function validRestoredProgress(p, id, season) {
     if (!p || p.status !== "active" || p.challengeId !== id || p.season !== season) return false;
     var bars = REPLAY_SCENARIOS[id] ? REPLAY_SCENARIOS[id].bars : [];
-    if (!(p.index >= 9 && p.index < bars.length)) return false;
-    if (!isFinite(Number(p.startCash)) || Number(p.startCash) <= 0) return false;
-    if (!isFinite(Number(p.cash)) || Number(p.cash) < 0) return false;
-    if (!Array.isArray(p.trades) || !Array.isArray(p.skips) || !Array.isArray(p.equity)) return false;
-    if (p.position != null) {
-      var pos = p.position;
-      if (!pos || (pos.side !== "long" && pos.side !== "short") ||
-          !(Number(pos.qty) >= 1) || !isFinite(Number(pos.entry))) return false;
+    if (!bars.length || p.index < 9 || p.index >= bars.length) return false;
+    if (p.startCash !== p.ledgerBalanceAtStart) return false;
+    if (p.equity.length !== p.index - 8) return false;
+    var lastTradeEntry = -1;
+    for (var ti = 0; ti < p.trades.length; ti++) {
+      var t = p.trades[ti];
+      if (t.entryIndex < lastTradeEntry) return false;
+      lastTradeEntry = t.entryIndex;
+      if (t.entry !== bars[t.entryIndex].c) return false;
+      var exitIndex = t.entryIndex + t.holdingBars;
+      if (exitIndex > p.index) return false;
+      if (t.exitPrice < bars[exitIndex].l - 1 || t.exitPrice > bars[exitIndex].h + 1) return false;
+      if (!contextMatches(t.context, contextAt(bars, t.entryIndex))) return false;
     }
+    var lastSkip = -1;
+    for (var si = 0; si < p.skips.length; si++) {
+      var sk = p.skips[si];
+      if (sk.index <= lastSkip && !(sk.index === p.index && lastSkip === p.index)) return false;
+      lastSkip = sk.index;
+      if (!contextMatches(sk, contextAt(bars, sk.index))) return false;
+    }
+    if (p.position) {
+      var pos = p.position;
+      if (pos.entry !== bars[pos.decision.entryIndex].c) return false;
+      if (!contextMatches(pos.decision.context, contextAt(bars, pos.decision.entryIndex))) return false;
+    }
+    if (p.pendingWarning != null) {
+      var parts = String(p.pendingWarning).split("|");
+      if ((parts[0] !== "long" && parts[0] !== "short") ||
+          Number(parts[parts.length - 1]) !== p.index) return false;
+    }
+    var price = bars[p.index].c;
+    var equityNow = p.cash + (p.position
+      ? (p.position.side === "long" ? price - p.position.entry
+                                    : p.position.entry - price) * p.position.qty
+      : 0);
+    if (Math.abs(p.equity[p.equity.length - 1] - equityNow) > 2) return false;
     return true;
   }
   function replayDefault(scenarioId, custom) {
@@ -1428,7 +1545,8 @@
       scenario: id, index: 9, cash: 1000000, startCash: 1000000,
       realized: 0, position: null, logs: [], equity: [1000000],
       finished: false, custom: custom || null,
-      official: false, officialStarted: false, officialStatus: "practice",
+      official: false, officialStarted: false, officialSnapshotSaved: false,
+      officialStatus: "practice",
       challengeId: id, season: season,
       ledgerBalanceAtStart: null, ledgerEntriesAtStart: null,
       trades: [], skips: [], pendingWarning: null, recorded: false,
@@ -1443,29 +1561,31 @@
     }
     if (progress && progress.status === "active") {
       var ledgerNow = game.load();
-      var fingerprintOk = Number(progress.ledgerBalanceAtStart) === balance &&
-        Number(progress.ledgerEntriesAtStart) === ledgerNow.entries.length;
+      var fingerprintOk = progress.ledgerBalanceAtStart === balance &&
+        progress.startCash === balance &&
+        progress.ledgerEntriesAtStart === ledgerNow.entries.length;
       if (!available || !validRestoredProgress(progress, id, season) || !fingerprintOk) {
         markOfficialProgress("stale", season, id, { runId: progress.runId || base.runId });
         base.officialStatus = "stale";
         return base;
       }
       base.index = progress.index;
-      base.cash = Number(progress.cash);
-      base.startCash = Number(progress.startCash);
-      base.realized = Number(progress.realized) || 0;
+      base.cash = progress.cash;
+      base.startCash = progress.startCash;
+      base.realized = progress.realized;
       base.position = progress.position || null;
-      base.logs = Array.isArray(progress.logs) ? progress.logs : [];
-      base.equity = progress.equity.length ? progress.equity : [base.startCash];
+      base.logs = progress.logs;
+      base.equity = progress.equity;
       base.trades = progress.trades;
       base.skips = progress.skips;
       base.pendingWarning = progress.pendingWarning || null;
-      base.runId = progress.runId || base.runId;
+      base.runId = progress.runId;
       base.official = true;
       base.officialStarted = true;
+      base.officialSnapshotSaved = true;
       base.officialStatus = "active";
-      base.ledgerBalanceAtStart = Number(progress.ledgerBalanceAtStart);
-      base.ledgerEntriesAtStart = Number(progress.ledgerEntriesAtStart);
+      base.ledgerBalanceAtStart = progress.ledgerBalanceAtStart;
+      base.ledgerEntriesAtStart = progress.ledgerEntriesAtStart;
       return base;
     }
     if (available) {
@@ -1483,23 +1603,40 @@
   }
   function invalidateOfficialReplay(status, message) {
     if (!replay || !replay.official) return;
-    snapshotOfficialProgress(status);
-    replay.official = false;
-    replay.officialStarted = false;
-    replay.officialStatus = status;
+    var saved = snapshotOfficialProgress(status);
+    if (saved || replay.official) {
+      replay.official = false;
+      replay.officialStarted = false;
+      replay.officialStatus = status;
+    }
     var msg = $("taReplayMessage");
     if (msg && message) msg.textContent = message;
   }
-  /* Re-validate season/balance at display, start and finish. A not-yet-started
-     candidate always picks up the current balance; an active challenge whose
-     ledger changed underneath it (daily result, season restart) is voided to
-     practice instead of recording against stale funds. A practice run that
-     has already seen future bars can never be upgraded to official. */
+  /* Re-validate season/balance and the stored progress immediately before
+     display and every official operation. A not-yet-started candidate
+     always picks up the current balance; an active challenge whose ledger
+     changed underneath it (daily result, season restart), or whose stored
+     progress was terminated by another tab, is voided to practice instead
+     of recording against stale funds. A practice run that has already
+     seen future bars can never be upgraded to official. */
   function refreshReplayOfficialContext() {
     if (!replay || replay.scenario === "csv" || replay.finished || !window.TAGame) return;
     var game = window.TAGame;
     var season = game.season(), balance = game.balance();
     if (replay.officialStarted) {
+      var stored = getOfficialProgress(replay.season, replay.challengeId);
+      if (!stored || stored.status !== "active" || stored.runId !== replay.runId) {
+        var status = stored && TERMINAL_PROGRESS[stored.status] ? stored.status : "stale";
+        replay.official = false;
+        replay.officialStarted = false;
+        replay.officialStatus = status;
+        var msg = $("taReplayMessage");
+        if (msg) {
+          msg.textContent = "別のタブで公式挑戦の状態が変わったため、このタブの挑戦は練習モードに切り替わりました。" +
+            "古いタブから公式記録を作ることはできません。";
+        }
+        return;
+      }
       var entriesNow = game.load().entries.length;
       if (season !== replay.season || balance !== replay.ledgerBalanceAtStart ||
           entriesNow !== replay.ledgerEntriesAtStart) {
@@ -1513,6 +1650,10 @@
       replay.trades.length === 0 && replay.skips.length === 0 && replay.logs.length === 0;
     if (!untouched) return;
     var fresh = replayDefault(replay.scenario, replay.custom);
+    if (fresh.officialStarted || TERMINAL_PROGRESS[fresh.officialStatus]) {
+      replay = fresh;
+      return;
+    }
     replay.official = fresh.official;
     replay.officialStatus = fresh.officialStatus;
     replay.season = fresh.season;
@@ -1521,10 +1662,20 @@
     replay.equity = fresh.equity;
   }
   function startOfficialReplayIfNeeded() {
-    if (!replay || replay.scenario === "csv" || replay.finished) return;
+    if (!replay || replay.scenario === "csv" || replay.finished) return false;
     refreshReplayOfficialContext();
-    if (!replay.official || replay.officialStarted) return;
+    if (!replay.official) return false;
+    if (replay.officialStarted) return true;
     var game = window.TAGame;
+    var stored = getOfficialProgress(game.season(), replay.challengeId);
+    if (stored && TERMINAL_PROGRESS[stored.status]) {
+      adoptStoredTerminal(stored);
+      return false;
+    }
+    if (stored && stored.status === "active" && stored.runId !== replay.runId) {
+      replay = replayDefault(replay.scenario, replay.custom);
+      return !!replay.officialStarted;
+    }
     replay.season = game.season();
     replay.startCash = game.balance();
     replay.cash = replay.startCash;
@@ -1533,25 +1684,17 @@
     replay.ledgerEntriesAtStart = game.load().entries.length;
     replay.officialStarted = true;
     replay.officialStatus = "active";
-    snapshotOfficialProgress("active");
+    if (!snapshotOfficialProgress("active")) return false;
+    return true;
   }
   function saveReplayProgressIfOfficial() {
     if (replay && replay.official && replay.officialStarted && !replay.finished) {
-      snapshotOfficialProgress("active");
+      return snapshotOfficialProgress("active");
     }
+    return false;
   }
   function replayContext() {
-    var bars = replayBars(), i = replay.index;
-    var from = Math.max(0, i - 9);
-    var first = bars[from].c, last = bars[i].c;
-    var prev = i > 0 ? bars[i - 1].c : last;
-    var vols = bars.slice(from, i + 1).map(function (b) { return b.v || 0; });
-    var avgVol = vols.length ? vols.reduce(function (a, b) { return a + b; }, 0) / vols.length : 0;
-    return {
-      trendPct: first ? (last / first - 1) * 100 : 0,
-      lastMovePct: prev ? (last / prev - 1) * 100 : 0,
-      volumeRatio: avgVol > 0 ? (bars[i].v || 0) / avgVol : null
-    };
+    return contextAt(replayBars(), replay.index);
   }
   function replayBars() {
     if (replay.scenario === "csv" && replay.custom) return replay.custom.bars;
@@ -1666,7 +1809,11 @@
           score: review ? review.score : null,
           expectedSeason: replay.season,
           expectedBalance: replay.ledgerBalanceAtStart,
-          meta: { trades: trades, skips: replay.skips.length, quadrant: review ? review.quadrant : null }
+          expectedRunId: replay.runId,
+          meta: {
+            trades: trades, skips: replay.skips.length,
+            quadrant: review ? review.quadrant : null, review: review
+          }
         });
         if (officialResult && officialResult.recorded) {
           snapshotOfficialProgress("completed");
@@ -1681,6 +1828,7 @@
         scenario: replay.scenario,
         official: !!(officialResult && officialResult.recorded),
         score: review ? review.score : null,
+        categories: review ? review.categories : null,
         realized: Math.round(replay.realized),
         trades: trades, skips: replay.skips.length, noDecision: noDecision
       });
@@ -2274,6 +2422,7 @@
       renderReplay();
     });
     $("taReplayReset").addEventListener("click", function () {
+      refreshReplayOfficialContext();
       if (replay && replay.official && replay.officialStarted && !replay.finished) {
         var ok = window.confirm(
           "公式挑戦の途中です。「最初から」を選ぶと公式挑戦の放棄として確定し、" +

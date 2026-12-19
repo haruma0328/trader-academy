@@ -14,6 +14,7 @@
     "route-regression": "node scripts/route-regression.mjs",
     "normalize-index": "node scripts/normalize-index.mjs",
     "check-refs": "node scripts/check-refs.mjs",
+    "test:game": "node scripts/game-regression.mjs",
     "check": "npm run normalize-index && npm run split-pages && npm run validate && npm run inventory && npm run manifest && npm run js-dependencies && npm run route-regression && npm run check-refs",
     "build": "npm run check && npm run bundle-css && npm run bundle-js && npm run split-pages && node scripts/build.mjs",
     "serve": "python -m http.server 4173",

@@ -73,19 +73,24 @@
   function prepareImportedValue(key, value) {
     if (key !== LEDGER_KEY && key !== PROGRESS_KEY) return value;
     const game = window.TAGame;
-    if (!game) return value;
     const currentRaw = window.localStorage.getItem(key);
     const current = currentRaw === null ? null : parseJsonOrNull(currentRaw);
     const restored = value == null ? null : parseJsonOrNull(value);
     try {
-      if (key === LEDGER_KEY && game.mergeLedgerState) {
+      if (game && key === LEDGER_KEY && game.mergeLedgerState) {
         return JSON.stringify(game.mergeLedgerState(current, restored));
       }
-      if (key === PROGRESS_KEY && game.mergeOfficialProgress) {
+      if (game && key === PROGRESS_KEY && game.mergeOfficialProgress) {
         return JSON.stringify(game.mergeOfficialProgress(current, restored));
       }
     } catch (_) {}
-    return value;
+    /* Fail closed: never store raw official-capital data from a backup
+       without the sanitizing merge. Keep the current value if there is
+       one, otherwise store an empty state. */
+    if (currentRaw !== null) return currentRaw;
+    return key === PROGRESS_KEY
+      ? JSON.stringify({ version: 1, challenges: {}, last: null })
+      : "null";
   }
 
   function importData(payload, options) {
