@@ -1360,19 +1360,185 @@
     }
   };
   var replay = null;
+  var OFFICIAL_PROGRESS_KEY = "ta_v1_official_replay_progress";
+  function loadOfficialProgressStore() {
+    try {
+      var d = JSON.parse(localStorage.getItem(OFFICIAL_PROGRESS_KEY) || "null");
+      if (d && typeof d === "object" && d.challenges && typeof d.challenges === "object") return d;
+    } catch (e) {}
+    return { version: 1, challenges: {}, last: null };
+  }
+  function saveOfficialProgressStore(store) {
+    try { localStorage.setItem(OFFICIAL_PROGRESS_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function officialProgressKey(season, id) { return season + ":" + id; }
+  function getOfficialProgress(season, id) {
+    return loadOfficialProgressStore().challenges[officialProgressKey(season, id)] || null;
+  }
+  function snapshotOfficialProgress(status) {
+    if (!replay || replay.scenario === "csv") return;
+    var store = loadOfficialProgressStore();
+    var key = officialProgressKey(replay.season, replay.challengeId);
+    store.challenges[key] = {
+      status: status, challengeId: replay.challengeId, season: replay.season,
+      startCash: replay.startCash, ledgerBalanceAtStart: replay.ledgerBalanceAtStart,
+      ledgerEntriesAtStart: replay.ledgerEntriesAtStart, runId: replay.runId,
+      index: replay.index, cash: replay.cash, realized: replay.realized,
+      position: replay.position, trades: replay.trades, skips: replay.skips,
+      logs: replay.logs.slice(0, 30), equity: replay.equity,
+      pendingWarning: replay.pendingWarning,
+      updatedAt: new Date().toISOString()
+    };
+    store.last = key;
+    saveOfficialProgressStore(store);
+  }
+  function markOfficialProgress(status, season, id, extra) {
+    var store = loadOfficialProgressStore();
+    var key = officialProgressKey(season, id);
+    var prev = store.challenges[key] || {};
+    store.challenges[key] = Object.assign({}, prev, extra || {}, {
+      status: status, challengeId: id, season: season,
+      updatedAt: new Date().toISOString()
+    });
+    store.last = key;
+    saveOfficialProgressStore(store);
+  }
+  function validRestoredProgress(p, id, season) {
+    if (!p || p.status !== "active" || p.challengeId !== id || p.season !== season) return false;
+    var bars = REPLAY_SCENARIOS[id] ? REPLAY_SCENARIOS[id].bars : [];
+    if (!(p.index >= 9 && p.index < bars.length)) return false;
+    if (!isFinite(Number(p.startCash)) || Number(p.startCash) <= 0) return false;
+    if (!isFinite(Number(p.cash)) || Number(p.cash) < 0) return false;
+    if (!Array.isArray(p.trades) || !Array.isArray(p.skips) || !Array.isArray(p.equity)) return false;
+    if (p.position != null) {
+      var pos = p.position;
+      if (!pos || (pos.side !== "long" && pos.side !== "short") ||
+          !(Number(pos.qty) >= 1) || !isFinite(Number(pos.entry))) return false;
+    }
+    return true;
+  }
   function replayDefault(scenarioId, custom) {
     var id = scenarioId || "trend";
-    var official = id !== "csv" && window.TAGame &&
-      window.TAGame.isOfficialAvailable("replay", id);
-    var startCash = official ? window.TAGame.balance() : 1000000;
-    return {
-      scenario: id, index: 9, cash: startCash, startCash: startCash,
-      realized: 0, position: null, logs: [], equity: [startCash],
+    var game = window.TAGame;
+    var season = game ? game.season() : 1;
+    var balance = game ? game.balance() : 1000000;
+    var available = id !== "csv" && game && game.isOfficialAvailable("replay", id);
+    var progress = id !== "csv" ? getOfficialProgress(season, id) : null;
+    var base = {
+      scenario: id, index: 9, cash: 1000000, startCash: 1000000,
+      realized: 0, position: null, logs: [], equity: [1000000],
       finished: false, custom: custom || null,
-      official: !!official, challengeId: id,
+      official: false, officialStarted: false, officialStatus: "practice",
+      challengeId: id, season: season,
+      ledgerBalanceAtStart: null, ledgerEntriesAtStart: null,
       trades: [], skips: [], pendingWarning: null, recorded: false,
       runId: "replay-" + id + "-" + Date.now() + "-" + Math.floor(Math.random() * 1e6)
     };
+    if (id === "csv" || !game) return base;
+    if (progress && progress.status !== "active") {
+      /* Abandoned / no-decision / completed / stale: practice only, forever
+         for this season. Seeing the future can never re-arm the challenge. */
+      base.officialStatus = progress.status;
+      return base;
+    }
+    if (progress && progress.status === "active") {
+      var ledgerNow = game.load();
+      var fingerprintOk = Number(progress.ledgerBalanceAtStart) === balance &&
+        Number(progress.ledgerEntriesAtStart) === ledgerNow.entries.length;
+      if (!available || !validRestoredProgress(progress, id, season) || !fingerprintOk) {
+        markOfficialProgress("stale", season, id, { runId: progress.runId || base.runId });
+        base.officialStatus = "stale";
+        return base;
+      }
+      base.index = progress.index;
+      base.cash = Number(progress.cash);
+      base.startCash = Number(progress.startCash);
+      base.realized = Number(progress.realized) || 0;
+      base.position = progress.position || null;
+      base.logs = Array.isArray(progress.logs) ? progress.logs : [];
+      base.equity = progress.equity.length ? progress.equity : [base.startCash];
+      base.trades = progress.trades;
+      base.skips = progress.skips;
+      base.pendingWarning = progress.pendingWarning || null;
+      base.runId = progress.runId || base.runId;
+      base.official = true;
+      base.officialStarted = true;
+      base.officialStatus = "active";
+      base.ledgerBalanceAtStart = Number(progress.ledgerBalanceAtStart);
+      base.ledgerEntriesAtStart = Number(progress.ledgerEntriesAtStart);
+      return base;
+    }
+    if (available) {
+      base.official = true;
+      base.officialStatus = "ready";
+      base.startCash = balance;
+      base.cash = balance;
+      base.equity = [balance];
+    }
+    return base;
+  }
+  function replayDecisionCount() {
+    if (!replay) return 0;
+    return replay.trades.length + replay.skips.length + (replay.position ? 1 : 0);
+  }
+  function invalidateOfficialReplay(status, message) {
+    if (!replay || !replay.official) return;
+    snapshotOfficialProgress(status);
+    replay.official = false;
+    replay.officialStarted = false;
+    replay.officialStatus = status;
+    var msg = $("taReplayMessage");
+    if (msg && message) msg.textContent = message;
+  }
+  /* Re-validate season/balance at display, start and finish. A not-yet-started
+     candidate always picks up the current balance; an active challenge whose
+     ledger changed underneath it (daily result, season restart) is voided to
+     practice instead of recording against stale funds. A practice run that
+     has already seen future bars can never be upgraded to official. */
+  function refreshReplayOfficialContext() {
+    if (!replay || replay.scenario === "csv" || replay.finished || !window.TAGame) return;
+    var game = window.TAGame;
+    var season = game.season(), balance = game.balance();
+    if (replay.officialStarted) {
+      var entriesNow = game.load().entries.length;
+      if (season !== replay.season || balance !== replay.ledgerBalanceAtStart ||
+          entriesNow !== replay.ledgerEntriesAtStart) {
+        invalidateOfficialReplay("stale",
+          "公式挑戦中に公式資金・シーズンが変わったため、この挑戦は練習モードに切り替わりました。" +
+          "古い開始資金のまま公式記録を作ることはできません。");
+      }
+      return;
+    }
+    var untouched = replay.index === 9 && !replay.position &&
+      replay.trades.length === 0 && replay.skips.length === 0 && replay.logs.length === 0;
+    if (!untouched) return;
+    var fresh = replayDefault(replay.scenario, replay.custom);
+    replay.official = fresh.official;
+    replay.officialStatus = fresh.officialStatus;
+    replay.season = fresh.season;
+    replay.startCash = fresh.startCash;
+    replay.cash = fresh.cash;
+    replay.equity = fresh.equity;
+  }
+  function startOfficialReplayIfNeeded() {
+    if (!replay || replay.scenario === "csv" || replay.finished) return;
+    refreshReplayOfficialContext();
+    if (!replay.official || replay.officialStarted) return;
+    var game = window.TAGame;
+    replay.season = game.season();
+    replay.startCash = game.balance();
+    replay.cash = replay.startCash;
+    replay.equity = [replay.startCash];
+    replay.ledgerBalanceAtStart = replay.startCash;
+    replay.ledgerEntriesAtStart = game.load().entries.length;
+    replay.officialStarted = true;
+    replay.officialStatus = "active";
+    snapshotOfficialProgress("active");
+  }
+  function saveReplayProgressIfOfficial() {
+    if (replay && replay.official && replay.officialStarted && !replay.finished) {
+      snapshotOfficialProgress("active");
+    }
   }
   function replayContext() {
     var bars = replayBars(), i = replay.index;
@@ -1430,6 +1596,7 @@
       reason + "で決済（" + p.qty + "株、" + fmtPrice(p.entry) + "→" + fmtPrice(price) + "、損益 " +
       (pl >= 0 ? "+" : "") + Math.round(pl).toLocaleString("ja-JP") + "円）");
     replay.position = null;
+    saveReplayProgressIfOfficial();
     var msgEl = $("taReplayMessage");
     if (msgEl) {
       msgEl.textContent = "決済しました（損益 " + (pl >= 0 ? "+" : "") +
@@ -1438,6 +1605,7 @@
   }
   function replayAdvance() {
     if (!replay || replay.finished) return;
+    startOfficialReplayIfNeeded();
     var bars = replayBars();
     if (replay.index >= bars.length - 1) { replayFinish(); return; }
     replay.index++;
@@ -1461,10 +1629,12 @@
     }
     replay.equity.push(replayEquity());
     if (replay.index >= bars.length - 1) replayFinish();
+    else saveReplayProgressIfOfficial();
     renderReplay();
   }
   function replayFinish() {
     if (replay.finished && replay.summary) return;
+    refreshReplayOfficialContext();
     if (replay.position) replayClose(replayPrice(), "最終足");
     replay.finished = true;
     var peak = replay.startCash || 1000000, maxDd = 0;
@@ -1473,34 +1643,58 @@
       maxDd = Math.max(maxDd, (peak - v) / peak * 100);
     });
     var trades = replay.trades.length;
+    var decisions = trades + replay.skips.length;
+    var noDecision = decisions === 0;
     var review = window.TAGame ? window.TAGame.scoreReplay({
       trades: replay.trades, skips: replay.skips, realized: replay.realized
     }) : null;
+    var officialAttempted = !!replay.official;
     var officialResult = null;
     if (window.TAGame && !replay.recorded) {
       replay.recorded = true;
-      if (replay.official) {
+      if (replay.official && noDecision) {
+        /* Advancing to the end without trading or explicitly skipping is not
+           an official judgement: no ledger entry, no XP, no badge, and the
+           challenge is consumed so the revealed future cannot be reused. */
+        snapshotOfficialProgress("no-decision");
+        replay.officialStatus = "no-decision";
+      } else if (replay.official) {
         officialResult = window.TAGame.recordOfficial({
           kind: "replay", challengeId: replay.challengeId,
           label: "リプレイ公式：" + REPLAY_SCENARIOS[replay.scenario].label,
           delta: Math.round(replay.cash - replay.startCash),
           score: review ? review.score : null,
+          expectedSeason: replay.season,
+          expectedBalance: replay.ledgerBalanceAtStart,
           meta: { trades: trades, skips: replay.skips.length, quadrant: review ? review.quadrant : null }
         });
+        if (officialResult && officialResult.recorded) {
+          snapshotOfficialProgress("completed");
+          replay.officialStatus = "completed";
+        } else {
+          snapshotOfficialProgress("stale");
+          replay.officialStatus = "stale";
+        }
       }
       window.TAGame.recordReview({
         runId: replay.runId, at: new Date().toISOString(),
-        scenario: replay.scenario, official: !!replay.official,
+        scenario: replay.scenario,
+        official: !!(officialResult && officialResult.recorded),
         score: review ? review.score : null,
-        realized: Math.round(replay.realized)
+        realized: Math.round(replay.realized),
+        trades: trades, skips: replay.skips.length, noDecision: noDecision
       });
     }
     var record = {
       at: new Date().toISOString(),
       scenario: replayIsCsv() ? "csv:" + replay.custom.meta.name : replay.scenario,
       finalEquity: Math.round(replay.cash), realized: Math.round(replay.realized),
-      trades: trades, maxDrawdownPct: Math.round(maxDd * 10) / 10,
-      startCash: replay.startCash, official: !!replay.official,
+      trades: trades, skips: replay.skips.length, noDecision: noDecision,
+      maxDrawdownPct: Math.round(maxDd * 10) / 10,
+      startCash: replay.startCash,
+      official: !!(officialResult && officialResult.recorded),
+      officialAttempted: officialAttempted,
+      officialStatus: replay.officialStatus,
       officialRecorded: !!(officialResult && officialResult.recorded),
       review: review
     };
@@ -1561,6 +1755,7 @@
   }
   function renderReplay() {
     if (!replay || !$("taReplayPanel")) return;
+    refreshReplayOfficialContext();
     drawReplayChart();
     var bars = replayBars();
     var price = replayPrice();
@@ -1588,10 +1783,22 @@
       officialEl.innerHTML = replay.official
         ? "<b>公式挑戦モード：</b>開始資金はプロフィール残高 " +
           Math.round(replay.startCash).toLocaleString("ja-JP") +
-          "円です。このシナリオの初回完了だけ、損益が公式資金に反映されます。"
+          "円（シーズン" + replay.season + "）です。このシナリオの初回完了だけ、損益が公式資金に反映されます。" +
+          (replay.officialStarted
+            ? "進行状態は保存されており、リロードや画面遷移後も同じ場所から再開します。" +
+              "途中で「最初から」を選ぶと公式挑戦の放棄として確定します。" +
+              "挑戦中にデイリー判断やシーズン再開始で公式資金が変わると、公式判定は無効になります。"
+            : "最初の判断（買う／売る／見送る／次の足へ）で公式挑戦が開始し、進行状態が保存されます。" +
+              "取引も見送りも選ばずに最後まで進めた場合は、公式記録・XP・バッジの対象になりません。")
         : "<b>練習モード：</b>" + (replayIsCsv()
             ? "CSV取り込みは、結果を知っている可能性があるため公式資金には反映されません。"
-            : "このシナリオは公式記録済みのため、再挑戦は練習として扱い、公式資金には反映されません。") +
+            : replay.officialStatus === "abandoned"
+              ? "このシナリオの公式挑戦は放棄済みのため、今シーズンは練習として扱い、公式資金には反映されません。"
+              : replay.officialStatus === "no-decision"
+                ? "このシナリオは無判断完走で公式挑戦を消費済みのため、今シーズンは練習として扱います。"
+                : replay.officialStatus === "stale"
+                  ? "公式挑戦中に公式資金・シーズンが変わったため、この挑戦は練習に切り替わりました。"
+                  : "このシナリオは公式記録済みのため、再挑戦は練習として扱い、公式資金には反映されません。") +
           "開始資金は練習用100万円です。";
     }
     $("taReplayMode").textContent = done >= 41
@@ -1603,9 +1810,14 @@
         replay.summary.finalEquity.toLocaleString("ja-JP") + "円（確定損益 " +
         (replay.summary.realized >= 0 ? "+" : "") + replay.summary.realized.toLocaleString("ja-JP") +
         "円、決済" + replay.summary.trades + "回、最大ドローダウン約" + replay.summary.maxDrawdownPct + "%）。" +
-        (replay.summary.official
+        (replay.summary.officialRecorded
           ? "<br><b>公式資金へ反映済み：</b>プロフィールの台帳に記録しました（同じシナリオの再挑戦では二重計上されません）。"
-          : "<br><b>練習モード：</b>この結果は公式資金に反映されていません。") +
+          : replay.summary.noDecision && replay.summary.officialAttempted
+            ? "<br><b>無判断完走：</b>取引も明示的な見送りもなかったため、公式記録・XP・バッジの対象外です。" +
+              "未来を見た後で公式挑戦をやり直すことはできないため、今シーズンのこのシナリオは練習モードになります。"
+            : replay.summary.officialAttempted
+              ? "<br><b>公式判定は無効：</b>挑戦中に公式資金・シーズンが変わったため、公式資金には反映されていません。"
+              : "<br><b>練習モード：</b>この結果は公式資金に反映されていません。") +
         (replay.summary.review && window.TAGame
           ? window.TAGame.reviewHtml(replay.summary.review, { csv: replayIsCsv() })
           : "<br>損益の数字より、根拠・反証条件・数量をジャーナルで確認しましょう。") +
@@ -1624,6 +1836,7 @@
   }
   function replayEnter(side) {
     if (!replay || replay.finished) return;
+    refreshReplayOfficialContext();
     var msg = $("taReplayMessage");
     if (replay.position) {
       msg.textContent = "すでにポジションがあります。決済してから次の判断に進みましょう。";
@@ -1632,7 +1845,7 @@
     var qty = Math.floor(Number(($("taReplayQty") || {}).value) || 0);
     var reason = (($("taReplayReason") || {}).value || "").trim();
     if (qty < 1) { msg.textContent = "株数は1以上の整数で入力してください。"; return; }
-    if (!reason) { msg.textContent = "エントリー根拠を一言書いてから入りましょう（後で振り返るためです）。"; return; }
+    if (reason.length < 8) { msg.textContent = "エントリー根拠を8文字以上で具体的に書いてから入りましょう（後で振り返るためです）。"; return; }
     var price = replayPrice();
     /* cash already includes realized P/L (settled on close), so the cap is
        plain cash. Shorts are capped the same way: in real margin trading
@@ -1675,13 +1888,16 @@
     if (side === "short" && ctx.trendPct > 5) warnings.push("直近10本は上昇基調です。逆張りなら反証条件を特に明確にしましょう");
     var signature = [side, qty, reason, stopPct, tpPct, replay.index].join("|");
     if (warnings.length && replay.pendingWarning !== signature) {
+      startOfficialReplayIfNeeded();
       replay.pendingWarning = signature;
+      saveReplayProgressIfOfficial();
       msg.innerHTML = "<b>陰線ちゃんの確認：</b>" + warnings.map(esc).join("。") +
         "。それでも入る場合は、同じ内容でもう一度ボタンを押してください（警告を無視した記録は判断レビューに反映されます）。";
       return;
     }
     var warningsIgnored = warnings.length && replay.pendingWarning === signature ? warnings.length : 0;
     replay.pendingWarning = null;
+    startOfficialReplayIfNeeded();
     replay.position = {
       side: side, qty: qty, entry: price, stop: stop, tp: tp, reason: reason,
       decision: {
@@ -1697,6 +1913,7 @@
     msg.textContent = "ポジションを持ちました。" + (stop || tp
       ? "損切り・利確ラインに触れるか、次の足で確認しましょう。"
       : "ライン未設定のため、反証条件に触れたら自分で決済する規律が必要です。");
+    saveReplayProgressIfOfficial();
     renderReplay();
   }
   /* ---------- CSV import for chart replay ----------
@@ -1920,6 +2137,7 @@
           label: "取り込んだCSV：" + parsed.meta.name,
           desc: "自分で用意した価格データでの練習です。特定銘柄の売買を推奨するものではありません。"
         };
+        saveReplayProgressIfOfficial();
         replay = replayDefault("csv", custom);
         var sel = $("taReplayScenario");
         var opt = sel.querySelector('option[value="csv"]');
@@ -1951,7 +2169,14 @@
   function injectReplay() {
     var view = $("simulator");
     if (!view || $("taReplayPanel")) return;
-    replay = replayDefault("trend");
+    var initialScenario = "trend";
+    var store = loadOfficialProgressStore();
+    if (store.last && store.challenges[store.last] &&
+        store.challenges[store.last].status === "active" &&
+        REPLAY_SCENARIOS[store.challenges[store.last].challengeId]) {
+      initialScenario = store.challenges[store.last].challengeId;
+    }
+    replay = replayDefault(initialScenario);
     var panel = document.createElement("div");
     panel.id = "taReplayPanel";
     panel.className = "card ta-replay-panel";
@@ -2007,8 +2232,12 @@
       $("taReplayDesc").textContent = replayIsCsv()
         ? replay.custom.desc : REPLAY_SCENARIOS[replay.scenario].desc;
     }
+    if (replay.scenario !== "csv") $("taReplayScenario").value = replay.scenario;
     setDesc();
     $("taReplayScenario").addEventListener("change", function (e) {
+      /* Switching scenarios preserves each official challenge in place;
+         returning restores the exact bar/position instead of restarting. */
+      saveReplayProgressIfOfficial();
       replay = replayDefault(e.target.value, replay.custom);
       setDesc();
       renderReplay();
@@ -2024,6 +2253,8 @@
     $("taReplayBuy").addEventListener("click", function () { replayEnter("long"); });
     $("taReplaySell").addEventListener("click", function () { replayEnter("short"); });
     $("taReplaySkip").addEventListener("click", function () {
+      if (!replay || replay.finished) return;
+      startOfficialReplayIfNeeded();
       var reason = (($("taReplayReason") || {}).value || "").trim();
       var ctx = replayContext();
       replay.skips.push({
@@ -2037,14 +2268,32 @@
     });
     $("taReplayNext").addEventListener("click", replayAdvance);
     $("taReplayClose").addEventListener("click", function () {
+      refreshReplayOfficialContext();
       if (!replay.position) { $("taReplayMessage").textContent = "決済するポジションがありません。"; return; }
       replayClose(replayPrice(), "手動");
       renderReplay();
     });
     $("taReplayReset").addEventListener("click", function () {
+      if (replay && replay.official && replay.officialStarted && !replay.finished) {
+        var ok = window.confirm(
+          "公式挑戦の途中です。「最初から」を選ぶと公式挑戦の放棄として確定し、" +
+          "今シーズンのこのシナリオは練習モードになります。放棄して最初から練習しますか？");
+        if (!ok) return;
+        snapshotOfficialProgress("abandoned");
+      }
       replay = replayDefault($("taReplayScenario").value, replay.custom);
       setDesc();
       renderReplay();
+    });
+    window.addEventListener("hashchange", function () {
+      if ($("taReplayPanel")) renderReplay();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && $("taReplayPanel")) renderReplay();
+    });
+    window.addEventListener("storage", function (e) {
+      if ((e.key === "ta_v1_game_ledger" || e.key === OFFICIAL_PROGRESS_KEY) &&
+          $("taReplayPanel")) renderReplay();
     });
     renderReplay();
   }

@@ -59,6 +59,35 @@
     };
   }
 
+  const LEDGER_KEY = "ta_v1_game_ledger";
+  const PROGRESS_KEY = "ta_v1_official_replay_progress";
+
+  function parseJsonOrNull(text) {
+    try { return JSON.parse(text); } catch (_) { return null; }
+  }
+
+  /* Official-capital data is merged, never blindly overwritten: restoring a
+     backup taken before an official challenge must not roll the ledger back
+     and make the challenge earnable again. On a fresh device the current
+     state is empty, so migration from the backup still works. */
+  function prepareImportedValue(key, value) {
+    if (key !== LEDGER_KEY && key !== PROGRESS_KEY) return value;
+    const game = window.TAGame;
+    if (!game) return value;
+    const currentRaw = window.localStorage.getItem(key);
+    const current = currentRaw === null ? null : parseJsonOrNull(currentRaw);
+    const restored = value == null ? null : parseJsonOrNull(value);
+    try {
+      if (key === LEDGER_KEY && game.mergeLedgerState) {
+        return JSON.stringify(game.mergeLedgerState(current, restored));
+      }
+      if (key === PROGRESS_KEY && game.mergeOfficialProgress) {
+        return JSON.stringify(game.mergeOfficialProgress(current, restored));
+      }
+    } catch (_) {}
+    return value;
+  }
+
   function importData(payload, options) {
     const settings = options || {};
     if (!payload || payload.format !== "trader-academy-storage" || !payload.data || typeof payload.data !== "object") {
@@ -70,7 +99,7 @@
       if (!/^ta_[A-Za-z0-9_.:-]+$/.test(key)) continue;
       if (settings.overwrite === false && window.localStorage.getItem(key) !== null) continue;
       try {
-        window.localStorage.setItem(key, String(payload.data[key]));
+        window.localStorage.setItem(key, prepareImportedValue(key, String(payload.data[key])));
         restored++;
       } catch (_) {
         return { ok: false, reason: "storage-error", restored };
@@ -105,11 +134,29 @@
       }
     }
 
+    /* Capture official-capital data before wiping: a backup that predates an
+       official challenge (or omits the keys entirely) must not erase it. */
+    const preserved = {};
+    [LEDGER_KEY, PROGRESS_KEY].forEach(function (key) {
+      const raw = window.localStorage.getItem(key);
+      if (raw !== null) preserved[key] = raw;
+    });
     keys("ta_").forEach(remove);
     let restored = 0;
+    const restoredKeys = {};
     for (const [key, value] of entries) {
-      if (write(key, value)) restored++;
+      restoredKeys[key] = true;
+      if (key === LEDGER_KEY || key === PROGRESS_KEY) {
+        /* Temporarily put the current value back so the merge can see it. */
+        if (preserved[key] !== undefined) window.localStorage.setItem(key, preserved[key]);
+        if (write(key, prepareImportedValue(key, value))) restored++;
+      } else if (write(key, value)) restored++;
     }
+    [LEDGER_KEY, PROGRESS_KEY].forEach(function (key) {
+      if (!restoredKeys[key] && preserved[key] !== undefined) {
+        window.localStorage.setItem(key, preserved[key]);
+      }
+    });
     return { ok: true, restored };
   }
 

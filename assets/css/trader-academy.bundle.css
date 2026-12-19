@@ -3213,3 +3213,13 @@ button:disabled{opacity:.8;color:#6B5D43}
 .ta-game-badge.unlocked{background:#FFF3C4;border-color:#1E2A3A;color:#1E2A3A}
 @media (max-width:760px){.ta-game-badges{grid-template-columns:repeat(2,minmax(0,1fr))}.ta-home-game{flex-direction:column;align-items:stretch}.ta-home-game .ta-game-actions button{flex:1}}
 @media (max-width:420px){.ta-game-badges{grid-template-columns:1fr}.ta-game-rank-name{font-size:20px}}
+
+/* Audit fix: profile virtual-capital card breathing room */
+.ta-game-profile{padding:22px}
+.ta-game-profile-head>div{min-width:0}
+.ta-game-stats .stat-tile{min-width:0;padding:14px}
+.ta-game-stats .num{font-size:clamp(18px,2.2vw,26px);overflow-wrap:anywhere;line-height:1.25}
+.ta-game-ledger-row{grid-template-columns:minmax(0,1fr) auto auto}
+.ta-game-ledger-row>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:760px){.ta-game-profile{padding:16px}.ta-game-ledger-row{grid-template-columns:minmax(0,1fr) auto}}
+.ta-game-profile{grid-column:1/-1;width:100%;box-sizing:border-box}

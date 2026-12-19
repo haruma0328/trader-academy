@@ -28,31 +28,210 @@
       entries: [], seasons: [], reviews: [], xp: 0, badges: {}, daily: {}
     };
   }
+  var KNOWN_BADGES = {
+    "first-official": 1, "official-3": 1, "score-80": 1, "good-skip": 1,
+    "daily-3": 1, "daily-7": 1, "study-7": 1, "lesson-10": 1, "lesson-41": 1
+  };
+  function validDateKey(v) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ""))) return false;
+    var p = String(v).split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2];
+  }
+  function sanitizeEntry(e) {
+    if (!e || typeof e !== "object" || Array.isArray(e)) return null;
+    var kind = e.kind, challengeId = String(e.challengeId || "");
+    var season = Math.floor(Number(e.season));
+    if (!(season >= 1 && season <= 999)) return null;
+    if (kind === "daily") {
+      if (!validDateKey(challengeId)) return null;
+    } else if (kind === "replay") {
+      if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(challengeId)) return null;
+    } else return null;
+    var expectedId = kind === "daily" ? "daily:" + challengeId
+      : "replay:" + challengeId + ":s" + season;
+    if (e.id !== expectedId) return null;
+    var delta = Number(e.delta);
+    if (!isFinite(delta) || Math.abs(delta) > 100000000) return null;
+    var score = e.score == null ? null : Number(e.score);
+    if (score != null && (!isFinite(score) || score < 0 || score > 100)) return null;
+    var at = typeof e.at === "string" && e.at.length <= 40 && !isNaN(Date.parse(e.at))
+      ? e.at : new Date(0).toISOString();
+    var meta = e.meta && typeof e.meta === "object" && !Array.isArray(e.meta) ? e.meta : {};
+    /* Keep only bounded, plain meta values so a restored backup cannot smuggle
+       oversized or executable-looking payloads into the ledger. */
+    var cleanMeta = {};
+    ["direction", "directionLabel", "exitType", "quadrant"].forEach(function (k) {
+      if (typeof meta[k] === "string") cleanMeta[k] = meta[k].slice(0, 80);
+    });
+    ["r", "entry", "exit", "trades", "skips"].forEach(function (k) {
+      if (isFinite(Number(meta[k]))) cleanMeta[k] = Number(meta[k]);
+    });
+    if (meta.review && typeof meta.review === "object" && isFinite(Number(meta.review.score))) {
+      cleanMeta.review = {
+        score: clamp(Math.round(Number(meta.review.score)), 0, 100),
+        categories: {}, quadrant: String(meta.review.quadrant || "").slice(0, 80),
+        weakest: String(meta.review.weakest || "rationale").slice(0, 30),
+        weakestLabel: String(meta.review.weakestLabel || "").slice(0, 40),
+        trades: Math.max(0, Math.floor(Number(meta.review.trades) || 0)),
+        skips: Math.max(0, Math.floor(Number(meta.review.skips) || 0)),
+        realized: clamp(Math.round(Number(meta.review.realized) || 0), -100000000, 100000000)
+      };
+      ["rationale", "invalidation", "riskDesign", "sizing", "discipline"].forEach(function (k) {
+        cleanMeta.review.categories[k] =
+          clamp(Math.round(Number((meta.review.categories || {})[k]) || 0), 0, 20);
+      });
+    }
+    return {
+      id: expectedId, kind: kind, challengeId: challengeId,
+      label: String(e.label || challengeId).slice(0, 100),
+      season: season, at: at, delta: Math.round(delta), balanceAfter: INITIAL,
+      score: score == null ? null : Math.round(score), meta: cleanMeta
+    };
+  }
+  function sanitizeState(raw) {
+    var s = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    var out = defaultState();
+    out.season = clamp(Math.floor(Number(s.season) || 1), 1, 999);
+    var seen = {};
+    (Array.isArray(s.entries) ? s.entries : []).forEach(function (e) {
+      var clean = sanitizeEntry(e);
+      if (clean && !seen[clean.id]) { seen[clean.id] = 1; out.entries.push(clean); }
+    });
+    out.entries.sort(function (a, b) {
+      return String(a.at).localeCompare(String(b.at)) || a.id.localeCompare(b.id);
+    });
+    var seasonSeen = {};
+    (Array.isArray(s.seasons) ? s.seasons : []).forEach(function (x) {
+      if (!x || typeof x !== "object") return;
+      var season = Math.floor(Number(x.season));
+      var finalBalance = Number(x.finalBalance);
+      if (!(season >= 1 && season <= 999) || seasonSeen[season] || !isFinite(finalBalance)) return;
+      seasonSeen[season] = 1;
+      out.seasons.push({
+        season: season,
+        finalBalance: clamp(Math.round(finalBalance), 0, 100000000),
+        entries: clamp(Math.floor(Number(x.entries) || 0), 0, 10000),
+        reflection: String(x.reflection || "").slice(0, 400),
+        endedAt: typeof x.endedAt === "string" && !isNaN(Date.parse(x.endedAt)) ? x.endedAt : ""
+      });
+    });
+    var reviewSeen = {};
+    (Array.isArray(s.reviews) ? s.reviews : []).forEach(function (r) {
+      if (!r || typeof r !== "object") return;
+      var runId = String(r.runId || "");
+      if (!/^[A-Za-z0-9:_-]{1,100}$/.test(runId) || reviewSeen[runId]) return;
+      reviewSeen[runId] = 1;
+      out.reviews.push({
+        runId: runId,
+        at: typeof r.at === "string" && !isNaN(Date.parse(r.at)) ? r.at : "",
+        scenario: String(r.scenario || "").slice(0, 40),
+        official: !!r.official,
+        score: r.score == null ? null : clamp(Math.round(Number(r.score) || 0), 0, 100),
+        realized: clamp(Math.round(Number(r.realized) || 0), -100000000, 100000000),
+        trades: clamp(Math.floor(Number(r.trades) || 0), 0, 10000),
+        skips: clamp(Math.floor(Number(r.skips) || 0), 0, 10000),
+        noDecision: !!r.noDecision
+      });
+    });
+    out.reviews = out.reviews.slice(0, 50);
+    if (s.badges && typeof s.badges === "object" && !Array.isArray(s.badges)) {
+      Object.keys(s.badges).forEach(function (k) {
+        if (KNOWN_BADGES[k] && typeof s.badges[k] === "string" &&
+            s.badges[k].length <= 40 && !isNaN(Date.parse(s.badges[k]))) {
+          out.badges[k] = s.badges[k];
+        }
+      });
+    }
+    /* Balance and XP are derived from the sanitized ledger. Duplicate IDs are
+       removed above, so a duplicated backup entry can never double-count. */
+    var bal = INITIAL, peak = INITIAL, seasonBalances = {};
+    out.entries.forEach(function (e) {
+      if (seasonBalances[e.season] == null) seasonBalances[e.season] = INITIAL;
+      seasonBalances[e.season] = Math.max(0, seasonBalances[e.season] + e.delta);
+      e.balanceAfter = Math.round(seasonBalances[e.season]);
+      if (e.season === out.season) {
+        bal = e.balanceAfter;
+        peak = Math.max(peak, bal);
+      }
+      if (e.score != null) out.xp += Math.round(e.score / 5);
+    });
+    out.balance = Math.round(bal);
+    out.peak = Math.round(peak);
+    return out;
+  }
+  function stateHasProgress(s) {
+    return !!(s.entries.length || s.seasons.length || s.reviews.length ||
+      Object.keys(s.badges).length || s.season > 1);
+  }
+  /* Merge a restored ledger into the current one by entry ID. Current entries
+     win conflicts, so restoring a pre-challenge backup on the same device can
+     never roll back an official record or make it earnable again. On a fresh
+     device (no current progress) the restored season is adopted as-is. */
+  function mergeLedgerState(currentRaw, restoredRaw) {
+    var current = sanitizeState(currentRaw);
+    var restored = sanitizeState(restoredRaw);
+    if (!stateHasProgress(current)) return restored;
+    var byId = {};
+    restored.entries.forEach(function (e) { byId[e.id] = e; });
+    current.entries.forEach(function (e) { byId[e.id] = e; });
+    var seasonsByNo = {};
+    restored.seasons.forEach(function (x) { seasonsByNo[x.season] = x; });
+    current.seasons.forEach(function (x) { seasonsByNo[x.season] = x; });
+    var reviewsById = {};
+    restored.reviews.forEach(function (r) { reviewsById[r.runId] = r; });
+    current.reviews.forEach(function (r) { reviewsById[r.runId] = r; });
+    var badges = {};
+    Object.keys(restored.badges).forEach(function (k) { badges[k] = restored.badges[k]; });
+    Object.keys(current.badges).forEach(function (k) { badges[k] = current.badges[k]; });
+    return sanitizeState({
+      season: Math.max(current.season, restored.season),
+      entries: Object.keys(byId).map(function (k) { return byId[k]; }),
+      seasons: Object.keys(seasonsByNo).map(function (k) { return seasonsByNo[k]; }),
+      reviews: Object.keys(reviewsById).map(function (k) { return reviewsById[k]; })
+        .sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }),
+      badges: badges
+    });
+  }
+  var PROGRESS_KEY = "ta_v1_official_replay_progress";
+  var TERMINAL_PROGRESS = { abandoned: 1, "no-decision": 1, completed: 1, stale: 1 };
+  /* Merge official replay progress on backup restore. A terminal state
+     (abandoned / no-decision / completed) on this device can never be
+     overwritten by an older active state from a backup, and a missing key in
+     the backup never erases current progress. */
+  function mergeOfficialProgress(currentRaw, restoredRaw) {
+    function norm(raw) {
+      var out = { version: 1, challenges: {}, last: null };
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+      var challenges = raw.challenges && typeof raw.challenges === "object" ? raw.challenges : {};
+      Object.keys(challenges).forEach(function (k) {
+        if (!/^\d{1,3}:[a-z0-9][a-z0-9-]{0,39}$/.test(k)) return;
+        var v = challenges[k];
+        if (!v || typeof v !== "object" || Array.isArray(v)) return;
+        if (["active", "abandoned", "no-decision", "completed", "stale"].indexOf(v.status) < 0) return;
+        out.challenges[k] = v;
+      });
+      if (typeof raw.last === "string" && out.challenges[raw.last]) out.last = raw.last;
+      return out;
+    }
+    var current = norm(currentRaw), restored = norm(restoredRaw);
+    var merged = { version: 1, challenges: {}, last: current.last || restored.last };
+    Object.keys(restored.challenges).forEach(function (k) {
+      merged.challenges[k] = restored.challenges[k];
+    });
+    Object.keys(current.challenges).forEach(function (k) {
+      var cur = current.challenges[k], old = merged.challenges[k];
+      if (!old || TERMINAL_PROGRESS[cur.status] || cur.status === "active") {
+        merged.challenges[k] = cur;
+      }
+    });
+    if (merged.last && !merged.challenges[merged.last]) merged.last = null;
+    return merged;
+  }
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-    if (!s || typeof s !== "object") s = defaultState();
-    var d = defaultState();
-    Object.keys(d).forEach(function (k) { if (s[k] === undefined) s[k] = d[k]; });
-    if (!Array.isArray(s.entries)) s.entries = [];
-    if (!Array.isArray(s.seasons)) s.seasons = [];
-    if (!Array.isArray(s.reviews)) s.reviews = [];
-    if (!s.badges || typeof s.badges !== "object") s.badges = {};
-    if (!s.daily || typeof s.daily !== "object") s.daily = {};
-    s.season = Math.max(1, Math.floor(Number(s.season) || 1));
-    s.initial = INITIAL;
-    /* Balance is derived from the current-season ledger, so a tampered or
-       stale cached balance cannot drift from the recorded entries. */
-    var bal = INITIAL, peak = INITIAL;
-    s.entries.filter(function (e) { return e && e.season === s.season; })
-      .forEach(function (e) {
-        bal += Number(e.delta) || 0;
-        e.balanceAfter = Math.round(bal);
-        peak = Math.max(peak, bal);
-      });
-    s.balance = Math.round(bal);
-    s.peak = Math.round(Math.max(peak, Number(s.peak) || INITIAL));
-    return s;
+    return sanitizeState(s);
   }
   function save(s) {
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
@@ -71,6 +250,12 @@
   }
   function recordOfficial(opts) {
     var s = load();
+    if (opts.expectedSeason != null && Number(opts.expectedSeason) !== s.season) {
+      return { recorded: false, duplicate: false, stale: true, reason: "season-changed", state: s };
+    }
+    if (opts.expectedBalance != null && Number(opts.expectedBalance) !== s.balance) {
+      return { recorded: false, duplicate: false, stale: true, reason: "balance-changed", state: s };
+    }
     var eid = opts.kind === "daily"
       ? "daily:" + opts.challengeId
       : entryIdFor(opts.kind, opts.challengeId, s.season);
@@ -83,7 +268,7 @@
       label: opts.label || opts.challengeId, season: s.season,
       at: new Date().toISOString(), delta: delta,
       balanceAfter: s.balance + delta,
-      score: (opts.score == null ? null : Math.round(opts.score)),
+      score: (opts.score == null ? null : clamp(Math.round(Number(opts.score) || 0), 0, 100)),
       meta: opts.meta || {}
     };
     s.entries.push(entry);
@@ -112,52 +297,81 @@
     ["sizing", "ポジションサイズ"],
     ["discipline", "実行規律・見送り"]
   ];
+  function stripInternalPrefix(t) {
+    /* The app joins daily reason + invalidation with an internal "反証："
+       marker. That marker is UI plumbing, not learner writing, so it must
+       never earn keyword points by itself. */
+    return String(t || "").replace(/反証\s*[:：]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function splitReason(reason, invalidation) {
+    var raw = String(reason || "");
+    var inv = String(invalidation || "").trim();
+    if (!inv) {
+      var m = raw.match(/^(.*?)(?:／|\/)?\s*反証\s*[:：]\s*(.*)$/);
+      if (m) { raw = m[1]; inv = m[2].trim(); }
+    }
+    return { reason: stripInternalPrefix(raw), invalidation: stripInternalPrefix(inv) };
+  }
   function rationaleScore(reason) {
-    var t = String(reason || "").trim();
-    var score = 0;
-    if (t.length >= 8) score += 6;
-    if (t.length >= 20) score += 4;
-    if (/(トレンド|移動平均|押し目|戻り|支持|抵抗|レンジ|ブレイク|上抜け|下抜け|高値|安値|出来高|ギャップ|反発|収束|放れ)/.test(t)) score += 6;
-    if (/(割ったら|割れたら|上回ったら|下回ったら|超えたら|抜けたら|撤退|損切り|反証|崩れたら)/.test(t)) score += 2;
-    if (/[0-9０-９]/.test(t) || /(直近安値|直近高値|支持線|抵抗線|移動平均線)/.test(t)) score += 2;
+    var t = stripInternalPrefix(reason);
+    if (t.length < 8) return 0;
+    var score = 3;
+    if (t.length >= 16) score += 3;
+    if (t.length >= 28) score += 2;
+    if (/(トレンド|移動平均|押し目|戻り|支持|抵抗|レンジ|ブレイク|上抜け|下抜け|高値|安値|ギャップ|反発|収束|放れ|切り上げ|切り下げ)/.test(t)) score += 5;
+    if (/(出来高|売買高|流動性)/.test(t)) score += 3;
+    if (/[0-9０-９]/.test(t) || /(直近安値|直近高値|支持線|抵抗線|移動平均線|価格帯)/.test(t)) score += 4;
+    return clamp(score, 0, 20);
+  }
+  function invalidationScore(text, hasStop) {
+    var t = stripInternalPrefix(text);
+    var score = hasStop ? 8 : 0;
+    if (t.length >= 6 &&
+        /(割ったら|割れたら|上回ったら|下回ったら|超えたら|抜けたら|撤退|損切り|崩れたら|捨てる|見直す)/.test(t)) score += 8;
+    if (t.length >= 6 &&
+        (/[0-9０-９]/.test(t) || /(直近安値|直近高値|支持線|抵抗線|移動平均線|安値|高値)/.test(t))) score += 4;
     return clamp(score, 0, 20);
   }
   function scoreTrade(t) {
+    var parts = splitReason(t.reason, t.invalidation);
     var rr = (t.stopPct > 0 && t.tpPct > 0) ? t.tpPct / t.stopPct : 0;
     var riskDesign = 0;
-    if (t.stopPct > 0) riskDesign += 7;
-    if (t.tpPct > 0) riskDesign += 4;
+    if (t.stopPct > 0) riskDesign += 5;
+    if (t.tpPct > 0) riskDesign += 3;
     if (rr >= 1.5) riskDesign += 6; else if (rr >= 1) riskDesign += 4; else if (rr > 0) riskDesign += 1;
     if (t.stopPct >= 1 && t.stopPct <= 8) riskDesign += 3;
     else if (t.stopPct > 0 && t.stopPct <= 15) riskDesign += 1;
+    if (t.riskPct != null && isFinite(t.riskPct) && t.riskPct <= 2) riskDesign += 3;
     var sizing = 0;
     if (t.riskPct == null || !isFinite(t.riskPct)) sizing = 2;
-    else if (t.riskPct <= 1) sizing = 20;
-    else if (t.riskPct <= 2) sizing = 17;
-    else if (t.riskPct <= 5) sizing = 11;
-    else if (t.riskPct <= 10) sizing = 6;
+    else if (t.riskPct <= 1) sizing = 18;
+    else if (t.riskPct <= 2) sizing = 16;
+    else if (t.riskPct <= 5) sizing = 10;
+    else if (t.riskPct <= 10) sizing = 5;
     else sizing = 2;
-    if (t.positionPct > 80) sizing = Math.min(sizing, 8);
-    var discipline = 10;
+    if (t.positionPct != null && isFinite(t.positionPct)) {
+      if (t.positionPct <= 50) sizing += 2;
+      else if (t.positionPct <= 80) sizing += 1;
+      else sizing = Math.min(sizing, 8);
+    }
+    var discipline = 8;
     if (t.exitType === "stop" || t.exitType === "tp") discipline = 20;
     else if (t.exitType === "gap-stop" || t.exitType === "gap-tp") discipline = 18;
-    else if (t.exitType === "final") discipline = 13;
-    else if (t.exitType === "manual") discipline = t.holdingBars >= 3 ? 14 : 10;
+    else if (t.exitType === "final") discipline = 12;
+    else if (t.exitType === "manual") discipline = t.holdingBars >= 3 ? 13 : 9;
     if (t.warningsIgnored) discipline -= Math.min(8, t.warningsIgnored * 3);
-    var invalidation = (t.stopPct > 0 ? 12 : 0) +
-      (/(割ったら|割れたら|上回ったら|下回ったら|超えたら|抜けたら|撤退|反証|崩れたら)/.test(t.reason || "") ? 8 : 0);
-    var rationale = rationaleScore(t.reason);
+    var rationale = rationaleScore(parts.reason);
     if (t.context) {
       var counterTrend = (t.side === "long" && t.context.trendPct < -5) ||
         (t.side === "short" && t.context.trendPct > 5);
-      if (counterTrend && !/(逆張り|反発|底|天井|反転)/.test(t.reason || "")) rationale -= 5;
+      if (counterTrend && !/(逆張り|反発|底|天井|反転)/.test(parts.reason)) rationale -= 5;
       var chasing = (t.side === "long" && t.context.lastMovePct > 4) ||
         (t.side === "short" && t.context.lastMovePct < -4);
       if (chasing) rationale -= 3;
     }
     return {
       rationale: clamp(rationale, 0, 20),
-      invalidation: clamp(invalidation, 0, 20),
+      invalidation: invalidationScore(parts.invalidation || parts.reason, t.stopPct > 0),
       riskDesign: clamp(riskDesign, 0, 20),
       sizing: clamp(sizing, 0, 20),
       discipline: clamp(discipline, 0, 20)
@@ -165,18 +379,24 @@
   }
   function scoreSkip(s) {
     /* Waiting is scored on context: unclear trend / extension / thin volume
-       makes skipping a good decision; skipping a clean setup is neutral. */
+       makes skipping a good decision; skipping a clean setup is neutral.
+       Fixed category points are deliberately modest without written reasons. */
+    var parts = splitReason(s.reason, s.invalidation);
     var base = 11;
     if (Math.abs(s.trendPct || 0) < 2) base += 4;
     if (Math.abs(s.lastMovePct || 0) > 3) base += 3;
     if (s.volumeRatio != null && s.volumeRatio < 0.8) base += 2;
     if (Math.abs(s.trendPct || 0) > 5 && Math.abs(s.lastMovePct || 0) <= 3 && !s.holding) base = 8;
     if (s.holding) base = Math.max(base, 13);
-    var rationale = s.reason ? rationaleScore(s.reason) : 8;
+    var hasReason = parts.reason.length >= 8;
+    var hasInvalidation = parts.invalidation.length >= 6;
     return {
-      rationale: rationale,
-      invalidation: s.reason && /(割ったら|上回ったら|超えたら|抜けたら|反証|崩れたら)/.test(s.reason) ? 16 : 11,
-      riskDesign: 15, sizing: 16,
+      rationale: hasReason ? rationaleScore(parts.reason) : (parts.reason ? 0 : 4),
+      invalidation: hasInvalidation
+        ? invalidationScore(parts.invalidation, false)
+        : (parts.invalidation ? 2 : 6),
+      riskDesign: hasReason ? 15 : 10,
+      sizing: hasReason ? 16 : 12,
       discipline: clamp(base, 0, 20)
     };
   }
@@ -192,11 +412,20 @@
       CATEGORIES.forEach(function (c) { cats[c[0]] += p.cats[c[0]] * p.weight; });
     });
     if (!totalWeight) {
-      CATEGORIES.forEach(function (c) { cats[c[0]] = 10; });
-    } else {
-      CATEGORIES.forEach(function (c) { cats[c[0]] = Math.round(cats[c[0]] / totalWeight); });
+      /* Advancing bars without any explicit decision is not a judgement. */
+      return {
+        score: 0, categories: cats, quadrant: "判断なし（見送りも未選択）",
+        weakest: "rationale", weakestLabel: "根拠の具体性",
+        trades: 0, skips: 0, realized: Math.round(Number(input.realized) || 0),
+        noDecision: true
+      };
     }
+    CATEGORIES.forEach(function (c) { cats[c[0]] = Math.round(cats[c[0]] / totalWeight); });
     var score = CATEGORIES.reduce(function (a, c) { return a + cats[c[0]]; }, 0);
+    /* A near-empty rationale caps the total: fixed risk/sizing points alone
+       must not produce a "good judgement" or badge-level score. */
+    if (cats.rationale < 6) score = Math.min(score, 49);
+    else if (cats.rationale < 10) score = Math.min(score, 64);
     var realized = Number(input.realized) || 0;
     var goodJudgement = score >= 65;
     var goodResult = realized > 0;
@@ -390,6 +619,8 @@
 
   window.TAGame = {
     KEY: KEY, INITIAL: INITIAL, load: load, save: save,
+    sanitizeState: sanitizeState, mergeLedgerState: mergeLedgerState,
+    PROGRESS_KEY: PROGRESS_KEY, mergeOfficialProgress: mergeOfficialProgress,
     balance: function () { return load().balance; },
     season: function () { return load().season; },
     isOfficialAvailable: isOfficialAvailable,
@@ -401,10 +632,27 @@
 
   /* ---------- stage 2: daily judgement, share card, rank & badges ---------- */
   function todayKey(offset) {
-    var d = new Date();
-    d.setDate(d.getDate() + (offset || 0));
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
-      String(d.getDate()).padStart(2, "0");
+    /* The daily challenge is keyed to the Asia/Tokyo calendar date for every
+       user, so "everyone sees the same chart" holds across time zones. */
+    var key;
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = p.value; });
+      key = map.year + "-" + map.month + "-" + map.day;
+    } catch (e) {
+      var d = new Date();
+      key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
+    }
+    if (offset) {
+      var p = key.split("-").map(Number);
+      var shifted = new Date(Date.UTC(p[0], p[1] - 1, p[2] + offset));
+      key = shifted.toISOString().slice(0, 10);
+    }
+    return key;
   }
   function hashSeed(text) {
     var h = 2166136261;
@@ -416,12 +664,16 @@
   }
   function dailyBars(dateKey) {
     var s = hashSeed("trader-academy-daily-" + dateKey) || 1;
-    function rnd() { s = (Math.imul(s, 1103515245) + 12345) % 2147483648; return s / 2147483648; }
+    /* Unsigned LCG: rnd() always returns [0,1). A signed remainder here once
+       produced negative values, invalid OHLCV and a near-certain short win. */
+    function rnd() { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; }
+    /* Symmetric drifts calibrated over 2026-2030 so neither long nor short is
+       systematically favoured (see audit regression test). */
     var regimes = [
-      { drift: 0.004, vol: 0.011, label: "上昇基調" },
-      { drift: -0.003, vol: 0.012, label: "下落基調" },
-      { drift: 0.0004, vol: 0.008, label: "レンジ" },
-      { drift: 0.001, vol: 0.017, label: "値動き大きめ" }
+      { drift: 0.003, vol: 0.011, label: "上昇基調" },
+      { drift: -0.003, vol: 0.011, label: "下落基調" },
+      { drift: 0, vol: 0.008, label: "レンジ" },
+      { drift: 0, vol: 0.017, label: "値動き大きめ" }
     ];
     var regime = regimes[Math.floor(rnd() * regimes.length)];
     var bars = [], price = 1000;
@@ -460,15 +712,17 @@
     if (!svg) return;
     var data = dailyBars(todayKey(0));
     var bars = revealed ? data.bars : data.bars.slice(0, data.visible);
-    var W = 760, H = 300, L = 48, R = 16, T = 14, B = 26;
+    var W = 760, H = 300, L = 48, R = 16, T = 14, B = 26, VOL_H = 44;
+    var priceBottom = H - B - VOL_H - 8;
     var vals = [];
     bars.forEach(function (b) { vals.push(b.h, b.l); });
     var mn = Math.min.apply(null, vals) * 0.99, mx = Math.max.apply(null, vals) * 1.01;
-    var y = function (v) { return T + (mx - v) / (mx - mn) * (H - T - B); };
+    var y = function (v) { return T + (mx - v) / (mx - mn) * (priceBottom - T); };
+    var maxVol = Math.max.apply(null, bars.map(function (b) { return b.v || 0; }).concat([1]));
     var step = (W - L - R) / 36;
     var out = "";
     for (var g = 0; g < 5; g++) {
-      var yy = T + g * (H - T - B) / 4;
+      var yy = T + g * (priceBottom - T) / 4;
       out += '<line x1="' + L + '" y1="' + yy + '" x2="' + (W - R) + '" y2="' + yy +
         '" stroke="#E7D8C3"/><text x="4" y="' + (yy + 4) + '" fill="#4E6076" font-size="10">' +
         Math.round(mx - (mx - mn) * g / 4) + "</text>";
@@ -479,10 +733,14 @@
       var top = Math.min(y(b.o), y(b.c));
       var h = Math.max(2, Math.abs(y(b.o) - y(b.c)));
       var opacity = revealed && i >= data.visible ? 1 : (revealed ? 0.45 : 1);
+      var volH = Math.max(1, (b.v || 0) / maxVol * VOL_H);
       out += '<g opacity="' + opacity + '"><line x1="' + x + '" y1="' + y(b.h) + '" x2="' + x +
         '" y2="' + y(b.l) + '" stroke="' + col + '" stroke-width="1.6"/><rect x="' + (x - step * 0.32) +
-        '" y="' + top + '" width="' + (step * 0.64) + '" height="' + h + '" fill="' + col + '" rx="1"/></g>';
+        '" y="' + top + '" width="' + (step * 0.64) + '" height="' + h + '" fill="' + col + '" rx="1"/>' +
+        '<rect x="' + (x - step * 0.32) + '" y="' + (H - B - volH) + '" width="' + (step * 0.64) +
+        '" height="' + volH + '" fill="' + col + '" opacity="0.55" rx="1"/></g>';
     });
+    out += '<text x="4" y="' + (H - B - VOL_H + 10) + '" fill="#4E6076" font-size="10">出来高</text>';
     if (revealed) {
       var bx = L + step * data.visible;
       out += '<line x1="' + bx + '" y1="' + T + '" x2="' + bx + '" y2="' + (H - B) +
@@ -494,13 +752,18 @@
   function simulateDaily(direction, stopPct, rr) {
     var data = dailyBars(todayKey(0));
     var entry = data.bars[data.visible - 1].c;
+    var ctxBars = data.bars.slice(data.visible - 10, data.visible);
+    var priorVols = ctxBars.slice(0, -1).map(function (b) { return b.v || 0; });
+    var avgPriorVol = priorVols.length
+      ? priorVols.reduce(function (a, b) { return a + b; }, 0) / priorVols.length : 0;
+    var volumeRatio = avgPriorVol > 0
+      ? (data.bars[data.visible - 1].v || 0) / avgPriorVol : null;
     if (direction === "skip") {
-      var ctxBars = data.bars.slice(data.visible - 10, data.visible);
       return {
         entry: entry, exit: entry, r: 0, exitType: "skip",
         trendPct: (entry / ctxBars[0].c - 1) * 100,
         lastMovePct: (entry / data.bars[data.visible - 2].c - 1) * 100,
-        volumeRatio: null
+        volumeRatio: volumeRatio
       };
     }
     var sign = direction === "long" ? 1 : -1;
@@ -522,25 +785,25 @@
       }
     }
     var r = sign * (exit - entry) / (entry * stopPct / 100);
-    var ctxBars = data.bars.slice(data.visible - 10, data.visible);
     return {
       entry: entry, exit: Math.round(exit), r: clamp(r, -1.5, 3), exitType: exitType,
       trendPct: (entry / ctxBars[0].c - 1) * 100,
-      lastMovePct: (entry / data.bars[data.visible - 2].c - 1) * 100
+      lastMovePct: (entry / data.bars[data.visible - 2].c - 1) * 100,
+      volumeRatio: volumeRatio
     };
   }
   function shareText(entry) {
-    var s = load();
     var meta = entry.meta || {};
-    return "TRADER ACADEMY 今日のチャート判断（" + entry.challengeId + "）\n" +
+    return "TRADER ACADEMY 今日のチャート判断（" + entry.challengeId + "・日本時間）\n" +
       "判断スコア " + (entry.score == null ? "—" : entry.score + "点") +
       "／" + (meta.quadrant || "") + "\n" +
-      "連続参加 " + dailyStreak() + "日・学習用仮想資金 " + yen(s.balance) +
+      "連続参加 " + dailyStreak() + "日・シーズン" + entry.season +
+      "の記録時仮想資金 " + yen(entry.balanceAfter) +
       "（元金100万円、換金不可）\n" +
       "損益より、根拠・反証条件・リスク設計を振り返る練習です。 #TRADERACADEMY";
   }
   function downloadShareCard(entry) {
-    var s = load(), meta = entry.meta || {};
+    var meta = entry.meta || {};
     var canvas = document.createElement("canvas");
     canvas.width = 1200; canvas.height = 630;
     var ctx = canvas.getContext("2d");
@@ -553,13 +816,14 @@
     ctx.fillStyle = "#1E2A3A"; ctx.font = "900 58px sans-serif";
     ctx.fillText("今日のチャート判断", 56, 205);
     ctx.font = "700 34px sans-serif"; ctx.fillStyle = "#3D4C61";
-    ctx.fillText(entry.challengeId + "　連続参加 " + dailyStreak() + "日", 56, 262);
+    ctx.fillText(entry.challengeId + "（日本時間）　連続参加 " + dailyStreak() + "日", 56, 262);
     ctx.fillStyle = "#1E2A3A"; ctx.font = "900 96px sans-serif";
     ctx.fillText("判断 " + (entry.score == null ? "—" : entry.score) + "点", 56, 390);
     ctx.font = "900 42px sans-serif"; ctx.fillStyle = "#C7431F";
     ctx.fillText(meta.quadrant || "", 56, 460);
     ctx.font = "700 34px sans-serif"; ctx.fillStyle = "#1E2A3A";
-    ctx.fillText("学習用仮想資金 " + yen(s.balance) + "（元金100万円・換金不可）", 56, 532);
+    ctx.fillText("シーズン" + entry.season + "・記録時仮想資金 " + yen(entry.balanceAfter) +
+      "（元金100万円・換金不可）", 56, 532);
     ctx.font = "600 27px sans-serif"; ctx.fillStyle = "#3D4C61";
     ctx.fillText("損益より、根拠・反証条件・リスク設計を振り返る練習です。", 56, 578);
     function finish() {
@@ -574,6 +838,11 @@
     }
     if (window.taMascotSvg) {
       var svgText = window.taMascotSvg[(entry.score || 0) >= 65 ? "yousen" : "inen"]();
+      /* An SVG loaded as an <img> needs an explicit namespace and size,
+         otherwise some browsers rasterise it as a blank image. */
+      if (svgText.indexOf("xmlns=") < 0) {
+        svgText = svgText.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="110" ');
+      }
       var img = new Image();
       img.onload = function () { ctx.drawImage(img, 940, 170, 190, 261); finish(); };
       img.onerror = finish;
@@ -585,11 +854,19 @@
     if (!host || !entry) return;
     var meta = entry.meta || {};
     var review = meta.review || null;
+    var current = load();
+    var seasonNote = entry.season !== current.season
+      ? '<br><span class="small muted">この結果はシーズン' + entry.season +
+        'の記録です（現在はシーズン' + current.season + '）。記録時残高は' +
+        yen(entry.balanceAfter) + 'で、現在の公式資金とは別シーズンの金額です。</span>'
+      : "";
     host.innerHTML =
       '<div class="ta-game-review"><b>今日の結果は記録済みです</b>（公式反映は1日1回だけ。再訪しても二重計上されません）<br>' +
       '判断：' + esc(meta.directionLabel || "") + '　結果：' + signedYen(entry.delta) +
       '（固定リスク＝公式資金の1% × ' + (meta.r == null ? "—" : Number(meta.r).toFixed(2) + "R") + '）<br>' +
-      '現在の公式資金：<b>' + yen(load().balance) + '</b>　連続参加：' + dailyStreak() + '日' +
+      'シーズン' + entry.season + 'の記録時残高：<b>' + yen(entry.balanceAfter) + '</b>' +
+      '　現在の公式資金（シーズン' + current.season + '）：<b>' + yen(current.balance) + '</b>' +
+      '　連続参加：' + dailyStreak() + '日' + seasonNote +
       (review ? reviewHtml(review, {}) : "") +
       '<div class="ta-game-actions">' +
       '<button type="button" id="taDailyShareImg">結果カード画像をダウンロード</button>' +
@@ -627,7 +904,8 @@
     if (status) {
       status.innerHTML = entry
         ? "今日の判断は完了しています。結果と振り返りを確認しましょう。"
-        : "日付シードで全員同じ架空チャートです。最初の24本を見て判断し、結果の12本は回答後に開示します。" +
+        : "日本時間（Asia/Tokyo）の日付シードで、全員同じ架空チャートです（" + todayKey(0) +
+          "）。最初の24本（出来高バー付き）を見て判断し、結果の12本は回答後に開示します。" +
           "公式損益は公式資金の1%を1Rとする固定リスクで換算するため、一発逆転の無謀な賭けにはなりません。";
     }
     if (entry) renderDailyResult(entry);
@@ -672,24 +950,29 @@
       var reason = document.getElementById("taDailyReason").value.trim();
       var invalidation = document.getElementById("taDailyInvalidation").value.trim();
       var error = document.getElementById("taDailyError");
-      if (direction !== "skip" && (!reason || !invalidation)) {
-        error.textContent = "取引する場合は、根拠と反証条件をどちらも書いてから確定しましょう。";
+      if (direction !== "skip" && (reason.length < 8 || invalidation.length < 6)) {
+        error.textContent = "取引する場合は、根拠を8文字以上、反証条件を6文字以上で具体的に書いてから確定しましょう。";
+        return;
+      }
+      if (direction === "skip" && ((reason && reason.length < 8) ||
+          (invalidation && invalidation.length < 6))) {
+        error.textContent = "見送りの理由を書く場合は、根拠8文字以上・反証条件6文字以上で具体的に書きましょう（空欄の見送りも可能です）。";
         return;
       }
       error.textContent = "";
       var stopPct = Number(document.getElementById("taDailyStop").value);
       var rr = Number(document.getElementById("taDailyRr").value);
       var sim = simulateDaily(direction, stopPct, rr);
-      var before = load().balance;
+      var beforeState = load();
+      var before = beforeState.balance;
       var delta = direction === "skip" ? 0 : Math.round(before * 0.01 * sim.r);
-      var fullReason = reason + (invalidation ? "／反証：" + invalidation : "");
       var review = direction === "skip"
         ? scoreReplay({ trades: [], skips: [{
-            reason: fullReason, trendPct: sim.trendPct,
+            reason: reason, invalidation: invalidation, trendPct: sim.trendPct,
             lastMovePct: sim.lastMovePct, volumeRatio: sim.volumeRatio
           }], realized: 0 })
         : scoreReplay({ trades: [{
-            reason: fullReason, stopPct: stopPct, tpPct: stopPct * rr,
+            reason: reason, invalidation: invalidation, stopPct: stopPct, tpPct: stopPct * rr,
             riskPct: 1, positionPct: 100 / stopPct, side: direction,
             context: { trendPct: sim.trendPct, lastMovePct: sim.lastMovePct },
             exitType: sim.exitType, holdingBars: 6, warningsIgnored: 0
@@ -699,6 +982,7 @@
         kind: "daily", challengeId: dateKey,
         label: "デイリー判断 " + dateKey,
         delta: delta, score: review.score,
+        expectedSeason: beforeState.season, expectedBalance: before,
         meta: {
           direction: direction, directionLabel: labels[direction],
           r: Math.round(sim.r * 100) / 100, entry: sim.entry, exit: sim.exit,
@@ -714,13 +998,30 @@
 
   function rankInfo() {
     var s = load();
-    var lessons = 0, studyDays = 0;
+    var lessons = 0, studyDays = 0, quizPoints = 0, casePoints = 0;
     try { lessons = (JSON.parse(localStorage.getItem("ta_v14_done") || "[]") || []).length; } catch (e) {}
     try {
       var days = JSON.parse(localStorage.getItem("ta_v21_study_days") || "[]");
       studyDays = Array.isArray(days) ? days.length : Object.keys(days || {}).length;
     } catch (e) {}
-    var points = (s.xp || 0) + lessons * 2 + studyDays * 3;
+    try {
+      var quizHist = JSON.parse(localStorage.getItem("ta_v18_quiz_history") || "[]");
+      if (Array.isArray(quizHist) && quizHist.length) {
+        var bestPct = quizHist.reduce(function (a, h) {
+          return Math.max(a, clamp(Number(h && h.pct) || 0, 0, 100));
+        }, 0);
+        quizPoints = Math.round(bestPct / 5); /* up to 20pt */
+      }
+    } catch (e) {}
+    try {
+      var caseDone = JSON.parse(localStorage.getItem("ta_v33_case_study") || "{}");
+      if (caseDone && typeof caseDone === "object") {
+        casePoints = Math.min(32, Object.keys(caseDone).filter(function (k) {
+          return !!caseDone[k];
+        }).length * 2);
+      }
+    } catch (e) {}
+    var points = (s.xp || 0) + lessons * 2 + studyDays * 3 + quizPoints + casePoints;
     var ranks = [
       [0, "見習いトレーダー"], [60, "チャート読み"], [140, "リスク管理士"],
       [260, "判断の達人"], [420, "TRADER ACADEMY卒業生"]
@@ -729,20 +1030,29 @@
     ranks.forEach(function (r, i) {
       if (points >= r[0]) { current = r; next = ranks[i + 1] || null; }
     });
-    return { points: points, rank: current[1], next: next, lessons: lessons, studyDays: studyDays };
+    return {
+      points: points, rank: current[1], next: next, lessons: lessons,
+      studyDays: studyDays, quizPoints: quizPoints, casePoints: casePoints
+    };
   }
   function badgeList() {
     var s = load(), rank = rankInfo();
     var official = s.entries.length;
-    var bestScore = s.entries.reduce(function (a, e) { return Math.max(a, e.score || 0); }, 0);
+    var scored = s.entries.filter(function (e) { return e.score != null; });
+    var avgScore = scored.length
+      ? scored.reduce(function (a, e) { return a + e.score; }, 0) / scored.length : 0;
     var goodSkip = s.entries.some(function (e) {
       return e.kind === "daily" && e.meta && e.meta.direction === "skip" && (e.score || 0) >= 70;
-    }) || s.reviews.some(function (r) { return (r.score || 0) >= 75; });
+    }) || s.reviews.some(function (r) {
+      return (r.skips || 0) >= 1 && !(r.trades || 0) && (r.score || 0) >= 75;
+    });
     var defs = [
       ["first-official", "公式挑戦デビュー", "公式挑戦を1回完了", official >= 1],
       ["official-3", "判断の継続者", "公式挑戦を3回完了", official >= 3],
-      ["score-80", "冷静な判断", "判断スコア80点以上", bestScore >= 80],
-      ["good-skip", "見送り上手", "条件を見極めて見送る／高スコアで振り返る", goodSkip],
+      ["score-80", "冷静な判断", "公式挑戦2回以上の平均判断スコア80点以上",
+        scored.length >= 2 && avgScore >= 80, true],
+      ["good-skip", "見送り上手",
+        "デイリー見送りで70点以上、または見送りのみのリプレイで75点以上", goodSkip, true],
       ["daily-3", "デイリー3日連続", "今日のチャート判断に3日連続参加", dailyStreak() >= 3],
       ["daily-7", "デイリー7日連続", "今日のチャート判断に7日連続参加", dailyStreak() >= 7],
       ["study-7", "学習習慣", "累計学習7日", rank.studyDays >= 7],
@@ -755,7 +1065,12 @@
     });
     if (changed) save(s);
     return defs.map(function (d) {
-      return { id: d[0], name: d[1], desc: d[2], unlocked: !!s.badges[d[0]] || d[3] };
+      /* Score-based badges are always derived from current evidence, so a
+         badge earned under an older, looser calibration does not persist. */
+      return {
+        id: d[0], name: d[1], desc: d[2],
+        unlocked: d[4] ? !!d[3] : (!!s.badges[d[0]] || d[3])
+      };
     });
   }
   function renderRank() {
@@ -767,7 +1082,8 @@
       '<div class="ta-game-rank-name">' + esc(rank.rank) + '</div>' +
       '<span class="small muted">' + rank.points + 'pt' +
       (rank.next ? "／次のランク「" + esc(rank.next[1]) + "」まであと" + (rank.next[0] - rank.points) + "pt" : "／最高ランク") +
-      '。利益額ではなく、判断スコア・レッスン・学習継続で上がります。</span></div>' +
+      '。利益額ではなく、判断スコア・レッスン・学習継続・クイズ（' + rank.quizPoints +
+      'pt）・ケーススタディ（' + rank.casePoints + 'pt）で上がります。</span></div>' +
       '<span class="ta-game-mascot" data-game-mascot="yousen"></span></div>' +
       '<h4>プロセスバッジ</h4><div class="ta-game-badges">' +
       badges.map(function (b) {
@@ -796,7 +1112,7 @@
       '<div class="ta-home-game-main"><span class="ta-game-mascot" data-game-mascot="yousen"></span>' +
       '<div><b>今日のチャート判断</b><span>' + (done
         ? "今日は完了済み。連続参加" + dailyStreak() + "日、結果を振り返ろう。"
-        : "全員同じ架空チャートで、買う／空売り／見送るを判断。公式反映は1日1回だけ。") +
+        : "日本時間の日付で全員同じ架空チャート。買う／空売り／見送るを判断し、公式反映は1日1回だけ。") +
       '</span></div></div>' +
       '<div class="ta-home-game-stats"><span>仮想資金 <b>' + yen(s.balance) + '</b></span>' +
       '<span>ランク <b>' + esc(rank.rank) + '</b></span></div>' +
