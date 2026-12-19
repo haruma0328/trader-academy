@@ -520,4 +520,207 @@ check("gigantic consistent start cash and future updatedAt become stale", () => 
     G.sanitizeOfficialProgressStore(progressStore(future)).challenges["1:trend"].status, "stale");
 });
 
+
+/* --- targeted re-confirmation: transformed avoidance examples --- */
+const avoidance2Cases = [
+  ["negated paraphrase (long)",
+    "安値を切り上げたとは言えない、出来高が増えたわけではない、移動平均を上回ったとは言い難い", "long"],
+  ["negated paraphrase 2 (long)",
+    "安値の切り上げは確認できない、出来高の増加は見られない、移動平均の上回りは未確認である", "long"],
+  ["negated paraphrase (short)",
+    "高値を切り下げたとは言えない、出来高が増えたわけではない、移動平均を下回ったとは言い難い", "short"],
+  ["negated paraphrase 2 (short)",
+    "高値の切り下げは確認できない、出来高の増加は見られない、移動平均の下回りは未確認である", "short"],
+  ["subject swap (long)",
+    "出来高は安値を切り上げている。支持線は出来高が増えている。抵抗線は移動平均を上回っている。レンジは価格が反発している", "long"],
+  ["subject swap with ga (long)",
+    "出来高が安値を切り上げている。支持線が出来高が増えている。抵抗線が移動平均を上回っている。レンジが価格が反発している", "long"],
+  ["hypothetical reba (long)",
+    "安値を切り上げれば、出来高が増えれば、移動平均を上回れば買いたい", "long"],
+  ["hypothetical tara (long)",
+    "安値を切り上げたら、出来高が増えたら、移動平均を上回ったら買いたい", "long"],
+  ["hypothetical baai (long)",
+    "安値を切り上げた場合、出来高が増えた場合、移動平均を上回った場合に買いたい", "long"],
+  ["both directions plus timeframe word only",
+    "日足。安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している", "long"],
+  ["both directions plus sougou word only",
+    "総合すると、安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している", "long"],
+];
+for (const [name, reason, side] of avoidance2Cases) {
+  check(`avoidance capped: ${name}`, () => {
+    const r = G.scoreReplay({
+      trades: [{ ...goodTrade, reason, side, exitType: "tp" }],
+      skips: [], realized: 20000,
+    });
+    assert.ok(r.categories.rationale <= 9, `rationale=${r.categories.rationale}`);
+    assert.ok(r.score < 65, `score=${r.score} must stay below good-judgement/badge level`);
+  });
+}
+check("avoidance capped: subject swap (skip)", () => {
+  const r = G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "出来高は安値を切り上げている。支持線は出来高が増えている。抵抗線は移動平均を上回っている。レンジは価格が反発している",
+      invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  });
+  assert.ok(r.categories.rationale <= 8, `rationale=${r.categories.rationale}`);
+  assert.ok(r.score < 70, `score=${r.score} must not reach the good-skip badge`);
+});
+check("negated claims without a waiting conclusion cannot earn good-skip", () => {
+  const r = G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "安値の切り上げは確認できず、出来高の増加も見られず、移動平均の上回りも未確認である",
+      invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  });
+  assert.ok(r.score < 70, `score=${r.score}`);
+});
+check("legitimate negated skip / weighting / conclusion are not capped low", () => {
+  const skip = G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "安値の切り上げは確認できず、出来高の増加も見られず、移動平均の上回りも未確認なので待つ",
+      invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  });
+  assert.ok(skip.categories.rationale >= 12, `rationale=${skip.categories.rationale}`);
+  assert.ok(skip.score >= 70, `negated-setup skip score=${skip.score}`);
+  assert.ok(G.rationaleScore(
+    "日足を優先する。安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している",
+    "long") >= 12);
+  assert.ok(G.rationaleScore(
+    "結論として買う。安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している",
+    "long") >= 12);
+  assert.ok(G.rationaleScore(
+    "支持を割っておらず安値を切り上げ、出来高も増えている", "long") >= 12);
+});
+check("transformed avoidance scores cannot earn calm-judgement or good-skip badges", () => {
+  store.clear();
+  const reviewOf = (r) => ({
+    score: r.score, categories: r.categories, quadrant: r.quadrant,
+    weakest: r.weakest, weakestLabel: r.weakestLabel,
+    trades: r.trades, skips: r.skips, realized: r.realized,
+  });
+  const tradeReview = reviewOf(G.scoreReplay({
+    trades: [{ ...goodTrade, exitType: "tp",
+      reason: "出来高は安値を切り上げている。支持線は出来高が増えている。抵抗線は移動平均を上回っている。レンジは価格が反発している" }],
+    skips: [], realized: 20000,
+  }));
+  const entries = [
+    { id: `daily:${today}`, kind: "daily", challengeId: today, season: 1,
+      at: new Date().toISOString(), delta: 0, score: tradeReview.score,
+      label: "daily", meta: { direction: "long", review: tradeReview } },
+    { id: "replay:trend:s1", kind: "replay", challengeId: "trend", season: 1,
+      at: new Date().toISOString(), delta: 0, score: tradeReview.score,
+      label: "replay", meta: { trades: 1, skips: 0, review: tradeReview } },
+  ];
+  localStorage.setItem(G.KEY, JSON.stringify(
+    { season: 1, entries, seasons: [], reviews: [], badges: {} }));
+  assert.equal(sandbox.TAGameRank.badges().find((b) => b.id === "score-80").unlocked, false);
+
+  const skipReview = reviewOf(G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "出来高は安値を切り上げている。支持線は出来高が増えている。抵抗線は移動平均を上回っている。レンジは価格が反発している",
+      invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  }));
+  const skipEntry = [{ ...entries[0], score: skipReview.score,
+    meta: { direction: "skip", review: skipReview } }];
+  localStorage.setItem(G.KEY, JSON.stringify(
+    { season: 1, entries: skipEntry, seasons: [], reviews: [], badges: {} }));
+  assert.equal(sandbox.TAGameRank.badges().find((b) => b.id === "good-skip").unlocked, false);
+});
+
+/* --- targeted re-confirmation: season chronology / future / start cash --- */
+const seasonReview = { score: 80, categories: { rationale: 16, invalidation: 16, riskDesign: 16, sizing: 16, discipline: 16 } };
+function seasonState(s1At, endedAt, s2At) {
+  return G.sanitizeState({
+    season: 2,
+    entries: [
+      { id: "replay:trend:s1", kind: "replay", challengeId: "trend", season: 1,
+        at: s1At, delta: -600000, score: 80, label: "replay", meta: { review: seasonReview } },
+      { id: "replay:range:s2", kind: "replay", challengeId: "range", season: 2,
+        at: s2At, delta: 10000, score: 80, label: "replay", meta: { review: seasonReview } },
+    ],
+    seasons: [{ season: 1, finalBalance: 400000, entries: 1,
+      reflection: "損切りを遠ざけて損失を広げた。次はリスクを資金の1%以内にする",
+      endedAt }],
+    reviews: [], badges: {},
+  });
+}
+check("season chronology contradictions are not adopted", () => {
+  const t0 = "2026-12-19T00:00:00.000Z";
+  const t1 = "2026-12-19T00:30:00.000Z";
+  const t3 = "2026-12-19T03:00:00.000Z";
+  const t4 = "2026-12-19T04:00:00.000Z";
+  const s2BeforeEnd = seasonState(t0, t3, t1);
+  assert.equal(s2BeforeEnd.season, 1);
+  assert.equal(s2BeforeEnd.entries.length, 1);
+  assert.equal(s2BeforeEnd.balance, 400000);
+  const endBeforeS1 = seasonState(t3, t0, t4);
+  assert.equal(endBeforeS1.season, 1);
+  assert.equal(endBeforeS1.entries.length, 1);
+  assert.equal(endBeforeS1.balance, 400000);
+  const genuine = seasonState(t0, t3, t4);
+  assert.equal(genuine.season, 2);
+  assert.equal(genuine.entries.length, 2);
+  assert.equal(genuine.balance, 1010000);
+});
+check("far-future timestamps are dropped, small clock skew is tolerated", () => {
+  const future = new Date(Date.now() + 86400000).toISOString();
+  const skew = new Date(Date.now() + 30 * 60000).toISOString();
+  const daily = (at) => ({ season: 1, seasons: [], reviews: [], badges: {},
+    entries: [{ id: `daily:${today}`, kind: "daily", challengeId: today, season: 1,
+      at, delta: 0, score: 80, label: "daily", meta: { direction: "skip" } }] });
+  assert.equal(G.sanitizeState(daily(future)).entries.length, 0);
+  assert.equal(G.sanitizeState(daily(skew)).entries.length, 1);
+  const replayFuture = G.sanitizeState({ season: 1, seasons: [], reviews: [], badges: {},
+    entries: [{ id: "replay:trend:s1", kind: "replay", challengeId: "trend", season: 1,
+      at: future, delta: 0, score: 80, label: "replay", meta: {} }] });
+  assert.equal(replayFuture.entries.length, 0);
+  const reviewFuture = G.sanitizeState({ season: 1, entries: [], seasons: [], badges: {},
+    reviews: [{ runId: "run-future", at: future, scenario: "trend", official: false,
+      score: 80, categories: seasonReview.categories, realized: 0, trades: 1, skips: 0 }] });
+  assert.equal(reviewFuture.reviews.length, 0);
+  const progressFuture = activeProgress({ updatedAt: future });
+  assert.equal(
+    G.sanitizeOfficialProgressStore(progressStore(progressFuture)).challenges["1:trend"].status,
+    "stale");
+  const progressSkew = activeProgress({ updatedAt: skew });
+  assert.equal(
+    G.sanitizeOfficialProgressStore(progressStore(progressSkew)).challenges["1:trend"].status,
+    "active");
+});
+check("official start cash is bounded by prior entries and season", () => {
+  const withCash = (cash, entriesAtStart) => activeProgress({
+    startCash: cash, ledgerBalanceAtStart: cash,
+    ledgerEntriesAtStart: entriesAtStart, cash, equity: [cash],
+  });
+  const status = (p, key = "1:trend") =>
+    G.sanitizeOfficialProgressStore(progressStore(p)).challenges[key].status;
+  assert.equal(status(withCash(1000001, 0)), "stale");
+  assert.equal(status(withCash(1000000, 0)), "active");
+  assert.equal(status(withCash(2100000, 1)), "stale");
+  assert.equal(status(withCash(2000000, 1)), "active");
+  assert.equal(status(withCash(5000000, 3)), "stale");
+  assert.equal(status(withCash(4100000, 3)), "active");
+  const season2 = { ...withCash(2000000, 1), season: 2 };
+  assert.equal(
+    G.sanitizeOfficialProgressStore(
+      { version: 1, challenges: { "2:trend": season2 }, last: "2:trend" })
+      .challenges["2:trend"].status,
+    "stale");
+});
+
 console.log(`\n${passed} game regression checks passed`);

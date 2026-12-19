@@ -15,6 +15,10 @@
   var FEATURE_START = "2026-12-19";
   var FEATURE_START_MS = Date.UTC(2026, 11, 18, 15, 0, 0); /* 12-19 00:00 JST */
   var DAY_MS = 86400000;
+  /* Timestamps are generated on-device at record time. Only a small clock
+     skew is plausible; a record dated well into the future is fabricated
+     or corrupted and must not be adopted. */
+  var CLOCK_TOLERANCE_MS = 2 * 60 * 60 * 1000;
   var MAX_BALANCE = 100000000;
   var MAX_XP = 20000;
 
@@ -67,6 +71,27 @@
   function maxPlausibleEntries(seasonCount) {
     return elapsedFeatureDays() + 3 * Math.max(1, seasonCount || 1);
   }
+  /* Tighter bound for an official replay's start cash. It is the ledger
+     balance at challenge start, so with no prior official entries it must
+     be exactly the initial capital. Each prior entry can at most double
+     the balance (a replay; at most the two other scenarios in the season)
+     or add 3.1% (a daily judgement; at most one per elapsed day). */
+  function maxStartCash(season, entriesAtStart) {
+    if (!isInt(season) || season < 1 ||
+        !isInt(entriesAtStart) || entriesAtStart < 0) return 0;
+    /* Each past season needed at least one entry to fall to restart level,
+       so at most this many prior entries can belong to the current season
+       (whose balance restarted from the initial capital). */
+    var currentPrior = entriesAtStart - (season - 1);
+    if (currentPrior < 0) return 0;
+    if (currentPrior === 0) return INITIAL;
+    var replayDoublings = Math.min(2, currentPrior);
+    var dailyWins = Math.min(elapsedFeatureDays(),
+      Math.max(0, currentPrior - replayDoublings));
+    var bound = INITIAL * Math.pow(2, replayDoublings) *
+      Math.pow(1.031, dailyWins);
+    return Math.min(MAX_BALANCE, Math.ceil(bound));
+  }
   function isPlainObject(v) {
     return !!v && typeof v === "object" && !Array.isArray(v);
   }
@@ -96,16 +121,20 @@
     var score = e.score == null ? null : e.score;
     if (score != null && (!isInt(score) || score < 0 || score > 100)) return null;
     /* The recording timestamp must be consistent with the challenge: a
-       daily judgement is recorded on (or very near) its challenge day, and
+       daily judgement is recorded on its challenge day (Asia/Tokyo), and
        nothing official can be recorded before launch or in the future.
-       A few days of slack absorbs timezone/clock differences on migration. */
+       Only a small clock skew is tolerated. */
     var atMs = typeof e.at === "string" && e.at.length <= 40 ? Date.parse(e.at) : NaN;
     var nowMs = Date.now();
-    if (isNaN(atMs) || atMs < FEATURE_START_MS - 2 * DAY_MS ||
-        atMs > nowMs + 2 * DAY_MS) return null;
+    if (isNaN(atMs) || atMs < FEATURE_START_MS - CLOCK_TOLERANCE_MS ||
+        atMs > nowMs + CLOCK_TOLERANCE_MS) return null;
     if (kind === "daily") {
+      /* Challenge day in JST is [dayMs-9h, dayMs+15h); allow 12h of grace
+         on either side for clock/migration differences, not several days
+         of backfilling. */
       var dayMs = dateKeyMs(challengeId);
-      if (atMs < dayMs - 3 * DAY_MS || atMs > dayMs + 4 * DAY_MS) return null;
+      if (atMs < dayMs - 21 * 60 * 60 * 1000 ||
+          atMs > dayMs + 27 * 60 * 60 * 1000) return null;
     }
     var at = e.at;
     var meta = isPlainObject(e.meta) ? e.meta : {};
@@ -195,8 +224,8 @@
          plausible end timestamp; both are part of the genuine record. */
       if (typeof x.reflection !== "string" || x.reflection.trim().length < 20) return;
       var endedMs = typeof x.endedAt === "string" ? Date.parse(x.endedAt) : NaN;
-      if (isNaN(endedMs) || endedMs < FEATURE_START_MS - 2 * DAY_MS ||
-          endedMs > Date.now() + 2 * DAY_MS) return;
+      if (isNaN(endedMs) || endedMs < FEATURE_START_MS - CLOCK_TOLERANCE_MS ||
+          endedMs > Date.now() + CLOCK_TOLERANCE_MS) return;
       seasonByNo[x.season] = {
         season: x.season,
         finalBalance: x.finalBalance,
@@ -267,9 +296,12 @@
       return { entries: adopted, balances: balances, counts: counts };
     }
     /* A claimed past season is only genuine if its final balance and entry
-       count match the adopted ledger for that season, and seasons end in
-       chronological order. Truncate at the first inconsistency and drop
-       every later-season entry with it. */
+       count match the adopted ledger for that season, seasons end in
+       chronological order, and the entry timestamps agree with the season
+       boundary: no entry of the finished season may be recorded after it
+       ended, and no entry of the next season may predate the restart.
+       Truncate at the first inconsistency and drop every later-season
+       entry with it. */
     var adoptedAll = adoptEntries(candidates, claimedSeasons.length + 1);
     var validSeasonCount = 0, lastEndedMs = 0;
     for (var vi = 0; vi < claimedSeasons.length; vi++) {
@@ -277,8 +309,15 @@
       var seasonBalance = adoptedAll.balances[rec.season];
       var seasonCount = adoptedAll.counts[rec.season] || 0;
       var endedMs2 = Date.parse(rec.endedAt);
+      var chronologyOk = !adoptedAll.entries.some(function (e) {
+        var eMs = Date.parse(e.at);
+        if (e.season === rec.season) return eMs > endedMs2 + CLOCK_TOLERANCE_MS;
+        if (e.season === rec.season + 1) return eMs < endedMs2 - CLOCK_TOLERANCE_MS;
+        return false;
+      });
       if (seasonBalance == null || Math.round(seasonBalance) !== rec.finalBalance ||
-          seasonCount !== rec.entries || endedMs2 < lastEndedMs - 2 * DAY_MS) break;
+          seasonCount !== rec.entries || !chronologyOk ||
+          endedMs2 < lastEndedMs - CLOCK_TOLERANCE_MS) break;
       lastEndedMs = endedMs2;
       validSeasonCount++;
     }
@@ -299,8 +338,8 @@
       if (!isInt(r.trades) || r.trades < 0 || r.trades > 200) return;
       if (!isInt(r.skips) || r.skips < 0 || r.skips > 200) return;
       var reviewAtMs = typeof r.at === "string" ? Date.parse(r.at) : NaN;
-      if (isNaN(reviewAtMs) || reviewAtMs < FEATURE_START_MS - 2 * DAY_MS ||
-          reviewAtMs > Date.now() + 2 * DAY_MS) return;
+      if (isNaN(reviewAtMs) || reviewAtMs < FEATURE_START_MS - CLOCK_TOLERANCE_MS ||
+          reviewAtMs > Date.now() + CLOCK_TOLERANCE_MS) return;
       var categories = null, categorySum = 0;
       if (isPlainObject(r.categories)) {
         var catsOk = true;
@@ -332,8 +371,10 @@
     out.reviews = out.reviews.slice(0, 50);
     if (isPlainObject(s.badges)) {
       Object.keys(s.badges).forEach(function (k) {
+        var badgeMs = typeof s.badges[k] === "string" ? Date.parse(s.badges[k]) : NaN;
         if (KNOWN_BADGES[k] && typeof s.badges[k] === "string" &&
-            s.badges[k].length <= 40 && !isNaN(Date.parse(s.badges[k]))) {
+            s.badges[k].length <= 40 && !isNaN(badgeMs) &&
+            badgeMs <= Date.now() + CLOCK_TOLERANCE_MS) {
           out.badges[k] = s.badges[k];
         }
       });
@@ -489,10 +530,12 @@
     };
   }
   function terminalProgress(status, challengeId, season, runId, updatedAt) {
+    var ms = typeof updatedAt === "string" ? Date.parse(updatedAt) : NaN;
     return {
       status: status, challengeId: challengeId, season: season,
       runId: validRunId(runId) ? runId : "invalid-progress",
-      updatedAt: typeof updatedAt === "string" && !isNaN(Date.parse(updatedAt))
+      /* A terminal record never carries a future timestamp forward. */
+      updatedAt: !isNaN(ms) && ms <= Date.now() + CLOCK_TOLERANCE_MS
         ? updatedAt : new Date(0).toISOString()
     };
   }
@@ -516,17 +559,19 @@
     }
     if (!validRunId(v.runId)) return stale();
     if (!isInt(v.index) || v.index < 9 || v.index >= REPLAY_BAR_COUNT) return stale();
-    /* Start cash is the profile balance at challenge start, so it must lie
-       inside the plausible balance range for the elapsed time since
-       launch. A self-consistent but gigantic start cash is still stale. */
-    if (!isInt(v.startCash) || v.startCash < 1 ||
-        v.startCash > maxPlausibleBalance()) return stale();
-    if (v.ledgerBalanceAtStart !== v.startCash) return stale();
     if (!isInt(v.ledgerEntriesAtStart) || v.ledgerEntriesAtStart < 0 ||
         v.ledgerEntriesAtStart > maxPlausibleEntries(season)) return stale();
+    /* Start cash is the ledger balance at challenge start. It must be
+       reachable from the initial capital through the recorded number of
+       prior official entries in this season and the elapsed days since
+       launch; a merely self-consistent large start cash is stale. The
+       resume path additionally fingerprints it against the live ledger. */
+    if (!isInt(v.startCash) || v.startCash < 1 ||
+        v.startCash > maxStartCash(season, v.ledgerEntriesAtStart)) return stale();
+    if (v.ledgerBalanceAtStart !== v.startCash) return stale();
     var updatedMs = typeof v.updatedAt === "string" ? Date.parse(v.updatedAt) : NaN;
-    if (isNaN(updatedMs) || updatedMs < FEATURE_START_MS - 2 * DAY_MS ||
-        updatedMs > Date.now() + 2 * DAY_MS) return stale();
+    if (isNaN(updatedMs) || updatedMs < FEATURE_START_MS - CLOCK_TOLERANCE_MS ||
+        updatedMs > Date.now() + CLOCK_TOLERANCE_MS) return stale();
     if (!isFiniteNumber(v.cash) || v.cash < 0 || v.cash > v.startCash * 2) return stale();
     if (!isFiniteNumber(v.realized) || Math.abs(v.realized) > v.startCash) return stale();
     /* Cash only moves when a position closes, by exactly the realized P/L. */
@@ -747,24 +792,36 @@
   /* [category, direction, pattern] — direction: bull / bear / neutral /
      uncertain. Volume and event context are direction-neutral evidence. */
   var CLAIMS = [
-    ["trend", "bull", /(上昇トレンド|上昇基調|トレンドが上向き|上向きのトレンド|移動平均(線)?(を|が).{0,8}(上回|上抜け|超え)|移動平均(線)?が(上向き|上昇)|ゴールデンクロス|高値と安値の切り上げ)/],
-    ["trend", "bear", /(下降トレンド|下落基調|トレンドが下向き|下向きのトレンド|移動平均(線)?(を|が).{0,8}(下回|下抜け|割り込)|移動平均(線)?が(下向き|下落)|デッドクロス|高値と安値の切り下げ)/],
+    ["trend", "bull", /(上昇トレンド|上昇基調|トレンド(が|は)上向き|上向きのトレンド|移動平均(線)?(を|が).{0,8}(上回|上抜け|超え)|移動平均(線)?の上回り|移動平均(線)?(が|は)(上向き|上昇)|ゴールデンクロス|高値と安値の切り上げ)/],
+    ["trend", "bear", /(下降トレンド|下落基調|トレンド(が|は)下向き|下向きのトレンド|移動平均(線)?(を|が).{0,8}(下回|下抜け|割り込)|移動平均(線)?の下回り|移動平均(線)?(が|は)(下向き|下落)|デッドクロス|高値と安値の切り下げ)/],
     ["trend", "uncertain", /(方向感が(な|乏し)|トレンドが(不明瞭|横ばい)|移動平均(線)?が横ばい|方向が定まら)/],
-    ["level", "bull", /(安値(を|が|の)?切り上げ|高値(を|が)?更新|支持(線|帯)?(で|から).{0,6}(止ま|反発|維持|跳ね返)|サポート(で|から).{0,6}(止ま|反発)|直近高値(を|が).{0,4}(超え|上抜け|更新)|抵抗(線|帯)?(を|が).{0,4}(上抜け|超え|突破))/],
-    ["level", "bear", /(高値(を|が|の)?切り下げ|安値(を|が)?更新|抵抗(線|帯)?(で|から).{0,6}(止ま|反落|跳ね返|抑え)|レジスタンス(で|から).{0,6}(止ま|反落)|直近安値(を|が).{0,4}(割|下抜け|更新)|支持(線|帯)?(を|が).{0,4}(下抜け|割|崩れ))/],
+    ["level", "bull", /(安値(を|が|の)?切り上げ|高値(を|が|の)?更新|支持(線|帯)?(で|から).{0,6}(止ま|反発|維持|跳ね返)|支持(線|帯)?(は|が)(維持|守られ)|サポート(で|から).{0,6}(止ま|反発)|直近高値(を|が).{0,4}(超え|上抜け|更新)|抵抗(線|帯)?(を|が).{0,4}(上抜け|超え|突破))/],
+    ["level", "bear", /(高値(を|が|の)?切り下げ|安値(を|が|の)?更新|抵抗(線|帯)?(で|から).{0,6}(止ま|反落|跳ね返|抑え)|抵抗(線|帯)?(は|が)(維持|抑え)|レジスタンス(で|から).{0,6}(止ま|反落)|直近安値(を|が).{0,4}(割|下抜け|更新)|支持(線|帯)?(を|が).{0,4}(下抜け|割|崩れ))/],
     ["level", "uncertain", /(支持(線|帯)?(と|や)抵抗(線|帯)?の間|上限(に|へ)(近づ|接近)|下限(に|へ)(近づ|接近)|節目(に|へ)(近づ|接近)|価格帯の真ん中|中途半端な価格帯)/],
     ["volume", "neutral", /(出来高|売買高)(が|も|は)?.{0,6}(増え|増加|膨ら|伴っ|急増)|流動性(が|は).{0,4}(高|十分)/],
     ["volume", "uncertain", /(出来高|売買高)(が|も|は)?.{0,6}(減っ|減少|細っ|乏し|伴わな)|流動性(が|は).{0,4}(低|乏し)/],
-    ["pattern", "bull", /(押し目(から|で|を)?(反発|切り上げ|上昇|買)|下ヒゲ|上抜け(て|た|し|確認|定着)|ブレイク(アウト)?(し|して|した|確認)|包み足|ギャップアップ|収束(から|して)?(上|放れ)|価格が反発|株価が反発|底(を|が)?固め|下げ止ま(り|って|った))/],
-    ["pattern", "bear", /(戻り売り|戻り(から|で)(反落|切り下げ|下落)|上ヒゲ|下抜け(て|た|し|確認|定着)|ブレイクダウン|ギャップダウン|収束(から|して)?(下|放れ)|価格が反落|株価が反落|天井(を|が)?固め|上げ止ま(り|って|った))/],
-    ["pattern", "uncertain", /(レンジ(の|内|上限|下限|相場|で推移)|上限と下限の間|もみ合い|横ばい(で|に)?推移|はらみ足|方向感のない値動き)/],
+    ["pattern", "bull", /(押し目(から|で|を|は|が)?(反発|切り上げ|上昇|買)|下ヒゲ|上抜け(て|た|し|確認|定着)|ブレイク(アウト)?(し|して|した|確認)|包み足|ギャップアップ|収束(から|して)?(上|放れ)|価格が反発|株価が反発|底(を|が)?固め|下げ止ま(り|って|った))/],
+    ["pattern", "bear", /(戻り売り|戻り(から|で|は|が)(反落|切り下げ|下落)|上ヒゲ|下抜け(て|た|し|確認|定着)|ブレイクダウン|ギャップダウン|収束(から|して)?(下|放れ)|価格が反落|株価が反落|天井(を|が)?固め|上げ止ま(り|って|った))/],
+    ["pattern", "uncertain", /(レンジ(の|内|上限|下限|相場|で推移|は上限|は下限|は横ばい|はもみ合い)|上限と下限の間|もみ合い|横ばい(で|に)?推移|はらみ足|方向感のない値動き)/],
     ["context", "bull", /(指数|市場全体|セクター)(が|も|は)?.{0,6}(上昇|上向き|堅調)|需給(が|は).{0,6}(改善|締ま|良好)|空売り比率(が|は).{0,6}(低下|下が)|信用買い残(が|は).{0,6}(減っ|減少)|決算(が|は).{0,6}(好調|上振れ|増益)|上方修正|業績(が|は).{0,4}(好調|改善)/],
     ["context", "bear", /(指数|市場全体|セクター)(が|も|は)?.{0,6}(下落|下向き|軟調)|需給(が|は).{0,6}(悪化|緩ん|重い)|空売り比率(が|は).{0,6}(上昇|上が)|信用買い残(が|は).{0,6}(増え|増加|積み上が)|決算(が|は).{0,6}(不調|下振れ|減益)|下方修正|業績(が|は).{0,4}(不調|悪化)/],
     ["context", "uncertain", /(決算前|イベント前|発表前|過熱|急騰直後|急落直後|値幅が大き|ボラティリティ(が|は).{0,4}(高|大き)|材料がな|判断できな|条件が揃(うまで|わない|っていない)|リスクが高|乖離(が|は).{0,4}(大き|拡大))/]
   ];
   var GENERIC_ADJECTIVE = /(強い|弱い|不明瞭|近い|少ない|多い|大きい|小さい|微妙|普通|不明)/;
-  var NEGATION = /(ていない|てない|していない|してない|せず|しない|なかった|ていないし|ておらず|ていません)/;
-  var INTEGRATION = /(重く見|重視|優先|の方が(強い|重要|大きい|重い)|総合(すると|的に)|結論|時間軸|日足|週足|月足|上位足|下位足|短期では|中期では|長期では|条件を満た|上抜けたら|下抜けたら|割らなければ|超えれば|維持できれば|崩れなければ)/;
+  /* Negation in all its common paraphrases. A negated claim is evidence
+     that the setup is absent, never evidence that it is present. */
+  var NEGATION = /(ていない|てない|していない|してない|せず|しない|なかった|ておらず|ていません|とは言えない|とはいえない|わけではない|わけでもない|とは言い難い|とは言いがたい|とは言えないし|確認できない|確認できず|確認できていない|見られない|見られず|認められない|認められず|未確認|成立していない|成立せず|成立していないし|揃っていない|揃わず|伴っていない|至っていない|達していない|見当たらない|見当たらず|未成立|未達|伴わない|伴わず)/;
+  /* A claim stated only as a future condition ("切り上げれば買いたい")
+     is not an established fact about the current chart. */
+  var HYPOTHETICAL = /(れば|たら|場合|なら|買いたい|売りたい|入りたい|確認できたら|揃ったら|なったら|てから買|てから売|見込み|だろう|はずだ|予定だ)/;
+  var WAITING = /(待つ|待ち|見送る|見送り|入らない|条件が揃うまで|確認できるまで|揃うまで|成立するまで)/;
+  /* Integration means an actual weighting / conclusion / condition /
+     timeframe priority. Merely naming a timeframe ("日足") or saying
+     "総合すると" does not integrate two-sided evidence. */
+  var INTEGRATION = /(重く見|重視|優先|の方が(強い|重要|大きい|重い)|が勝る|優位|決め手|主な根拠|結論(として|は|、)?(買|売|見送|ロング|ショート|上目線|下目線)|上位足(を|の)(重視|優先)|日足(を|の)(重視|優先)|週足(を|の)(重視|優先)|条件を満た|上抜けたら(買|入|検討)|下抜けたら(売|撤退|検討)|割らなければ|維持できれば|崩れなければ|(日足|週足|月足|上位足).{0,24}(短期|下位足|時間足)|(短期|下位足|時間足).{0,24}(日足|週足|月足|上位足))/;
+  /* Explicit subjects that must be compatible with the claim that follows.
+     "出来高は安値を切り上げている" swaps the subject of a level claim. */
+  var SUBJECT_TOKEN = /(出来高|売買高|流動性|支持線|支持帯|抵抗線|抵抗帯|サポート|レジスタンス|移動平均線|移動平均|トレンド|レンジ|直近安値|直近高値|安値|高値|価格帯|節目|押し目|戻り|指数|決算|需給|信用残|空売り比率)(は|が|も)/g;
   var PLACEHOLDERS = [
     "押し目で安値切り上げ出来高も増加",
     "直近安値を割ったら見立てを捨てる",
@@ -793,9 +850,12 @@
   function analyzeRationale(reason, direction) {
     var t = stripInternalPrefix(reason);
     var clauses = splitClauses(t);
+    var waiting = WAITING.test(t);
     var seenClause = {}, categories = {}, claimClauses = 0;
     var bullish = 0, bearish = 0, uncertain = 0;
-    var negatedBullish = 0, negatedBearish = 0;
+    var negatedBullish = 0, negatedBearish = 0, negatedNeutral = 0;
+    var hypotheticalAligned = 0, hypotheticalClaims = 0;
+    var subjectMismatches = 0, creditedClaims = 0;
     var numericRelation = false, enumeration = false;
     var genericClauses = 0, duplicateClauses = 0;
     var claimEvents = 0, claimSignatures = {};
@@ -804,10 +864,54 @@
       if (seenClause[key]) { duplicateClauses++; return; }
       seenClause[key] = 1;
       var hits = conceptHits(clause);
-      var negated = NEGATION.test(clause);
       var matched = [];
       CLAIMS.forEach(function (claim, idx) {
-        if (claim[2].test(clause)) matched.push({ cat: claim[0], dir: claim[1], idx: idx });
+        var m = claim[2].exec(clause);
+        if (m) {
+          matched.push({
+            cat: claim[0], dir: claim[1], idx: idx,
+            start: m.index, end: m.index + m[0].length
+          });
+        }
+      });
+      /* Negation / hypothetical scope is per claim, not per clause:
+         "支持を割っておらず安値を切り上げ" negates only the first claim,
+         and "切り上げており出来高が増えれば" hypothesizes only the
+         second. A marker belongs to the nearest claim before it. */
+      var negIdx = [], hypIdx = [], mm;
+      var negRe = new RegExp(NEGATION.source, "g");
+      while ((mm = negRe.exec(clause)) !== null) negIdx.push(mm.index);
+      var hypRe = new RegExp(HYPOTHETICAL.source, "g");
+      while ((mm = hypRe.exec(clause)) !== null) hypIdx.push(mm.index);
+      var byStart = matched.slice().sort(function (a, b) { return a.start - b.start; });
+      byStart.forEach(function (m, i) {
+        var nextStart = i + 1 < byStart.length ? byStart[i + 1].start : Infinity;
+        m.negated = negIdx.some(function (ix) {
+          return ix >= m.start && ix < nextStart;
+        });
+        m.hypothetical = hypIdx.some(function (ix) {
+          return ix >= m.start && ix < nextStart;
+        });
+      });
+      /* Subject compatibility: an explicit concept subject that is not
+         part of any claim in the clause ("出来高は安値を切り上げている",
+         "支持線は出来高が増えている") means the following claim has a
+         swapped subject and earns no credit. A subject that forms its
+         own claim ("トレンドは上向きで安値を切り上げ") is covered. */
+      var subjects = [], sm;
+      SUBJECT_TOKEN.lastIndex = 0;
+      while ((sm = SUBJECT_TOKEN.exec(clause)) !== null) {
+        subjects.push({ noun: sm[1], start: sm.index });
+      }
+      var uncoveredSubjects = subjects.filter(function (subj) {
+        return !matched.some(function (m) {
+          return subj.start >= m.start && subj.start < m.end;
+        });
+      });
+      matched.forEach(function (m) {
+        m.subjectMismatch = uncoveredSubjects.some(function (subj) {
+          return subj.start < m.start;
+        });
       });
       /* A clause stuffed with concept nouns but carrying at most one
          compatible claim is an enumeration, not an argument. */
@@ -819,18 +923,48 @@
       matched.forEach(function (m) {
         claimEvents++;
         claimSignatures[m.idx] = (claimSignatures[m.idx] || 0) + 1;
-        if (negated) {
-          /* A negated claim earns no category credit. For a trade it is
-             evidence against the chosen direction; for a skip it can be
-             a legitimate "the setup is not there" reason. */
-          if (m.dir === "bull") negatedBullish++;
-          else if (m.dir === "bear") negatedBearish++;
-          else if (direction === "skip" && !creditedHere[m.cat]) {
-            categories[m.cat] = 1; creditedHere[m.cat] = 1;
+        if (m.subjectMismatch) { subjectMismatches++; return; }
+        if (m.hypothetical && !m.negated) {
+          /* A future condition is not established evidence for a trade
+             taken now. For a skip it can describe what is being waited
+             for, so it earns limited credit only with waiting language. */
+          hypotheticalClaims++;
+          if ((direction === "long" && m.dir === "bull") ||
+              (direction === "short" && m.dir === "bear")) {
+            hypotheticalAligned++;
+          }
+          if (direction === "skip" && waiting && !creditedHere[m.cat]) {
+            categories[m.cat] = 1; creditedHere[m.cat] = 1; creditedClaims++;
+            uncertain++;
           }
           return;
         }
-        if (!creditedHere[m.cat]) { categories[m.cat] = 1; creditedHere[m.cat] = 1; }
+        if (m.negated) {
+          /* A negated claim never counts as the claim itself. For a skip,
+             "the setup is not there" is a legitimate reason and earns
+             category credit. For a trade, negating the aligned setup is
+             evidence against the direction, while negating the opposed
+             setup ("支持を割っていない" for a long) is weak support. */
+          if (m.dir === "bull") negatedBullish++;
+          else if (m.dir === "bear") negatedBearish++;
+          else if (m.dir === "neutral") negatedNeutral++;
+          if (direction === "skip") {
+            if (!creditedHere[m.cat]) {
+              categories[m.cat] = 1; creditedHere[m.cat] = 1; creditedClaims++;
+            }
+            uncertain++;
+          } else if ((direction === "long" && m.dir === "bear") ||
+                     (direction === "short" && m.dir === "bull")) {
+            if (!creditedHere[m.cat]) {
+              categories[m.cat] = 1; creditedHere[m.cat] = 1; creditedClaims++;
+            }
+            if (direction === "long") bullish++; else bearish++;
+          }
+          return;
+        }
+        if (!creditedHere[m.cat]) {
+          categories[m.cat] = 1; creditedHere[m.cat] = 1; creditedClaims++;
+        }
         if (m.dir === "bull") bullish++;
         else if (m.dir === "bear") bearish++;
         else if (m.dir === "uncertain") uncertain++;
@@ -851,7 +985,11 @@
       text: t, categories: Object.keys(categories).length,
       claimClauses: claimClauses, bullish: bullish, bearish: bearish,
       uncertain: uncertain, negatedBullish: negatedBullish,
-      negatedBearish: negatedBearish,
+      negatedBearish: negatedBearish, negatedNeutral: negatedNeutral,
+      hypotheticalAligned: hypotheticalAligned,
+      hypotheticalClaims: hypotheticalClaims,
+      subjectMismatches: subjectMismatches, creditedClaims: creditedClaims,
+      waiting: waiting,
       numericRelation: numericRelation, enumeration: enumeration,
       genericClauses: genericClauses,
       duplicateRatio: Math.max(duplicateClaimRatio, duplicateClauseRatio),
@@ -882,8 +1020,11 @@
       if (aligned > 0 && opposed === 0 && negatedAligned === 0) score += 2;
       /* Direction-contradicting rationale. The word "反転" alone does not
          lift the cap: a reversal thesis needs its own aligned claims and
-         an integration judgement (weighting, timeframe, condition). */
-      if (aligned === 0 && (opposed > 0 || negatedAligned > 0)) {
+         an integration judgement (weighting, timeframe, condition).
+         Negated or merely hypothetical aligned claims are not aligned
+         evidence at all. */
+      if (aligned === 0 &&
+          (opposed > 0 || negatedAligned > 0 || a.hypotheticalAligned > 0)) {
         score = Math.min(score, 6);
       } else if (opposed >= aligned && opposed > 0 && !a.integration) {
         score = Math.min(score, 9);
@@ -891,18 +1032,27 @@
         score = Math.min(score, 11);
       }
       if (negatedAligned > aligned && aligned > 0) score = Math.min(score, 9);
+      else if (negatedAligned > 0 && aligned > 0) score = Math.min(score, 11);
+      if (a.hypotheticalClaims > a.creditedClaims) score = Math.min(score, 9);
+      if (a.negatedNeutral >= 2) score = Math.min(score, 11);
     } else if (direction === "skip") {
       /* Skipping needs uncertainty / waiting logic, including negated
-         setup claims ("切り上げていない"). A clear one-sided setup
-         described as-is does not justify the skip by itself. */
-      if (a.uncertain > 0 || a.negatedBullish > 0 || a.negatedBearish > 0) score += 2;
+         setup claims ("切り上げは確認できず…なので待つ"). A clear
+         one-sided setup described as-is does not justify the skip by
+         itself, and negated/hypothetical claims without any waiting
+         conclusion stay capped. */
+      if (a.uncertain > 0 || a.negatedBullish > 0 || a.negatedBearish > 0 ||
+          a.waiting) score += 2;
       else if ((a.bullish > 0) !== (a.bearish > 0)) score = Math.min(score, 8);
-      if (a.categories > 0 && a.uncertain === 0 &&
-          (a.negatedBullish > 0 || a.negatedBearish > 0) &&
+      if (!a.waiting &&
+          (a.negatedBullish > 0 || a.negatedBearish > 0 ||
+           a.hypotheticalClaims > 0) &&
           a.bullish === 0 && a.bearish === 0) {
         score = Math.min(score, 12);
       }
     }
+    if (a.subjectMismatches >= 2) score = Math.min(score, 8);
+    else if (a.subjectMismatches === 1) score = Math.min(score, 11);
     if (a.categories === 1) score = Math.min(score, 10);
     if (a.enumeration) score = Math.min(score, 8);
     if (a.genericClauses >= 2) score = Math.min(score, 8);
