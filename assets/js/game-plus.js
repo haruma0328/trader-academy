@@ -811,14 +811,24 @@
   /* Negation in all its common paraphrases. A negated claim is evidence
      that the setup is absent, never evidence that it is present. */
   var NEGATION = /(ていない|てない|していない|してない|せず|しない|なかった|ておらず|ていません|とは言えない|とはいえない|わけではない|わけでもない|とは言い難い|とは言いがたい|とは言えないし|確認できない|確認できず|確認できていない|見られない|見られず|認められない|認められず|未確認|成立していない|成立せず|成立していないし|揃っていない|揃わず|伴っていない|至っていない|達していない|見当たらない|見当たらず|未成立|未達|伴わない|伴わず)/;
-  /* A claim stated only as a future condition ("切り上げれば買いたい")
-     is not an established fact about the current chart. */
-  var HYPOTHETICAL = /(れば|たら|場合|なら|買いたい|売りたい|入りたい|確認できたら|揃ったら|なったら|てから買|てから売|見込み|だろう|はずだ|予定だ)/;
+  /* Epistemic modality: the proposition is presented as uncertain,
+     conjectured, questioned or merely possible, not as an established
+     fact ("切り上げているとは限らない / のではないか / かもしれない").
+     Sentence-final epistemic markers scope over the coordinated claims
+     before them, so they are tracked separately from local negation. */
+  var EPISTEMIC = /(とは限らない|とはかぎらない|限らない|のではないか|のではないでしょうか|んじゃないか|かもしれない|かも知れない|かも|だろう|でしょう|はず(だ|です|である)?|可能性がある|可能性も|かどうか|か否か|らしい|ようだ|みたいだ|っぽい|気がする|思われる|見込み|予定だ|[?？])/;
+  /* A claim stated only as a future / unmet condition
+     ("切り上げてから買う", "増えたら買いたい") is not an established
+     fact about the current chart. */
+  var HYPOTHETICAL = /(れば|たら|場合|なら|買いたい|売りたい|入りたい|確認できたら|揃ったら|なったら|てから|た後で|たあとで|た後(に|は)?(買|売|入|検討)|たあと(に|は)?(買|売|入|検討)|を待って|確認してから|次第|になってから|揃ってから|成立してから)/;
+  /* Clause-initial modality adverbs scope over the whole clause. */
+  var MODAL_PREFIX = /^(もしかすると|もしかしたら|おそらく|恐らく|たぶん|多分|もし|仮に|ひょっとすると)/;
   var WAITING = /(待つ|待ち|見送る|見送り|入らない|条件が揃うまで|確認できるまで|揃うまで|成立するまで)/;
-  /* Integration means an actual weighting / conclusion / condition /
-     timeframe priority. Merely naming a timeframe ("日足") or saying
-     "総合すると" does not integrate two-sided evidence. */
-  var INTEGRATION = /(重く見|重視|優先|の方が(強い|重要|大きい|重い)|が勝る|優位|決め手|主な根拠|結論(として|は|、)?(買|売|見送|ロング|ショート|上目線|下目線)|上位足(を|の)(重視|優先)|日足(を|の)(重視|優先)|週足(を|の)(重視|優先)|条件を満た|上抜けたら(買|入|検討)|下抜けたら(売|撤退|検討)|割らなければ|維持できれば|崩れなければ|(日足|週足|月足|上位足).{0,24}(短期|下位足|時間足)|(短期|下位足|時間足).{0,24}(日足|週足|月足|上位足))/;
+  /* Integration means an actual weighting judgement or timeframe
+     priority. Merely naming a timeframe ("日足"), saying "総合すると",
+     or stating a bare conclusion ("結論は買い") does not integrate
+     two-sided evidence; a conclusion needs a weighting reason. */
+  var INTEGRATION = /(重く見|重視|優先|の方が(強い|重要|大きい|重い)|より(強い|重要|大きい|重い)|が勝る|優位|決め手|主な根拠|相殺|比重|ウェイト|主因|軸に(見る|する)|中心に見る|結論(として|は|、)?(買|売|見送|ロング|ショート|上目線|下目線).{0,30}(理由|ため|ので|から)|上位足(を|の)(重視|優先)|日足(を|の)(重視|優先)|週足(を|の)(重視|優先)|条件を満た|上抜けたら(買|入|検討)|下抜けたら(売|撤退|検討)|割らなければ|維持できれば|崩れなければ|(日足|週足|月足|上位足).{0,24}(短期|下位足|時間足)|(短期|下位足|時間足).{0,24}(日足|週足|月足|上位足))/;
   /* Explicit subjects that must be compatible with the claim that follows.
      "出来高は安値を切り上げている" swaps the subject of a level claim. */
   var SUBJECT_TOKEN = /(出来高|売買高|流動性|支持線|支持帯|抵抗線|抵抗帯|サポート|レジスタンス|移動平均線|移動平均|トレンド|レンジ|直近安値|直近高値|安値|高値|価格帯|節目|押し目|戻り|指数|決算|需給|信用残|空売り比率)(は|が|も)/g;
@@ -838,7 +848,9 @@
   }
   function splitClauses(t) {
     return String(t || "")
-      .split(/[。；;\n]|、|，|,|／|\/|ため|ので|から、|一方で|ただし|しかし/)
+      /* "のではないか" and "してから、" carry modality, so the
+         conjunctions inside them must not split the clause. */
+      .split(/[。；;\n]|、|，|,|／|\/|ため|ので(?!は)|一方で|ただし|しかし|だが|だけど|けれど|けど/)
       .map(function (c) { return c.trim(); })
       .filter(function (c) { return c.length > 0; });
   }
@@ -874,24 +886,49 @@
           });
         }
       });
-      /* Negation / hypothetical scope is per claim, not per clause:
-         "支持を割っておらず安値を切り上げ" negates only the first claim,
-         and "切り上げており出来高が増えれば" hypothesizes only the
-         second. A marker belongs to the nearest claim before it. */
-      var negIdx = [], hypIdx = [], mm;
+      /* Modality scope is per claim, with Japanese sentence-final scope:
+         - local negation belongs to the nearest claim before it
+           ("支持を割っておらず安値を切り上げ" negates only the first);
+         - epistemic markers ("とは限らない", "のではないか",
+           "かもしれない", "?") and future conditions ("てから",
+           "たら") at the end of a coordinated proposition scope over
+           the claims before them, unless a claim is explicitly stated
+           as established ("切り上げており出来高が増えれば" keeps the
+           first claim established);
+         - clause-initial modality adverbs ("おそらく", "もし") scope
+           over the whole clause.
+         Only established affirmative claims earn rationale credit. */
+      var negIdx = [], hypIdx = [], epiIdx = [], mm;
       var negRe = new RegExp(NEGATION.source, "g");
       while ((mm = negRe.exec(clause)) !== null) negIdx.push(mm.index);
       var hypRe = new RegExp(HYPOTHETICAL.source, "g");
       while ((mm = hypRe.exec(clause)) !== null) hypIdx.push(mm.index);
+      var epiRe = new RegExp(EPISTEMIC.source, "g");
+      while ((mm = epiRe.exec(clause)) !== null) epiIdx.push(mm.index);
       var byStart = matched.slice().sort(function (a, b) { return a.start - b.start; });
+      var modalPrefix = MODAL_PREFIX.test(clause);
       byStart.forEach(function (m, i) {
         var nextStart = i + 1 < byStart.length ? byStart[i + 1].start : Infinity;
+        var segment = clause.slice(m.end, nextStart === Infinity ? clause.length : nextStart);
+        var established = /(ており|ている|ていた|確認でき|成立し|定着し)/.test(segment);
         m.negated = negIdx.some(function (ix) {
           return ix >= m.start && ix < nextStart;
         });
-        m.hypothetical = hypIdx.some(function (ix) {
-          return ix >= m.start && ix < nextStart;
+        /* Epistemic scope: any epistemic marker after this claim in the
+           clause, unless the claim itself is marked established and a
+           later claim intervenes before the marker. */
+        var epistemic = epiIdx.some(function (ix) {
+          if (ix < m.start) return modalPrefix;
+          if (ix < nextStart) return true;
+          return !established;
         });
+        if (epistemic) m.negated = true;
+        m.hypothetical = hypIdx.some(function (ix) {
+          if (ix < m.start) return modalPrefix;
+          if (ix < nextStart) return true;
+          return !established;
+        });
+        if (modalPrefix) m.negated = true;
       });
       /* Subject compatibility: an explicit concept subject that is not
          part of any claim in the clause ("出来高は安値を切り上げている",

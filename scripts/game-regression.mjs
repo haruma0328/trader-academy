@@ -556,6 +556,70 @@ for (const [name, reason, side] of avoidance2Cases) {
     assert.ok(r.score < 65, `score=${r.score} must stay below good-judgement/badge level`);
   });
 }
+/* Modality: uncertain / conjectured / future-condition claims are not
+   established evidence, in any common paraphrase. */
+const avoidance3Cases = [
+  ["epistemic towa-kagiranai (long)",
+    "安値を切り上げているとは限らない、出来高が増えているとは限らない、移動平均を上回っているとは限らない", "long"],
+  ["epistemic nodewa-naika (long)",
+    "安値を切り上げているのではないか、出来高が増えているのではないか、移動平均を上回っているのではないか", "long"],
+  ["future shite-kara (long)",
+    "安値を切り上げてから、出来高が増えてから、移動平均を上回ってから買う", "long"],
+  ["epistemic towa-kagiranai (short)",
+    "高値を切り下げているとは限らない、出来高が増えているとは限らない、移動平均を下回っているとは限らない", "short"],
+  ["future shite-kara (short)",
+    "高値を切り下げてから、出来高が増えてから、移動平均を下回ってから売る", "short"],
+  ["epistemic kamoshirenai (long)",
+    "安値を切り上げているかもしれない、出来高が増えているかもしれない、移動平均を上回っているかもしれない", "long"],
+  ["epistemic darou / kadouka / question (long)",
+    "安値を切り上げているだろう、出来高が増えているかどうか、移動平均を上回っている？", "long"],
+  ["epistemic sentence-final scope (long)",
+    "安値を切り上げ出来高も増え移動平均を上回っているかもしれない", "long"],
+  ["future sentence-final scope (long)",
+    "安値を切り上げ出来高も増えてから買う", "long"],
+  ["epistemic prefix adverb (long)",
+    "おそらく安値を切り上げ出来高も増え移動平均を上回っている", "long"],
+  ["future ta-ato-de (long)",
+    "安値を切り上げた後で、出来高が増えた後で、移動平均を上回った後で買う", "long"],
+  ["both directions plus bare conclusion only",
+    "結論は買い。安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している", "long"],
+  ["both directions plus bare conclusion only (short)",
+    "結論は売り。高値を切り下げて出来高も増えている一方で、安値を切り上げて支持で反発している", "short"],
+];
+for (const [name, reason, side] of avoidance3Cases) {
+  check(`avoidance capped: ${name}`, () => {
+    const r = G.scoreReplay({
+      trades: [{ ...goodTrade, reason, side, exitType: "tp" }],
+      skips: [], realized: 20000,
+    });
+    assert.ok(r.categories.rationale <= 9, `rationale=${r.categories.rationale}`);
+    assert.ok(r.score <= 64, `score=${r.score} must stay at or below 64`);
+  });
+}
+check("epistemic claims without a waiting conclusion cannot earn good-skip", () => {
+  const r = G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "安値を切り上げているとは限らない、出来高が増えているとは限らない、移動平均を上回っているとは限らない",
+      invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  });
+  assert.ok(r.score < 70, `score=${r.score}`);
+});
+check("uncertainty plus waiting is a legitimate skip rationale", () => {
+  const r = G.scoreReplay({
+    trades: [],
+    skips: [{
+      reason: "安値を切り上げているとは限らない、出来高が増えているとは限らない、移動平均を上回っているとは限らないので待つ",
+      invalidation: "レンジ上限を上抜けたら入り直しを検討する",
+      trendPct: 0.5, lastMovePct: 1, volumeRatio: 0.6,
+    }],
+    realized: 0,
+  });
+  assert.ok(r.score >= 70, `score=${r.score}`);
+});
 check("avoidance capped: subject swap (skip)", () => {
   const r = G.scoreReplay({
     trades: [],
@@ -597,8 +661,14 @@ check("legitimate negated skip / weighting / conclusion are not capped low", () 
     "日足を優先する。安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している",
     "long") >= 12);
   assert.ok(G.rationaleScore(
-    "結論として買う。安値を切り上げて出来高も増えている一方で、高値を切り下げて抵抗で反落している",
+    "結論は買い。理由は安値の切り上げと出来高の増加を重く見るため。高値を切り下げて抵抗で反落している",
     "long") >= 12);
+  assert.ok(G.rationaleScore(
+    "上昇トレンドの中で押し目から安値を切り上げ、出来高も増えている",
+    "long") >= 12);
+  assert.ok(G.rationaleScore(
+    "下降トレンドの中で戻りから高値を切り下げ、出来高も増えている",
+    "short") >= 12);
   assert.ok(G.rationaleScore(
     "支持を割っておらず安値を切り上げ、出来高も増えている", "long") >= 12);
 });
