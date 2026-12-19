@@ -874,6 +874,7 @@
     box.className = "mini ta-sim-plus";
     box.innerHTML =
       "<h3>シナリオと数量の練習</h3>" +
+      '<p class="small"><b>自由練習モード：</b>この仮想運用の損益はプロフィールの公式資金には反映されません。公式資金が動くのは、下のチャートリプレイ内蔵シナリオ初回完了とデイリー判断だけです。</p>' +
       '<div class="lab-top"><label for="taSimScenario"><b>架空シナリオ</b></label>' +
       '<select id="taSimScenario">' +
       Object.keys(SIM_SCENARIOS).map(function (id) {
@@ -1360,10 +1361,30 @@
   };
   var replay = null;
   function replayDefault(scenarioId, custom) {
+    var id = scenarioId || "trend";
+    var official = id !== "csv" && window.TAGame &&
+      window.TAGame.isOfficialAvailable("replay", id);
+    var startCash = official ? window.TAGame.balance() : 1000000;
     return {
-      scenario: scenarioId || "trend", index: 9, cash: 1000000, realized: 0,
-      position: null, logs: [], equity: [1000000], finished: false,
-      custom: custom || null
+      scenario: id, index: 9, cash: startCash, startCash: startCash,
+      realized: 0, position: null, logs: [], equity: [startCash],
+      finished: false, custom: custom || null,
+      official: !!official, challengeId: id,
+      trades: [], skips: [], pendingWarning: null, recorded: false,
+      runId: "replay-" + id + "-" + Date.now() + "-" + Math.floor(Math.random() * 1e6)
+    };
+  }
+  function replayContext() {
+    var bars = replayBars(), i = replay.index;
+    var from = Math.max(0, i - 9);
+    var first = bars[from].c, last = bars[i].c;
+    var prev = i > 0 ? bars[i - 1].c : last;
+    var vols = bars.slice(from, i + 1).map(function (b) { return b.v || 0; });
+    var avgVol = vols.length ? vols.reduce(function (a, b) { return a + b; }, 0) / vols.length : 0;
+    return {
+      trendPct: first ? (last / first - 1) * 100 : 0,
+      lastMovePct: prev ? (last / prev - 1) * 100 : 0,
+      volumeRatio: avgVol > 0 ? (bars[i].v || 0) / avgVol : null
     };
   }
   function replayBars() {
@@ -1393,6 +1414,18 @@
     var pl = diff * p.qty;
     replay.cash += pl;
     replay.realized += pl;
+    if (p.decision) {
+      p.decision.pl = Math.round(pl);
+      p.decision.exitPrice = price;
+      p.decision.exitReason = reason;
+      p.decision.holdingBars = Math.max(0, replay.index - p.decision.entryIndex);
+      p.decision.exitType = reason.indexOf("ギャップ") >= 0
+        ? (reason.indexOf("損切り") >= 0 ? "gap-stop" : "gap-tp")
+        : reason.indexOf("損切り") >= 0 ? "stop"
+        : reason.indexOf("利確") >= 0 ? "tp"
+        : reason.indexOf("最終足") >= 0 ? "final" : "manual";
+      replay.trades.push(p.decision);
+    }
     replayLog((replay.index + 1) + "本目：" + (p.side === "long" ? "買い" : "売り") + "ポジションを" +
       reason + "で決済（" + p.qty + "株、" + fmtPrice(p.entry) + "→" + fmtPrice(price) + "、損益 " +
       (pl >= 0 ? "+" : "") + Math.round(pl).toLocaleString("ja-JP") + "円）");
@@ -1431,19 +1464,45 @@
     renderReplay();
   }
   function replayFinish() {
+    if (replay.finished && replay.summary) return;
     if (replay.position) replayClose(replayPrice(), "最終足");
     replay.finished = true;
-    var peak = 1000000, maxDd = 0;
+    var peak = replay.startCash || 1000000, maxDd = 0;
     replay.equity.forEach(function (v) {
       peak = Math.max(peak, v);
       maxDd = Math.max(maxDd, (peak - v) / peak * 100);
     });
-    var trades = replay.logs.filter(function (l) { return l.indexOf("決済") >= 0; }).length;
+    var trades = replay.trades.length;
+    var review = window.TAGame ? window.TAGame.scoreReplay({
+      trades: replay.trades, skips: replay.skips, realized: replay.realized
+    }) : null;
+    var officialResult = null;
+    if (window.TAGame && !replay.recorded) {
+      replay.recorded = true;
+      if (replay.official) {
+        officialResult = window.TAGame.recordOfficial({
+          kind: "replay", challengeId: replay.challengeId,
+          label: "リプレイ公式：" + REPLAY_SCENARIOS[replay.scenario].label,
+          delta: Math.round(replay.cash - replay.startCash),
+          score: review ? review.score : null,
+          meta: { trades: trades, skips: replay.skips.length, quadrant: review ? review.quadrant : null }
+        });
+      }
+      window.TAGame.recordReview({
+        runId: replay.runId, at: new Date().toISOString(),
+        scenario: replay.scenario, official: !!replay.official,
+        score: review ? review.score : null,
+        realized: Math.round(replay.realized)
+      });
+    }
     var record = {
       at: new Date().toISOString(),
       scenario: replayIsCsv() ? "csv:" + replay.custom.meta.name : replay.scenario,
       finalEquity: Math.round(replay.cash), realized: Math.round(replay.realized),
-      trades: trades, maxDrawdownPct: Math.round(maxDd * 10) / 10
+      trades: trades, maxDrawdownPct: Math.round(maxDd * 10) / 10,
+      startCash: replay.startCash, official: !!replay.official,
+      officialRecorded: !!(officialResult && officialResult.recorded),
+      review: review
     };
     try {
       var hist = JSON.parse(localStorage.getItem("ta_v1_replay_history") || "[]");
@@ -1524,6 +1583,17 @@
       : '<p class="muted">まだ判断の記録はありません。</p>';
     var done = 0;
     try { done = (JSON.parse(localStorage.getItem("ta_v14_done") || "[]") || []).length; } catch (e) {}
+    var officialEl = $("taReplayOfficial");
+    if (officialEl) {
+      officialEl.innerHTML = replay.official
+        ? "<b>公式挑戦モード：</b>開始資金はプロフィール残高 " +
+          Math.round(replay.startCash).toLocaleString("ja-JP") +
+          "円です。このシナリオの初回完了だけ、損益が公式資金に反映されます。"
+        : "<b>練習モード：</b>" + (replayIsCsv()
+            ? "CSV取り込みは、結果を知っている可能性があるため公式資金には反映されません。"
+            : "このシナリオは公式記録済みのため、再挑戦は練習として扱い、公式資金には反映されません。") +
+          "開始資金は練習用100万円です。";
+    }
     $("taReplayMode").textContent = done >= 41
       ? "実践モード開放中（全41レッスン完了）。卒業後の判断練習として使ってください。"
       : "練習版として試せます（レッスン進捗 " + done + " / 41）。全レッスン完了後は「実践モード」として推奨表示になります。";
@@ -1533,9 +1603,17 @@
         replay.summary.finalEquity.toLocaleString("ja-JP") + "円（確定損益 " +
         (replay.summary.realized >= 0 ? "+" : "") + replay.summary.realized.toLocaleString("ja-JP") +
         "円、決済" + replay.summary.trades + "回、最大ドローダウン約" + replay.summary.maxDrawdownPct + "%）。" +
-        "<br>損益の数字より、①エントリー根拠を事前に書けていたか ②反証条件（損切り）に触れたら機械的に守れたか " +
-        "③数量が資金に対して大きすぎなかったか、をジャーナルで確認しましょう。成績はこのブラウザに保存され、バックアップにも含まれます。";
+        (replay.summary.official
+          ? "<br><b>公式資金へ反映済み：</b>プロフィールの台帳に記録しました（同じシナリオの再挑戦では二重計上されません）。"
+          : "<br><b>練習モード：</b>この結果は公式資金に反映されていません。") +
+        (replay.summary.review && window.TAGame
+          ? window.TAGame.reviewHtml(replay.summary.review, { csv: replayIsCsv() })
+          : "<br>損益の数字より、根拠・反証条件・数量をジャーナルで確認しましょう。") +
+        "<p class=\"small muted\">成績と台帳はこのブラウザに保存され、バックアップにも含まれます。</p>";
       summary.hidden = false;
+      summary.querySelectorAll("[data-game-mascot]").forEach(function (el) {
+        if (window.taMascotSvg) el.innerHTML = window.taMascotSvg[el.dataset.gameMascot]();
+      });
     } else {
       summary.hidden = true;
     }
@@ -1567,22 +1645,58 @@
           Math.round(replay.cash).toLocaleString("ja-JP") + "円）を超える空売りはできません。数量を下げましょう。";
       return;
     }
-    var stopPct = Number(($("taReplayStopPct") || {}).value);
-    var tpPct = Number(($("taReplayTpPct") || {}).value);
-    if (!(stopPct > 0 && stopPct <= 50) || !(tpPct > 0 && tpPct <= 50)) {
-      msg.textContent = "損切り・利確ラインは建値から0%超〜50%以下で設定してください。" +
+    var stopRaw = (($("taReplayStopPct") || {}).value || "").trim();
+    var tpRaw = (($("taReplayTpPct") || {}).value || "").trim();
+    var stopPct = stopRaw === "" ? 0 : Number(stopRaw);
+    var tpPct = tpRaw === "" ? 0 : Number(tpRaw);
+    if (!(stopPct >= 0 && stopPct <= 50) || !(tpPct >= 0 && tpPct <= 50)) {
+      msg.textContent = "損切り・利確ラインは建値から0%（未設定）〜50%以下で設定してください。" +
         "50%を超える損切り幅は、1回の取引で資産の半分近くを失う設計になり、ライン価格も現実的でなくなります。";
       return;
     }
     var roundPrice = function (v) { return price >= 100 ? Math.round(v) : Math.round(v * 100) / 100; };
-    var stop = roundPrice(side === "long" ? price * (1 - stopPct / 100) : price * (1 + stopPct / 100));
-    var tp = roundPrice(side === "long" ? price * (1 + tpPct / 100) : price * (1 - tpPct / 100));
-    var riskYen = Math.abs(price - stop) * qty;
-    replay.position = { side: side, qty: qty, entry: price, stop: stop, tp: tp, reason: reason };
+    var stop = stopPct > 0 ? roundPrice(side === "long" ? price * (1 - stopPct / 100) : price * (1 + stopPct / 100)) : null;
+    var tp = tpPct > 0 ? roundPrice(side === "long" ? price * (1 + tpPct / 100) : price * (1 - tpPct / 100)) : null;
+    var equityNow = replayEquity();
+    var riskYen = stop ? Math.abs(price - stop) * qty : qty * price;
+    var riskPct = equityNow > 0 ? riskYen / equityNow * 100 : 999;
+    var positionPct = equityNow > 0 ? qty * price / equityNow * 100 : 999;
+    var ctx = replayContext();
+    var warnings = [];
+    if (!stop) warnings.push("損切りラインが未設定です。反証条件（どこで見立てを捨てるか）が決まっていません");
+    if (!tp) warnings.push("利確ラインが未設定です。出口の目安がないと、利益を伸ばす判断が感情に寄ります");
+    if (stopPct > 0 && tpPct > 0 && tpPct / stopPct < 1) warnings.push("リスクリワード比が1未満です。勝率が高くないと期待値が苦しくなります");
+    if (riskPct > 5) warnings.push("想定最大損失が資産の約" + riskPct.toFixed(1) + "%あります。1回の失敗で大きく減るサイズです");
+    else if (riskPct > 2) warnings.push("想定最大損失が資産の約" + riskPct.toFixed(1) + "%あります。通常は1〜2%以内から検討します");
+    if (positionPct > 80) warnings.push("建玉金額が資産の約" + positionPct.toFixed(0) + "%を占めています。集中しすぎていないか確認しましょう");
+    if (side === "long" && ctx.lastMovePct > 4) warnings.push("直近の足で急騰しています。飛び乗りになっていないか、押し目を待つ選択肢も考えましょう");
+    if (side === "short" && ctx.lastMovePct < -4) warnings.push("直近の足で急落しています。底値圏への空売りになっていないか確認しましょう");
+    if (side === "long" && ctx.trendPct < -5) warnings.push("直近10本は下落基調です。逆張りなら反証条件を特に明確にしましょう");
+    if (side === "short" && ctx.trendPct > 5) warnings.push("直近10本は上昇基調です。逆張りなら反証条件を特に明確にしましょう");
+    var signature = [side, qty, reason, stopPct, tpPct, replay.index].join("|");
+    if (warnings.length && replay.pendingWarning !== signature) {
+      replay.pendingWarning = signature;
+      msg.innerHTML = "<b>陰線ちゃんの確認：</b>" + warnings.map(esc).join("。") +
+        "。それでも入る場合は、同じ内容でもう一度ボタンを押してください（警告を無視した記録は判断レビューに反映されます）。";
+      return;
+    }
+    var warningsIgnored = warnings.length && replay.pendingWarning === signature ? warnings.length : 0;
+    replay.pendingWarning = null;
+    replay.position = {
+      side: side, qty: qty, entry: price, stop: stop, tp: tp, reason: reason,
+      decision: {
+        side: side, qty: qty, entry: price, entryIndex: replay.index,
+        reason: reason, stopPct: stopPct, tpPct: tpPct,
+        riskYen: Math.round(riskYen), riskPct: riskPct, positionPct: positionPct,
+        warningsIgnored: warningsIgnored, context: ctx
+      }
+    };
     replayLog((replay.index + 1) + "本目：" + (side === "long" ? "買い" : "売り") + " " + qty + "株 @ " +
       fmtPrice(price) + "（想定最大損失 約" + riskYen.toLocaleString("ja-JP") + "円＝資産の約" +
       (riskYen / replayEquity() * 100).toFixed(1) + "%）根拠：" + reason);
-    msg.textContent = "ポジションを持ちました。損切り・利確ラインに触れるか、次の足で確認しましょう。";
+    msg.textContent = "ポジションを持ちました。" + (stop || tp
+      ? "損切り・利確ラインに触れるか、次の足で確認しましょう。"
+      : "ライン未設定のため、反証条件に触れたら自分で決済する規律が必要です。");
     renderReplay();
   }
   /* ---------- CSV import for chart replay ----------
@@ -1850,6 +1964,7 @@
       "買い・空売りとも建玉金額は仮想現金（空売りでは証拠金として扱う）以内に制限します。" +
       "損切り・利確ラインを飛び越えて寄り付いた足では、ライン価格ではなく始値で約定します（ギャップ時は損切りでも想定より不利な価格になる、という現実の再現です）。</p>" +
       '<p class="small" id="taReplayMode"></p>' +
+      '<p class="small ta-game-official" id="taReplayOfficial" aria-live="polite"></p>' +
       '<div class="lab-top"><label for="taReplayScenario"><b>シナリオ／データ</b></label>' +
       '<select id="taReplayScenario">' +
       Object.keys(REPLAY_SCENARIOS).map(function (id) {
@@ -1873,8 +1988,8 @@
       '<div class="two">' +
       '<div><label for="taReplayQty"><b>株数（ポジションサイズ）</b></label><input id="taReplayQty" type="number" min="1" step="1" value="100"></div>' +
       '<div><label for="taReplayReason"><b>エントリー根拠・反証条件</b></label><input id="taReplayReason" maxlength="180" placeholder="例：押し目で安値切り上げ。直近安値を割ったら撤退"></div>' +
-      '<div><label for="taReplayStopPct"><b>損切りライン（建値から%、50%まで）</b></label><input id="taReplayStopPct" type="number" min="0.5" max="50" step="0.5" value="3"></div>' +
-      '<div><label for="taReplayTpPct"><b>利確ライン（建値から%、50%まで）</b></label><input id="taReplayTpPct" type="number" min="0.5" max="50" step="0.5" value="6"></div>' +
+      '<div><label for="taReplayStopPct"><b>損切りライン（建値から%、0=未設定・50%まで）</b></label><input id="taReplayStopPct" type="number" min="0" max="50" step="0.5" value="3"></div>' +
+      '<div><label for="taReplayTpPct"><b>利確ライン（建値から%、0=未設定・50%まで）</b></label><input id="taReplayTpPct" type="number" min="0" max="50" step="0.5" value="6"></div>' +
       "</div>" +
       '<div class="ta-replay-actions">' +
       '<button type="button" id="taReplayBuy">買う</button>' +
@@ -1909,7 +2024,15 @@
     $("taReplayBuy").addEventListener("click", function () { replayEnter("long"); });
     $("taReplaySell").addEventListener("click", function () { replayEnter("short"); });
     $("taReplaySkip").addEventListener("click", function () {
-      replayLog((replay.index + 1) + "本目：見送り");
+      var reason = (($("taReplayReason") || {}).value || "").trim();
+      var ctx = replayContext();
+      replay.skips.push({
+        index: replay.index, reason: reason, holding: !!replay.position,
+        trendPct: ctx.trendPct, lastMovePct: ctx.lastMovePct, volumeRatio: ctx.volumeRatio
+      });
+      replayLog((replay.index + 1) + "本目：" + (replay.position ? "保有継続（見送り）" : "見送り") +
+        (reason ? " 根拠：" + reason : ""));
+      if ($("taReplayReason")) $("taReplayReason").value = "";
       replayAdvance();
     });
     $("taReplayNext").addEventListener("click", replayAdvance);
